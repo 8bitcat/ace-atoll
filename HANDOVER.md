@@ -1,13 +1,12 @@
 # Överlämning – Poly Racket: Island Tennis (17 dec 2026)
 
-## Läget nu
-- **1.0 bygge 2 är inskickad till App Review** med alla 6 köp i samma reviewSubmission.
-  - Inskicks-id: `1d43964f`
+## Läget nu (18 dec natt)
+- **1.0 bygge 3 (Turbo) är inskickad till App Review** med alla 6 köp i samma reviewSubmission.
+  - Inskicks-id: `62ef4b80`. Det gamla inskicket `1d43964f` (bygge 2) drogs tillbaka med `asc-app.mjs dratillbaka` innan Apple började granska.
   - Släpps efter godkännande (`AFTER_APPROVAL`).
-- **TestFlight:** bygge 2 är VALID och står som IN_BETA_TESTING. Carl har appen installerad (INSTALLED).
-- **Inget arbete pågår.**
-  - Ingen egen vakt eller loop körs.
-  - Inget jobb ligger i byggkön eller grafikkortets kö. Byggradena bygg:149 och bygg:150 är avslutade.
+- **Turbo (Carls önskan 17 dec):** nio hjältar med tre designer var, ULTRA-superslag, tre nya specialslag, elva racketar, snabbare matcher, rivaler med utrustning, ny ikon (Kai med eldboll). Se BESLUT.md «Turbo».
+- **TestFlight:** bygge 3 är VALID och står som IN_BETA_TESTING. Carl har appen installerad (INSTALLED).
+- **Inget arbete pågår.** Ingen vakt eller loop körs, inget jobb i byggkön (job-000223 klart).
 
 ## Klart
 - Spelet: three.js low poly, 15 språk, guide i 6 steg, köp, notiser, liga och vänner via servern, stats8 och flerspel8.
@@ -36,7 +35,7 @@
   - Skicka `klart.mjs --typ slappt`.
 - **Avvisad:** läs Apples meddelande i Resolution Center via ASC API.
   - Rätta felet och lägg en rad i `D:\GamesProjects\APPLE-FEL.md`.
-  - Bygg nästa bygge: `bygg.sh ace 1.0`, eller `jobb.mjs` med `--utan-stoppvakt --bygge 3`.
+  - Bygg nästa bygge: `bygg.sh ace 1.0`, eller `jobb.mjs` med `--utan-stoppvakt --bygge 4` (kör med `MSYS_NO_PATHCONV=1` från Git Bash, annars blir /mnt/d fel).
   - Skicka in igen med `node app/tools/asc-app.mjs skicka`.
   - Om Apple vill ha en film från en riktig iPhone (granskningsfilmen är inspelad i webbläsaren): be Carl spela in en kort film från TestFlight.
 - **Efter 1.0 (versionsuppdatering eller självuppdatering):**

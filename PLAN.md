@@ -14,9 +14,13 @@ Arkadtennis en mot en på en liten ö i low poly. Stående läge, kameran bakom 
 - Figuren springer själv mot bollen. Spelaren **sveper uppåt** för att slå: svepets riktning siktar, ett snabbt svep
   ger en drive, ett långt lugnt svep en lobb och ett kort svep en stoppboll. Rätt tajming (ringen runt bollen blir grön)
   ger ett perfekt slag.
-- Under bollduellen laddas **racketens specialslag** (eldboll, vågskruv, vindlobb, åskslag). Ett tryck på knappen
-  när den är full.
-- Matcherna är korta: först till 5 poäng (bossar till 7), 2–3 minuter.
+- Under bollduellen laddas **kraftmätaren med tre laddningar** (Turbo 17 dec). En laddning ger racketens
+  specialslag (eld, åska, vind, våg, frost, skalv, spöke, delning), tre laddningar ger hjältens **ULTRA**
+  (slowmotion, kameraåkning, banderoll). Ett PERFEKT slag tillbaka på ett specialslag kontrar gratis.
+- **Nio hjältar i low poly** (Kai, Lani, Yuki, Jet, Bolt-9, Mika, Ronin, Nyx, Rex) med egen fart, kraft, kontroll,
+  eget ULTRA och **tre designer var**, valda under fliken Hjältar. Rivalerna är djur med utrustning, bossarna
+  jättemonster med eget ULTRA som går att spela som när de är slagna.
+- Matcherna är korta och snabba: först till 5 poäng (bossar till 7), 2–3 minuter.
 - **Öturnén:** fyra öar (Kokosviken, Lavaklippan, Korallrevet, Stormtoppen) med tre rivaler och en boss var, 16
   rivaler i allt. Varje rival har egen stil (snabb, hårdslående, lobbande, listig) och ett eget banunderlag.
 - **Dagens utmaning:** samma bana för alla (seed ur datumet): träffa måltavlor på 60 sekunder, jämför med vännerna.
@@ -35,9 +39,9 @@ Arkadtennis en mot en på en liten ö i low poly. Stående läge, kameran bakom 
 | Myntkista (Populärast) | $4.99 | 7 500 mynt |
 | Myntskatt (Bäst värde) | $19.99 | 40 000 mynt |
 | Dubbla mynt (engångs) | $3.99 | alla mynt ×2 för alltid |
-| Allt (engångs, jämförelse överst i butiken) | $24.99 | alla racketar, figurer, öar och dubbla mynt |
+| Allt (engångs, jämförelse överst i butiken) | $24.99 | alla racketar, hjältar, designer, öar och dubbla mynt |
 
-Mynt köper racketar, uppgraderingar (kraft, kontroll, fart) och figurer. Allt går att nå utan att betala.
+Mynt köper racketar (elva), uppgraderingar (kraft, kontroll, fart), hjältar och designer (600/1 500 mynt). Allt går att nå utan att betala.
 
 ## Grundreglerna (bockas av före inskick)
 0. 15 språk · 1. egna low poly-menyer · 1c. guide där spelaren gör · 2. korta vägar · 3. ljud av lokal AI ·

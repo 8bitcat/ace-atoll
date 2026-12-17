@@ -1,7 +1,7 @@
 // Granskningsfilmen till App Review (engelska, stående iPhone 390×844), inspelad ur spelet med Playwright:
 //   node tools/serve.mjs 8971   (i ett annat fönster)
 //   node tools/granskningsfilm.mjs [ut.mp4]        → app/store/granskningsfilm.mp4
-// Visar första starten med guiden (PLAY, serve, retur, sikte, specialslaget), en hel match mot Shelly, spelets egen
+// Visar första starten med guiden (PLAY, serve, retur, sikte, specialslaget), en hel match mot Shelly med ett ULTRA, hjältarna och deras designer, spelets egen
 // fråga om notiser efter matchen, skåpet med uppgraderingen, dagens gåva, öarna, butiken och inställningarna.
 // Alla tryck görs på skärmen (en ring visar var). Spelet körs i webbläsaren med samma kod som ligger i appen.
 // Inga köp görs (i appen går de via StoreKit). Servrarna (statistik, vänner) är låtsade, så inget skickas någonstans.
@@ -66,8 +66,13 @@ await p.evaluate(() => {
 await p.waitForFunction(() => { const g = document.querySelector('#guide'); return g && !g.hidden && document.querySelector('#gNum')?.textContent === '4/6'; }, null, { timeout: 120000 }).catch(() => fel.push('steg 4 kom aldrig'));
 await sleep(1200);
 await tryck('#btnPower');
-// resten av matchen
-await p.waitForSelector('#modal:not([hidden]) #rMenu', { timeout: 300000 }).catch(() => fel.push('matchen tog inte slut'));
+// resten av matchen: när alla tre laddningarna är fulla trycks ULTRA en gång
+for (let i = 0, ultra = false; i < 600; i++) {
+  if (await p.locator('#modal:not([hidden]) #rMenu').count()) break;
+  if (!ultra && await p.locator('#btnUltra:not([hidden]):not(.armed)').count()) { ultra = true; await sleep(400); await tryck('#btnUltra'); }
+  await sleep(500);
+}
+await p.waitForSelector('#modal:not([hidden]) #rMenu', { timeout: 60000 }).catch(() => fel.push('matchen tog inte slut'));
 await sleep(3000);
 await tryck('#rMenu');
 // spelets egen fråga om notiser (innan iOS-frågan)
@@ -82,6 +87,12 @@ if (await p.locator('#sheet:not([hidden]) #claim').count()) await tryck('#claim'
 await sleep(800);
 if (await p.locator('#sheet:not([hidden]) #sx').count()) await tryck('#sx');
 if (await p.locator('#gNext:not([hidden])').count()) { await sleep(1500); await tryck('#gNext'); }
+// hjältarna: bläddra, titta på en design och stäng
+await tryck('#tabHeroes'); await sleep(1500);
+await tryck('#hNext'); await sleep(1200);
+await tryck('#hNext'); await sleep(1200);
+await tryck('#hSkins [data-s="1"]'); await sleep(1500);
+await tryck('#hx'); await sleep(600);
 // öarna, butiken (köpen syns, inget köps), inställningarna
 await tryck('#tabMap'); await sleep(1500); await tryck('#sx');
 await tryck('#tabShop'); await sleep(1200);

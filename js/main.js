@@ -1,0 +1,695 @@
+// Ace Atoll – menyerna, guiden, resultaten och kopplingen mellan match, sparning, köp, notiser och statistik.
+import * as THREE from 'three';
+import { initWorld, buildIsland, tickWorld, render, camera, scene, resize } from './world.js';
+import { startMatch, tickMatch, endMatch, M, inputStart, inputMove, inputEnd, pressPower, setPause } from './match.js';
+import { makeCritter, animCritter } from './models.js';
+import { ISLANDS, RIVALS, RIVAL_NAMES, RACKETS, CHARS, CHAR_NAMES, UPS, MAXUP, upCost, PRODUCTS, DAILY, SPECIES } from './data.js';
+import {
+  save, persist, hadSave, addCoins, spend, addXp, xpNeed, isBeaten, nextRival, rivalOpen, islandOpen, totalStars, racketOwned, charOwned,
+  curRacket, curChar, dailyState, dailyValue, claimDaily, streakState, touchDay, missions, missionEvent, missionReady, claimMission,
+  offerState, markOffer, today, daySeed, doubleCoins, islandsDone,
+} from './save.js';
+import { initAudio, sfx, playMusic, setSound, setMusic } from './audio.js';
+import { t, LANG, LANGS, LANG_NAMES } from './i18n.js';
+import { buy, restore, canBuy, priceText, startShop, shopOpened } from './shop.js';
+import { startNotify, askOnce, shouldAsk, friendPush, schedule } from './notify.js';
+import { V as FR, startFriends, addFriend, removeFriend, gift, takeMail, mailbox, firstWin, rename, chalSave, chalFetch, list as friendList } from './friends.js';
+import { happyMoment } from './rate.js';
+import { startaAppuppdatering } from './appupdate.js';
+import { VERSION, APP_STORE_ID, BUNDLE, STATS_APP } from './config.js';
+
+const $ = (s) => document.querySelector(s);
+const st8 = (h) => { try { window.stats8?.h(h); } catch { /* ingen statistik */ } };
+const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const SP_ICON = { blaze: '🔥', gust: '🌪️', tide: '🌊', thunder: '⚡', frost: '❄️' };
+const SP_EMOJI = { otter: '🦦', parrot: '🦜', crab: '🦀', turtle: '🐢', sandpiper: '🐦', monkey: '🐒', salamander: '🦎', goat: '🐐', fox: '🦊', gorilla: '🦍', dolphin: '🐬', puffer: '🐡', seal: '🦭', octopus: '🐙', eagle: '🦅', sheep: '🐑', lizard: '🦎', yak: '🐃', penguin: '🐧', frog: '🐸' };
+const ISLE_ICON = ['🥥', '🌋', '🐚', '⛈️'];
+
+// ---------- start ----------
+save.sessions++; persist();
+if (!save.name) { save.name = 'Otto' + (10 + Math.floor(Math.random() * 89)); persist(); }
+try { window.stats8?.start(STATS_APP, { version: VERSION, befintlig: hadSave && save.matches > 0, forsta: save.firstDay || undefined }); } catch { /* ok */ }
+startaAppuppdatering();
+initWorld($('#c'));
+initAudio(save);
+document.querySelectorAll('[data-t]').forEach((el) => { el.textContent = t(el.dataset.t); });
+document.documentElement.lang = LANG;
+
+// ---------- menyscenen: ön med spelaren och nästa rival ----------
+let menuObjs = [], menuT = 0, inMenu = true;
+function buildMenuScene() {
+  for (const o of menuObjs) scene.remove(o);
+  menuObjs = [];
+  const nr = nextRival() || RIVALS[RIVALS.length - 1];
+  buildIsland(nr.island);
+  const me = makeCritter(SPECIES[curChar().sp] ? curChar().sp : 'otter', curRacket());
+  me.position.set(-1.3, 0, 3.2); me.rotation.y = 0.4;
+  const op = makeCritter(nr.sp, { col: nr.tint || 0x888888, str: 0xffffff }, nr.boss ? nr.tint : null);
+  op.position.set(1.4, 0, 1.6); op.rotation.y = -0.5;
+  scene.add(me, op); menuObjs = [me, op];
+}
+function menuCam(dt) {
+  menuT += dt;
+  const a = Math.sin(menuT * 0.12) * 0.5;
+  camera.position.set(Math.sin(a) * 9, 3.4, 9 + Math.cos(a) * 2);
+  camera.lookAt(0, 1.4, 1.5);
+  menuObjs.forEach((o, i) => animCritter(o, { t: menuT + i * 2, run: 0, swing: -1, cheer: false }));
+}
+
+// ---------- spelslingan ----------
+let last = performance.now();
+function loop(now) {
+  const dt = Math.min(0.05, (now - last) / 1000); last = now;
+  if (M.on) tickMatch(dt); else menuCam(dt);
+  tickWorld(dt);
+  render();
+  requestAnimationFrame(loop);
+}
+requestAnimationFrame(loop);
+
+// ---------- inmatning i matchen ----------
+const cv = $('#c');
+cv.addEventListener('pointerdown', (e) => { if (M.on) inputStart(e.clientX, e.clientY); });
+cv.addEventListener('pointermove', (e) => { if (M.on) inputMove(e.clientX, e.clientY); });
+cv.addEventListener('pointerup', (e) => { if (M.on) inputEnd(e.clientX, e.clientY); });
+cv.addEventListener('pointercancel', (e) => { if (M.on) inputEnd(e.clientX, e.clientY); });
+$('#btnPower').addEventListener('click', () => { if (pressPower()) guideEvent('power'); });
+$('#btnPause').addEventListener('click', () => { sfx('click'); setPause(true); renderToggles($('#pToggles')); $('#pause').hidden = false; });
+$('#pResume').addEventListener('click', () => { sfx('click'); $('#pause').hidden = true; setPause(false); });
+$('#pQuit').addEventListener('click', () => { sfx('click'); $('#pause').hidden = true; endMatch(); showMenu(); });
+
+// ---------- toast och «säg» ----------
+let toastT = 0;
+function toast(msg) { const el = $('#toast'); el.textContent = msg; el.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => el.classList.remove('on'), 2200); }
+let sayT = 0;
+function say(big, small = '') { const el = $('#say'); el.innerHTML = esc(big) + (small ? `<small>${esc(small)}</small>` : ''); el.classList.remove('on'); void el.offsetWidth; el.classList.add('on'); clearTimeout(sayT); sayT = setTimeout(() => el.classList.remove('on'), 900); }
+const hint = (s) => { $('#hint').textContent = s || ''; };
+
+// ---------- startskärmen ----------
+function showMenu() {
+  inMenu = true;
+  $('#hud').hidden = true; $('#menu').hidden = false;
+  playMusic('menu');
+  buildMenuScene();
+  updateMenu();
+  setTimeout(() => guideResume(), 300);
+}
+function updateMenu() {
+  $('#coins').textContent = save.coins.toLocaleString();
+  $('#plv').textContent = save.plv;
+  $('#xpFill').style.width = Math.min(100, (save.xp / xpNeed(save.plv)) * 100) + '%';
+  const nr = nextRival();
+  if (nr) {
+    $('#nextIsland').textContent = `${ISLE_ICON[nr.island]} ${t('isl_' + ISLANDS[nr.island].id)} · ${nr.slot + 1}/4`;
+    $('#nextName').textContent = `${SP_EMOJI[nr.sp]} ${t('vs')} ${RIVAL_NAMES[nr.id]}${nr.boss ? ' 👑' : ''}`;
+    $('#nextInfo').textContent = t('riv_' + nr.id);
+  } else {
+    $('#nextIsland').textContent = '🏆 ' + t('champion');
+    $('#nextName').textContent = t('allBeaten');
+    $('#nextInfo').textContent = t('allBeatenD');
+  }
+  const ds = dailyState(), ss = streakState();
+  $('#bDaily').hidden = !ds.ready;
+  $('#streak').hidden = ss.n < 1; $('#streakN').textContent = ss.n;
+  $('#bMis').hidden = !missionReady();
+  $('#bChal').hidden = save.challenge.day === today();
+  $('#bLocker').hidden = !UPS.some((k) => save.ups[k] < MAXUP && upCost(save.ups[k]) <= save.coins);
+  $('#bShop').hidden = !offerState().active;
+  $('#bFriends').hidden = !FR.mail.length;
+}
+$('#btnPlay').addEventListener('click', () => { sfx('click'); const nr = nextRival(); if (nr) playRival(nr); else openMap(); });
+$('#btnQuick').addEventListener('click', () => { sfx('click'); quickMatch(); });
+$('#btnChallenge').addEventListener('click', () => { sfx('open'); openChallenge(); });
+$('#btnDaily').addEventListener('click', () => { sfx('open'); openDaily(); });
+$('#btnMissions').addEventListener('click', () => { sfx('open'); openMissions(); });
+$('#btnSettings').addEventListener('click', () => { sfx('open'); openSettings(); });
+$('#btnCoins').addEventListener('click', () => { sfx('open'); openShop(); });
+$('#btnLvl').addEventListener('click', () => { sfx('open'); openMap(); });
+$('#tabMap').addEventListener('click', () => { sfx('open'); openMap(); });
+$('#tabLocker').addEventListener('click', () => { sfx('open'); openLocker(); });
+$('#tabShop').addEventListener('click', () => { sfx('open'); openShop(); });
+$('#tabFriends').addEventListener('click', () => { sfx('open'); openFriends(); });
+
+// ---------- skivor ----------
+let onClose = null;
+function sheet(title, html, bind, closeCb) {
+  $('#sheetBody').innerHTML = `<div class="shead"><h2>${title}</h2><button class="x" id="sx">✕</button></div>${html}`;
+  $('#sheet').hidden = false; $('#sheetBody').scrollTop = 0;
+  onClose = closeCb || null;
+  $('#sx').addEventListener('click', closeSheet);
+  bind?.($('#sheetBody'));
+}
+function closeSheet() { sfx('click'); $('#sheet').hidden = true; updateMenu(); onClose?.(); onClose = null; guideEvent('close'); }
+$('#sheet').addEventListener('click', (e) => { if (e.target.id === 'sheet') closeSheet(); });
+function modal(html, bind) { $('#modalBody').innerHTML = html; $('#modal').hidden = false; bind?.($('#modalBody')); }
+const closeModal = () => { $('#modal').hidden = true; };
+function reward(icon, title, text, cb) {
+  sfx('reward');
+  modal(`<div class="big-ic">${icon}</div><h2>${esc(title)}</h2><p>${esc(text)}</p><button class="btn go" id="rOk">${t('ok')}</button>`, (b) => b.querySelector('#rOk').addEventListener('click', () => { sfx('click'); closeModal(); cb?.(); }));
+}
+
+// ---------- ökartan ----------
+let mapIsle = null;
+function openMap() {
+  const nr = nextRival();
+  if (mapIsle == null) mapIsle = nr ? nr.island : 0;
+  const is = ISLANDS[mapIsle];
+  const tabs = ISLANDS.map((x, i) => `<button data-i="${i}" class="${i === mapIsle ? 'on' : ''}">${ISLE_ICON[i]} ${esc(t('isl_' + x.id))}${islandOpen(i) ? '' : ' 🔒'}</button>`).join('');
+  const nodes = is.rivals.map((r0) => {
+    const r = RIVALS.find((x) => x.id === r0.id), open = rivalOpen(r) && islandOpen(r.island), st = save.beaten[r.id] | 0;
+    const stars = [1, 2, 3].map((k) => `<span class="${k <= st ? '' : 'off'}">★</span>`).join('');
+    return `<button class="node ${r.boss ? 'boss' : ''} ${open ? '' : 'lock'} ${nr && nr.id === r.id ? 'next' : ''}" data-r="${r.id}">
+      <span class="face">${open ? SP_EMOJI[r.sp] : '🔒'}</span>
+      <span class="tx" style="text-align:left;flex:1"><b>${esc(RIVAL_NAMES[r.id])}${r.boss ? ' 👑' : ''}</b><br><small>${esc(t('riv_' + r.id))}</small><br><small>${t('firstTo', { n: r.to })} · <i class="coin"></i> ${r.coins}${r.special ? ' · ' + SP_ICON[r.special] : ''}</small></span>
+      <span class="stars">${stars}</span></button>`;
+  }).join('');
+  const lockTxt = islandOpen(mapIsle) ? '' : `<p class="fine">${t('isleLock', { b: RIVAL_NAMES[ISLANDS[mapIsle - 1].rivals[3].id] })}</p>`;
+  sheet(t('tMap'), `<div class="isles">${tabs}</div><p style="text-align:center">${esc(t('isd_' + is.id))} · ⭐ ${totalStars()}/48</p>${lockTxt}<div class="path">${nodes}</div>`, (b) => {
+    b.querySelectorAll('.isles button').forEach((x) => x.addEventListener('click', () => { sfx('click'); mapIsle = +x.dataset.i; openMap(); }));
+    b.querySelectorAll('.node').forEach((x) => x.addEventListener('click', () => {
+      const r = RIVALS.find((y) => y.id === x.dataset.r);
+      if (!(rivalOpen(r) && islandOpen(r.island))) { sfx('click'); toast(islandOpen(r.island) ? t('beatPrev') : t('isleLock', { b: RIVAL_NAMES[ISLANDS[r.island - 1].rivals[3].id] })); return; }
+      sfx('click'); $('#sheet').hidden = true; playRival(r);
+    }));
+  });
+}
+
+// ---------- skåpet: racketar, figurer, uppgraderingar ----------
+let lockerTab = 'up';
+function openLocker(tab) {
+  if (tab) lockerTab = tab;
+  const seg = ['up', 'rackets', 'chars'].map((k) => `<button data-k="${k}" class="${k === lockerTab ? 'on' : ''}">${t('lk_' + k)}</button>`).join('');
+  let body = '';
+  if (lockerTab === 'up') {
+    body = UPS.map((k) => {
+      const lv = save.ups[k], max = lv >= MAXUP, c = upCost(lv);
+      const pips = Array.from({ length: MAXUP }, (_, i) => `<i class="${i < lv ? 'on' : ''}"></i>`).join('');
+      return `<div class="card"><span class="ic">${{ power: '💪', control: '🎯', speed: '👟' }[k]}</span><span class="tx"><b>${t('up_' + k)}</b><small>${t('upd_' + k)}</small><span class="pips">${pips}</span></span>
+        ${max ? `<b>${t('max')}</b>` : `<button class="btn ${save.coins >= c ? 'go' : 'ghost'} tiny" id="up_${k}" data-k="${k}"><i class="coin"></i> ${c}</button>`}</div>`;
+    }).join('') + `<p class="fine">${t('upHint')}</p>`;
+  } else if (lockerTab === 'rackets') {
+    body = RACKETS.map((r) => {
+      const own = racketOwned(r.id), sel = curRacket().id === r.id;
+      const need = r.need && !(islandsDone() >= r.need) && !own;
+      let act;
+      if (sel) act = `<b class="tag g">${t('chosen')}</b>`;
+      else if (own) act = `<button class="btn sea tiny" data-sel="${r.id}">${t('choose')}</button>`;
+      else if (r.reward) act = `<small>${t('rkReward')}</small>`;
+      else if (r.pack === 'starter' && !own && save.coins < r.price) act = `<button class="btn ghost tiny" data-buy="${r.id}"><i class="coin"></i> ${r.price}</button>`;
+      else if (need) act = `<small>🔒 ${t('rkNeed', { i: t('isl_' + ISLANDS[r.need - 1].id) })}</small>`;
+      else act = `<button class="btn ${save.coins >= r.price ? 'go' : 'ghost'} tiny" data-buy="${r.id}"><i class="coin"></i> ${r.price}</button>`;
+      return `<div class="card ${sel ? 'sel' : ''}"><span class="ic">${SP_ICON[r.special]}</span><span class="tx"><b>${t('rk_' + r.id)}</b><small>${t('sp_' + r.special)}</small><small>💪 ${'▮'.repeat(r.pow)}${'▯'.repeat(5 - r.pow)} 🎯 ${'▮'.repeat(r.ctl)}${'▯'.repeat(5 - r.ctl)}</small></span>${act}</div>`;
+    }).join('');
+  } else {
+    body = CHARS.map((c) => {
+      const own = charOwned(c), sel = curChar().id === c.id;
+      let act;
+      if (sel) act = `<b class="tag g">${t('chosen')}</b>`;
+      else if (own) act = `<button class="btn sea tiny" data-csel="${c.id}">${t('choose')}</button>`;
+      else if (c.boss) act = `<small>🔒 ${t('chBoss', { b: RIVAL_NAMES[c.boss] })}</small>`;
+      else act = `<button class="btn ${save.coins >= c.price ? 'go' : 'ghost'} tiny" data-cbuy="${c.id}"><i class="coin"></i> ${c.price}</button>`;
+      return `<div class="card ${sel ? 'sel' : ''}"><span class="ic">${SP_EMOJI[c.sp]}</span><span class="tx"><b>${esc(CHAR_NAMES[c.id])}</b><small>${t('spc_' + c.sp)}</small></span>${act}</div>`;
+    }).join('') + `<p class="fine">${t('chHint')}</p>`;
+  }
+  sheet(t('tLocker'), `<div class="seg">${seg}</div>${body}`, (b) => {
+    b.querySelectorAll('.seg button').forEach((x) => x.addEventListener('click', () => { sfx('click'); openLocker(x.dataset.k); }));
+    b.querySelectorAll('[data-k][id^="up_"]').forEach((x) => x.addEventListener('click', () => {
+      const k = x.dataset.k, c = upCost(save.ups[k]);
+      if (!spend(c)) { sfx('click'); needCoins(c); return; }
+      save.ups[k]++; persist(); sfx('buy'); toast(t('upDone', { u: t('up_' + k), n: save.ups[k] })); guideEvent('upgrade'); openLocker();
+    }));
+    b.querySelectorAll('[data-sel]').forEach((x) => x.addEventListener('click', () => { sfx('click'); save.racket = x.dataset.sel; persist(); buildMenuScene(); openLocker(); }));
+    b.querySelectorAll('[data-buy]').forEach((x) => x.addEventListener('click', () => {
+      const r = RACKETS.find((y) => y.id === x.dataset.buy);
+      if (!spend(r.price)) { sfx('click'); needCoins(r.price); return; }
+      save.rackets.push(r.id); save.racket = r.id; persist(); sfx('unlock'); buildMenuScene(); openLocker();
+      reward(SP_ICON[r.special], t('rk_' + r.id), t('sp_' + r.special));
+    }));
+    b.querySelectorAll('[data-csel]').forEach((x) => x.addEventListener('click', () => { sfx('click'); save.char = x.dataset.csel; persist(); buildMenuScene(); openLocker(); }));
+    b.querySelectorAll('[data-cbuy]').forEach((x) => x.addEventListener('click', () => {
+      const c = CHARS.find((y) => y.id === x.dataset.cbuy);
+      if (!spend(c.price)) { sfx('click'); needCoins(c.price); return; }
+      save.chars.push(c.id); save.char = c.id; persist(); sfx('unlock'); buildMenuScene(); openLocker();
+    }));
+  });
+}
+function needCoins(c) { toast(t('needCoins', { c: c - save.coins })); setTimeout(() => openShop(), 700); }
+
+// ---------- butiken ----------
+function openShop(focus) {
+  shopOpened();
+  const web = !canBuy();
+  const of = offerState();
+  const row = (k, ic, name, desc) => {
+    const p = PRODUCTS[k], own = p.once && save.kop[k];
+    const tag = p.tag ? `<span class="tag ${p.tag === 'best' ? 'g' : ''}">${t(p.tag === 'best' ? 'tagBest' : 'tagPopular')}</span>` : '';
+    return `<div class="card ${focus === k ? 'hl' : ''}"><span class="ic">${ic}</span><span class="tx"><b>${name}${tag}</b><small>${desc}</small></span>${own ? `<b class="tag g">✓ ${t('owned')}</b>` : `<button class="btn buy tiny" data-p="${k}">${web ? t('inApp') : esc(priceText(k))}</button>`}</div>`;
+  };
+  const allOwn = !!save.kop.allt;
+  const big = `<div class="shopbig"><b>🏝️ ${t('p_allt')}</b><p>${t('pd_allt')}</p>${allOwn ? `<b>✓ ${t('owned')}</b>` : `<button class="btn coral" data-p="allt">${web ? t('inApp') : esc(priceText('allt'))}</button>`}</div>`;
+  const starter = row('starter', '🎁', t('p_starter') + (of.active ? ` <span class="tag">⏱ ${Math.ceil(of.left / 3600e3)} h</span>` : ''), t('pd_starter'));
+  const html = big + starter
+    + `<h3>${t('coinsH')}</h3>` + row('coins_s', '🪙', t('p_coins', { c: PRODUCTS.coins_s.coins.toLocaleString() }), t('pd_coins_s'))
+    + row('coins_m', '💰', t('p_coins', { c: PRODUCTS.coins_m.coins.toLocaleString() }), t('pd_coins_m'))
+    + row('coins_l', '🏆', t('p_coins', { c: PRODUCTS.coins_l.coins.toLocaleString() }), t('pd_coins_l'))
+    + `<h3>${t('foreverH')}</h3>` + row('double', '✖️2', t('p_double'), t('pd_double'))
+    + `<p class="fine">${web ? t('shopWeb') : t('realMoney')}</p><div style="text-align:center"><button class="btn ghost tiny" id="restore">${t('restore')}</button></div><p class="fine">${t('oneTime')}</p>`;
+  sheet(t('tShop'), html, (b) => {
+    b.querySelectorAll('[data-p]').forEach((x) => x.addEventListener('click', async () => {
+      const k = x.dataset.p; sfx('click');
+      if (web) { toast(t('shopWeb')); return; }
+      x.disabled = true;
+      const r = await buy(k);
+      x.disabled = false;
+      if (r === 'ok') { sfx('buy'); afterBuy(k); }
+      else if (r === 'pending') toast(t('buyPending'));
+      else if (r === 'error') toast(t('buyErr'));
+      else if (r === 'owned') toast(t('owned'));
+    }));
+    b.querySelector('#restore').addEventListener('click', async () => { sfx('click'); const n = await restore(); toast(typeof n === 'number' ? t('restored', { n }) : t('buyErr')); openShop(); });
+  });
+}
+function afterBuy(k) {
+  updateMenu();
+  const p = PRODUCTS[k];
+  reward(k === 'allt' ? '🏝️' : k === 'double' ? '✖️2' : '🪙', t('bought'), p.coins ? t('gotCoins', { c: p.coins.toLocaleString() }) : t('pd_' + k), () => { if (!$('#sheet').hidden) openShop(); });
+  buildMenuScene();
+}
+startShop((k) => { if (k) afterBuy(k); else updateMenu(); });
+
+// ---------- dagens gåva ----------
+function openDaily() {
+  const ds = dailyState(), ss = streakState();
+  const cards = DAILY.map((d, i) => {
+    const step = i + 1, done = ds.ready ? step < ds.step : step <= save.daily.step % 7 || (save.daily.step % 7 === 0 && save.daily.step > 0 && !ds.ready);
+    const now = ds.ready && step === ds.step;
+    const ic = typeof d === 'object' ? (d.box ? '🎁' : '🎾') : '🪙';
+    return `<div class="day ${done ? 'done' : ''} ${now ? 'now' : ''} ${step === 7 ? 'big' : ''}">${t('dayN', { d: step })}<b>${ic}</b>${dailyValue(step)}</div>`;
+  }).join('');
+  const bonus = Math.min(100, ss.n * 10);
+  sheet(t('dailyT'), `<div class="days">${cards}</div>
+    <div class="card"><span class="ic">🔥</span><span class="tx"><b>${t('streakDays', { n: ss.n })}</b><small>${t('streakD', { p: bonus })}</small><small>${t('freeze', { n: save.streak.freeze })}</small></span></div>
+    <div style="text-align:center;margin-top:10px">${ds.ready ? `<button class="btn go" id="claim">${t('claim', { c: dailyValue(ds.step) })}</button>` : `<p>${t('dailyDone')}</p>`}</div>`, (b) => {
+    b.querySelector('#claim')?.addEventListener('click', () => {
+      const r = claimDaily(); if (!r) return;
+      sfx('coin');
+      const extra = r.extra?.up ? ' + ' + t('upDone', { u: t('up_' + r.extra.up), n: save.ups[r.extra.up] }) : r.extra?.box ? ' + ' + t('boxGot', { c: r.extra.box }) : '';
+      reward('🎁', t('dayN', { d: r.step }), t('gotCoins', { c: r.coins }) + extra, () => { openDaily(); guideEvent('daily'); });
+    });
+  });
+}
+
+// ---------- uppdrag ----------
+function openMissions() {
+  const ms = missions();
+  const html = ms.map((m, i) => `<div class="card"><span class="ic">${{ win: '🏆', perfect: '✨', special: '🔥', ace: '💥', rally: '🔁', points: '🎾', challenge: '🎯', drop: '🪶', lob: '🌈' }[m.id.replace(/\d$/, '')]}</span>
+    <span class="tx"><b>${t('m_' + m.id.replace(/\d$/, ''), { n: m.goal })}</b><span class="bar"><i style="width:${(m.prog / m.goal) * 100}%"></i></span><small>${m.prog}/${m.goal} · <i class="coin"></i> ${m.coins}</small></span>
+    ${m.claimed ? '<b class="tag g">✓</b>' : m.prog >= m.goal ? `<button class="btn go tiny" data-i="${i}">${t('take')}</button>` : ''}</div>`).join('');
+  sheet(t('missionsT'), `<p style="text-align:center">${t('missionsD')}</p>${html}`, (b) => {
+    b.querySelectorAll('[data-i]').forEach((x) => x.addEventListener('click', () => { const c = claimMission(+x.dataset.i); if (c) { sfx('coin'); toast(t('gotCoins', { c })); openMissions(); } }));
+  });
+}
+
+// ---------- vänner ----------
+function openFriends() {
+  const mail = takeMail();
+  if (mail.length) { const c = mail.reduce((a, m) => a + (m.coins | 0), 0); if (c) { addCoins(c, true); sfx('coin'); toast(t('giftGot', { c })); } }
+  const list = FR.friends.map((f) => `<div class="card"><span class="ic">${f.inne ? '🟢' : '⚪'}</span><span class="tx"><b>${esc(f.namn)}</b><small>${f.inne ? t('playingNow') : t('offlineNow')} · ${esc(f.kod)}</small></span><button class="btn sun tiny" data-g="${esc(f.kod)}">🎁 100</button></div>`).join('');
+  const html = `<div class="card hl"><span class="ic">🎾</span><span class="tx"><b>${t('yourCode')}: ${esc(FR.code || '…')}</b><small>${t('yourName')}: ${esc(save.name)}</small></span><button class="btn sea tiny" id="share">${t('share')}</button></div>
+    ${FR.online || FR.code ? '' : `<p class="fine">${t('noServer')}</p>`}
+    <div style="display:flex;gap:8px;margin:10px 0"><input class="code" id="fcode" maxlength="6" placeholder="${t('friendCode')}"><button class="btn go" id="fadd">${t('add')}</button></div>
+    <h3>${t('yourFriends')}</h3>${list || `<p class="fine">${t('noFriends')}</p>`}
+    <div style="text-align:center;margin-top:10px"><button class="btn ghost tiny" id="fname">✏️ ${t('changeName')}</button></div>`;
+  sheet(t('tFriends'), html, (b) => {
+    b.querySelector('#share').addEventListener('click', () => { sfx('click'); window.flerspel8?.dela({ id: APP_STORE_ID, text: t('shareText', { c: FR.code || '' }) }); });
+    b.querySelector('#fadd').addEventListener('click', async () => {
+      const code = b.querySelector('#fcode').value; sfx('click');
+      const f = await addFriend(code);
+      if (f) { toast(t('friendAdded', { n: f.namn })); openFriends(); } else toast(FR.error === 'DET ÄR DIN EGEN KOD' ? t('ownCode') : t('notFound'));
+    });
+    b.querySelectorAll('[data-g]').forEach((x) => x.addEventListener('click', async () => { sfx('click'); const ok = await gift(x.dataset.g); toast(ok ? t('giftSent') : t('giftLater')); }));
+    b.querySelector('#fname').addEventListener('click', () => {
+      const n = prompt(t('changeName'), save.name);
+      if (n && n.trim()) { save.name = n.trim().slice(0, 16); persist(); rename(); openFriends(); }
+    });
+  });
+  friendList().then(() => { if (!$('#sheet').hidden && $('#fcode')) { /* uppdaterad lista visas nästa gång */ } });
+}
+
+// ---------- dagens utmaning ----------
+async function openChallenge() {
+  const c = save.challenge, played = c.day === today();
+  sheet(t('chalT'), `<p style="text-align:center">${t('chalD')}</p>
+    <div class="card hl"><span class="ic">🎯</span><span class="tx"><b>${played ? t('chalBest', { s: c.best }) : t('chalNone')}</b><small>${t('chalRules')}</small></span></div>
+    <h3>${t('chalFriends')}</h3><div id="chalList"><p class="fine">…</p></div>
+    <div style="text-align:center;margin-top:12px"><button class="btn go big" id="chalGo">${t('play')}</button></div>`, (b) => {
+    b.querySelector('#chalGo').addEventListener('click', () => { sfx('click'); $('#sheet').hidden = true; playChallenge(); });
+  });
+  const j = await chalFetch(today());
+  const el = $('#chalList'); if (!el) return;
+  const rows = (j?.vanner || []).map((v, i) => `<div class="card"><span class="ic">${i + 1}</span><span class="tx"><b>${esc(v.namn)}</b></span><b>${v.poang}</b></div>`).join('');
+  el.innerHTML = rows || `<p class="fine">${FR.code ? t('chalNoFriends') : t('noServer')}</p>`;
+}
+
+// ---------- inställningar ----------
+function renderToggles(el) {
+  const items = [['sound', t('sound'), save.sound], ['music', t('music'), save.music]];
+  el.innerHTML = items.map(([k, n, v]) => `<button class="tog ${v ? '' : 'off'}" data-k="${k}">${n}<i>${v ? t('on') : t('off')}</i></button>`).join('');
+  el.querySelectorAll('.tog').forEach((x) => x.addEventListener('click', () => {
+    const k = x.dataset.k; save[k] = !save[k]; persist();
+    if (k === 'sound') setSound(save.sound); else { setMusic(save.music); if (save.music) playMusic(M.on ? 'match' : 'menu', true); }
+    sfx('click'); renderToggles(el);
+  }));
+}
+function openSettings() {
+  const nt = [['daily', t('nsDaily')], ['streak', t('nsStreak')], ['back', t('nsBack')], ['friends', t('nsFriends')]];
+  const html = `<div class="toggles" id="sTog"></div><h3>${t('notifs')}</h3><div class="toggles">${nt.map(([k, n]) => `<button class="tog ${save.notis[k] ? '' : 'off'}" data-n="${k}">${n}<i>${save.notis[k] ? t('on') : t('off')}</i></button>`).join('')}</div>
+    <h3>${t('more')}</h3><div class="toggles">
+      <button class="tog" id="sLang">🌐 ${t('language')}<i>${LANG_NAMES[LANG]}</i></button>
+      <button class="tog" id="sGuide">❓ ${t('gOpen')}<i>▶</i></button>
+      <button class="tog" id="sMore">🎮 ${t('moreGames')}<i>▶</i></button>
+      <button class="tog" id="sRate">⭐ ${t('rateUs')}<i>▶</i></button>
+      <button class="tog" id="sRestore">↺ ${t('restore')}<i>▶</i></button>
+      <button class="tog" id="sPriv">🔒 ${t('privacy')}<i>▶</i></button>
+    </div><p class="fine">Ace Atoll ${VERSION} · 8bitcat</p>`;
+  sheet(t('settings'), html, (b) => {
+    renderToggles(b.querySelector('#sTog'));
+    b.querySelectorAll('[data-n]').forEach((x) => x.addEventListener('click', async () => {
+      const k = x.dataset.n; save.notis[k] = !save.notis[k]; persist(); sfx('click');
+      if (k === 'friends') friendPush(save.notis.friends);
+      if (save.notis[k] && shouldAsk()) await askOnce();
+      openSettings();
+    }));
+    b.querySelector('#sLang').addEventListener('click', () => { sfx('click'); openLang(); });
+    b.querySelector('#sGuide').addEventListener('click', () => { sfx('click'); save.guide = { done: false, step: 0 }; persist(); $('#sheet').hidden = true; guideResume(); });
+    b.querySelector('#sMore').addEventListener('click', () => { sfx('click'); openMore(); });
+    b.querySelector('#sRate').addEventListener('click', () => { sfx('click'); openUrl(`https://apps.apple.com/app/id${APP_STORE_ID}?action=write-review`); });
+    b.querySelector('#sRestore').addEventListener('click', async () => { sfx('click'); const n = await restore(); toast(typeof n === 'number' ? t('restored', { n }) : n === 'web' ? t('shopWeb') : t('buyErr')); });
+    b.querySelector('#sPriv').addEventListener('click', () => { sfx('click'); openUrl('https://8bitcat.github.io/ace-atoll/privacy.html'); });
+  });
+}
+function openLang() {
+  sheet(t('language'), `<div class="lang">${LANGS.map((l) => `<button data-l="${l}" class="${l === LANG ? 'on' : ''}">${LANG_NAMES[l]}</button>`).join('')}</div>`, (b) => {
+    b.querySelectorAll('[data-l]').forEach((x) => x.addEventListener('click', () => { save.lang = x.dataset.l; persist(); location.reload(); }));
+  });
+}
+function openUrl(u) { try { window.open(u, '_blank'); } catch { location.href = u; } }
+
+// ---------- fler spel från 8bitcat ----------
+const RESERV = [
+  { id: '6818844405', namn: 'Pixelcity' }, { id: '6839119728', namn: 'Smartphone Empire' }, { id: '6840295031', namn: 'Imperium: Laws & Nations' },
+  { id: '6843512242', namn: 'Last Fire: Survive the Night' }, { id: '6843474604', namn: 'Moon Dust Inc' }, { id: '6845627013', namn: 'Kurvkungen' },
+  { id: '6846173985', namn: 'Santa Surfer: Sled Race' }, { id: '6846837323', namn: 'Pebblepond Curl' },
+];
+async function openMore() {
+  sheet(t('moreGames'), `<div class="mg" id="mgList"><p class="fine">…</p></div>`);
+  let list = [];
+  try { list = await window.flerspel8.hamta({ app: STATS_APP, bundle: BUNDLE, reserv: RESERV.map((r) => ({ ...r, url: `https://apps.apple.com/app/id${r.id}?pt=129555837&ct=aceatoll-flerspel&mt=8` })) }); } catch { list = []; }
+  const el = $('#mgList'); if (!el) return;
+  el.innerHTML = list.map((a) => `<a href="${esc(a.url)}" target="_blank" rel="noopener">${a.ikon ? `<img src="${esc(a.ikon)}" alt="" loading="lazy">` : '<img alt="">'}${esc(a.namn)}</a>`).join('') || `<p class="fine">${t('noServer')}</p>`;
+}
+
+// ---------- matcher ----------
+let cur = null;
+function hudFor(name, opName, to) {
+  $('#menu').hidden = true; $('#hud').hidden = false; $('#sheet').hidden = true;
+  $('#scMeName').textContent = name; $('#scOpName').textContent = opName; $('#scTo').textContent = to;
+  $('#scMe').textContent = '0'; $('#scOp').textContent = '0';
+  updPower(); hint('');
+}
+function playRival(r, quick = false) {
+  inMenu = false;
+  for (const o of menuObjs) scene.remove(o); menuObjs = [];
+  const tut = !save.guide.done && save.matches === 0 && r.idx === 0;
+  cur = { r, quick, chal: false, tut };
+  hudFor(CHAR_NAMES[curChar().id], RIVAL_NAMES[r.id], t('firstToShort', { n: r.to }));
+  $('#oppPower').hidden = !r.special;
+  playMusic(r.boss ? 'boss' : 'match');
+  startMatch({ rival: r, racket: curRacket(), ups: save.ups, charSp: curChar().sp, mode: quick ? 'quick' : 'career', tutorial: tut, island: quick ? cur.island ?? r.island : r.island, on: onEvent });
+  $('#powIcon').textContent = SP_ICON[curRacket().special];
+  $('#powLabel').textContent = t('sp_' + curRacket().special + '_n');
+  if (save.matches === 0) st8('forsta_match');
+}
+function quickMatch() {
+  const open = RIVALS.filter((r) => isBeaten(r.id) || (rivalOpen(r) && islandOpen(r.island)));
+  const r = open[Math.floor(Math.random() * open.length)] || RIVALS[0];
+  playRival(r, true);
+}
+function playChallenge() {
+  inMenu = false;
+  for (const o of menuObjs) scene.remove(o); menuObjs = [];
+  const isl = daySeed() % Math.max(1, Math.min(4, islandsDone() + 1));
+  cur = { chal: true };
+  hudFor(CHAR_NAMES[curChar().id], '🎯', '');
+  $('#scOpName').textContent = '0/20'; $('#scTo').textContent = '🎯';
+  $('#oppPower').hidden = true;
+  playMusic('match');
+  startMatch({ rival: null, racket: curRacket(), ups: save.ups, charSp: curChar().sp, mode: 'challenge', island: isl, seed: daySeed(), on: onEvent });
+  hint(t('chalHint'));
+}
+function updPower() {
+  const p = M.power?.[0] || 0, btn = $('#btnPower');
+  $('#powFill').style.clipPath = `inset(${(1 - p) * 100}% 0 0 0)`;
+  btn.disabled = p < 1 && !M.armed;
+  btn.classList.toggle('ready', p >= 1 && !M.armed);
+  btn.classList.toggle('armed', !!M.armed);
+  if (M.power) $('#oppPowerFill').style.width = (M.power[1] * 100) + '%';
+}
+let shotsShown = 0;
+function onEvent(ev, d) {
+  if (window.__evlog) window.__evlog.push(ev + (d.q ? ':' + d.q : '') + (d.why ? ':' + d.why : ''));
+  switch (ev) {
+    case 'score':
+      if (cur?.chal) { $('#scMe').textContent = M.chal.score; $('#scOp').textContent = ''; $('#scOpName').textContent = `${M.chal.balls}/${M.chal.max}`; }
+      else { $('#scMe').textContent = M.score[0]; $('#scOp').textContent = M.score[1]; }
+      break;
+    case 'serve':
+      if (d.me) { hint(shotsShown < 3 || M.tut ? t('hServe') : ''); guideEvent('myServe'); }
+      else hint('');
+      if (d.second) say(t('secondServe'));
+      break;
+    case 'shot':
+      shotsShown++;
+      hint('');
+      if (d.q === 'perfect') { say(t('qPerfect'), d.sp ? t('sp_' + d.sp + '_n') : ''); missionEvent('perfect'); save.perfects++; }
+      else if (d.q === 'weak') say(d.type === 'serve' ? t('qWeakServe') : t('qWeak'));
+      else if (d.sp) say(t('sp_' + d.sp + '_n'));
+      else if (d.type === 'lob') say(t('qLob'));
+      else if (d.type === 'drop') say(t('qDrop'));
+      if (d.sp) { missionEvent('special'); save.specials++; }
+      if (d.type === 'drop') missionEvent('drop');
+      if (d.type === 'lob') missionEvent('lob');
+      guideEvent(d.type === 'serve' ? 'served' : 'hit');
+      break;
+    case 'early': hint(t('hEarly')); break;
+    case 'far': say(t('qFar')); break;
+    case 'fault': say(t('fault')); break;
+    case 'power': case 'armed': updPower(); if (M.power[0] >= 1 && !M.armed) guideEvent('powerFull'); break;
+    case 'point': {
+      (window.__pts ||= []).push(d);
+      const me = d.winner === 0;
+      const why = { ace: t('wAce'), out: t('wOut'), net: t('wNet'), winner: t('wWinner'), fault: t('wFault'), far: t('wWinner') }[d.why] || '';
+      say(me ? t('pointYou') : t('pointThem'), why);
+      if (me && d.why === 'ace') { missionEvent('ace'); save.aces++; }
+      if (d.rally >= 10) missionEvent('rally');
+      if (me) missionEvent('points');
+      updPower();
+      break;
+    }
+    case 'chalhit': say(d.pts === 3 ? t('bull') : d.pts ? t('hitT') : t('miss'), d.pts ? '+' + d.pts : ''); break;
+    case 'chal': break;
+    case 'over': setTimeout(() => matchOver(d.won), 600); break;
+  }
+}
+
+// ---------- efter matchen ----------
+function matchOver(won) {
+  const c = cur; endMatch();
+  save.matches++;
+  const streak = touchDay();
+  if (c.chal) return chalOver(streak);
+  const r = c.r, sc = M.score;
+  let stars = 0, coins = 0, xp = 20 + sc[0] * 4, firstBeat = false;
+  if (won) {
+    save.wins++;
+    stars = sc[1] <= Math.floor(r.to * 0.4) ? 3 : sc[0] - sc[1] >= 2 ? 2 : 1;
+    firstBeat = !isBeaten(r.id);
+    save.beaten[r.id] = Math.max(save.beaten[r.id] | 0, stars);
+    coins = r.coins * (c.quick ? 0.5 : firstBeat ? 1 : 0.6);
+    missionEvent('win');
+    if (save.wins === 1) { st8('forsta_vinst'); firstWin(); }
+    if (firstBeat && !c.quick) st8(`rival${r.idx + 1}_klar`);
+    xp += 25;
+  } else coins = Math.round(r.coins * 0.25);
+  coins += M.stats.perfect * 4;
+  const got = addCoins(coins), lv = addXp(xp);
+  persist();
+  sfx(won ? 'win' : 'lose');
+  const starHtml = won ? `<div class="res-stars">${[1, 2, 3].map((k) => `<span class="${k <= stars ? '' : 'off'}">★</span>`).join('')}</div>` : '';
+  const unlocks = [];
+  if (won && firstBeat) {
+    if (r.boss) {
+      const ch = CHARS.find((x) => x.boss === r.id);
+      if (ch) unlocks.push(['🔓', t('unlChar', { n: CHAR_NAMES[ch.id] })]);
+      if (r.island < 3) unlocks.push([ISLE_ICON[r.island + 1], t('unlIsle', { i: t('isl_' + ISLANDS[r.island + 1].id) })]);
+      if (r.id === 'rumble') unlocks.push(['🏆', t('unlGold')]);
+      st8(`o${r.island + 1}_klar`);
+    }
+    if (streak.mile) unlocks.push(['🔥', t('streakMile', { n: streak.mile, c: streak.mile * 50 })]);
+  }
+  if (lv) unlocks.push(['★', t('lvUp', { n: save.plv })]);
+  const nr = nextRival();
+  modal(`<div class="big-ic">${won ? '🏆' : '🌊'}</div><h2>${won ? t('youWon') : t('youLost')}</h2>${starHtml}
+    <p><b>${sc[0]} – ${sc[1]}</b> ${t('vs')} ${esc(RIVAL_NAMES[r.id])}</p>
+    <p><i class="coin"></i> +${got} · ★ +${xp} xp${doubleCoins() ? ' · ×2' : ''}</p>
+    <p class="fine">${t('resStats', { p: M.stats.perfect, l: M.stats.longest })}</p>
+    ${unlocks.map(([i, s]) => `<div class="card hl"><span class="ic">${i}</span><span class="tx"><b>${esc(s)}</b></span></div>`).join('')}
+    ${!won ? `<p class="fine">${t('loseTip' + (1 + (save.matches % 3)))}</p>` : ''}
+    <div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap">
+      <button class="btn ghost" id="rMenu">${t('menu')}</button>
+      ${won && nr && !c.quick ? `<button class="btn go" id="rNext">${t('nextMatch')} ▶</button>` : `<button class="btn go" id="rAgain">${t('again')}</button>`}
+    </div>`, (b) => {
+    b.querySelector('#rMenu').addEventListener('click', () => { sfx('click'); closeModal(); afterMatch(won, firstBeat); });
+    b.querySelector('#rNext')?.addEventListener('click', () => { sfx('click'); closeModal(); if (!afterMatch(won, firstBeat, true)) playRival(nextRival()); });
+    b.querySelector('#rAgain')?.addEventListener('click', () => { sfx('click'); closeModal(); if (!afterMatch(won, firstBeat, true)) c.quick ? quickMatch() : playRival(r); });
+  });
+  if (won) cheerMoment(firstBeat ? 'rival' : 'vinst');
+}
+// glada ögonblick: betygsfrågan (bara riktigt glada, aldrig ny spelare) och notisfrågan efter första vinsten
+function cheerMoment(why) { if (save.wins >= 2) happyMoment(why, save.days); }
+// → true om en ruta visas (notisfrågan, startpaketet) och matchen inte ska startas direkt
+function afterMatch(won, firstBeat, wantPlay = false) {
+  const go = () => { showMenu(); };
+  if (won && shouldAsk() && save.wins >= 1) {
+    modal(`<div class="big-ic">🔔</div><h2>${t('askT')}</h2><p>${t('askD')}</p><button class="btn go" id="aYes">${t('askYes')}</button><button class="btn ghost tiny" id="aNo">${t('askNo')}</button>`, (b) => {
+      b.querySelector('#aYes').addEventListener('click', async () => { closeModal(); await askOnce(); go(); });
+      b.querySelector('#aNo').addEventListener('click', () => { closeModal(); save.notisAsked = false; persist(); st8('notis_nej_egen'); go(); });
+    });
+    return true;
+  }
+  const of = offerState();
+  if (won && of.show) {
+    markOffer(); try { window.stats8?.h('erbjudande_visat'); } catch { /* ok */ }
+    modal(`<div class="big-ic">🎁</div><h2>${t('offerT')}</h2><p>${t('offerD')}</p><p><b>${t('pd_starter')}</b></p><button class="btn coral" id="oBuy">${canBuy() ? esc(priceText('starter')) : t('inApp')}</button><button class="btn ghost tiny" id="oNo">${t('later')}</button>`, (b) => {
+      b.querySelector('#oBuy').addEventListener('click', async () => { if (!canBuy()) { toast(t('shopWeb')); return; } const r = await buy('starter'); closeModal(); if (r === 'ok') afterBuy('starter'); go(); });
+      b.querySelector('#oNo').addEventListener('click', () => { closeModal(); go(); });
+    });
+    return true;
+  }
+  if (!wantPlay) go();
+  else { inMenu = false; }
+  return false;
+}
+function chalOver(streak) {
+  const s = M.chal.score, c = save.challenge, first = c.day !== today();
+  if (first) { c.day = today(); c.best = 0; c.tries = 0; missionEvent('challenge'); }
+  c.tries++;
+  const best = s > c.best; if (best) c.best = s;
+  const coins = addCoins(Math.min(300, 40 + s * 6));
+  persist();
+  if (best) chalSave(today(), s);
+  sfx('win');
+  modal(`<div class="big-ic">🎯</div><h2>${t('chalT')}</h2><p><b style="font-size:34px">${s}</b></p><p>${best ? t('chalNew') : t('chalBest', { s: c.best })}</p><p><i class="coin"></i> +${coins}</p>
+    <div style="display:flex;gap:8px;justify-content:center"><button class="btn ghost" id="cMenu">${t('menu')}</button><button class="btn sea" id="cShare">${t('share')}</button><button class="btn go" id="cAgain">${t('again')}</button></div>`, (b) => {
+    b.querySelector('#cMenu').addEventListener('click', () => { closeModal(); showMenu(); });
+    b.querySelector('#cShare').addEventListener('click', () => { window.flerspel8?.dela({ id: APP_STORE_ID, text: t('chalShare', { s }) + (FR.code ? ' · ' + t('yourCode') + ': ' + FR.code : '') }); });
+    b.querySelector('#cAgain').addEventListener('click', () => { closeModal(); playChallenge(); });
+  });
+  if (best && s >= 15) cheerMoment('rekord');
+}
+
+// ---------- guiden (grundregel 1c: spelaren gör för att gå vidare) ----------
+// kind: click = tryck på den utpekade knappen · event = gör saken i spelet · next = bara förklaring
+const STEPS = [
+  { id: 'play', kind: 'click', sel: '#btnPlay', text: 'gPlay', where: 'menu' },
+  { id: 'serve', kind: 'event', ev: 'served', text: 'gServe', where: 'match', swipe: true, waitFor: 'myServe' },
+  { id: 'return', kind: 'event', ev: 'hit', text: 'gReturn', where: 'match', swipe: true },
+  { id: 'aim', kind: 'event', ev: 'hit', text: 'gAim', where: 'match', swipe: true },
+  { id: 'power', kind: 'click', sel: '#btnPower', text: 'gPower', where: 'match', ev: 'power', waitFor: 'powerFull' },
+  { id: 'locker', kind: 'click', sel: '#tabLocker', text: 'gLocker', where: 'menu' },
+  { id: 'upgrade', kind: 'click', sel: '#up_power', text: 'gUpgrade', where: 'sheet', ev: 'upgrade' },
+  { id: 'closeLocker', kind: 'click', sel: '#sx', text: 'gClose', where: 'sheet' },
+  { id: 'daily', kind: 'click', sel: '#btnDaily', text: 'gDaily', where: 'menu' },
+  { id: 'done', kind: 'next', text: 'gDone', where: 'any' },
+];
+let gCur = null, gWaiting = null;
+function guideResume() {
+  if (save.guide.done) { $('#guide').hidden = true; return; }
+  const s = STEPS[save.guide.step];
+  if (!s) return guideFinish();
+  const where = M.on ? 'match' : !$('#sheet').hidden ? 'sheet' : 'menu';
+  if (s.where !== 'any' && s.where !== where) { $('#guide').hidden = true; gCur = null; return; }
+  if (s.waitFor && gWaiting !== s.waitFor) { $('#guide').hidden = true; gCur = null; return; }
+  showStep(s);
+}
+function showStep(s) {
+  gCur = s;
+  const g = $('#guide'), hole = $('#gHole'), hand = $('#gHand'), box = $('#gBox');
+  g.hidden = false;
+  $('#gText').textContent = t(s.text);
+  $('#gNext').hidden = s.kind !== 'next';
+  hand.classList.toggle('swipe', !!s.swipe);
+  g.classList.toggle('block', s.kind !== 'event');
+  if (s.sel) {
+    const el = $(s.sel);
+    if (!el) { hole.className = 'full'; hole.style.cssText = 'left:50%;top:50%;width:0;height:0'; return; }
+    const r = el.getBoundingClientRect(), pad = 6;
+    hole.className = '';
+    hole.style.cssText = `left:${r.left - pad}px;top:${r.top - pad}px;width:${r.width + pad * 2}px;height:${r.height + pad * 2}px`;
+    hand.style.cssText = `left:${r.left + r.width / 2 - 14}px;top:${r.bottom - 6}px`;
+    hand.hidden = false;
+    const below = r.top < window.innerHeight * 0.5;
+    box.style.top = below ? `${Math.min(window.innerHeight - 170, r.bottom + 56)}px` : 'auto';
+    box.style.bottom = below ? 'auto' : `${window.innerHeight - r.top + 18}px`;
+  } else {
+    hole.className = 'full'; hole.style.cssText = 'left:50%;top:50%;width:0;height:0';
+    hand.hidden = !s.swipe;
+    hand.style.cssText = 'left:calc(50% - 20px);top:62%';
+    box.style.top = s.where === 'match' ? 'calc(env(safe-area-inset-top,0px) + 86px)' : '30%'; box.style.bottom = 'auto';
+  }
+  if (s.where === 'match' && s.kind === 'event') $('#gHole').className = 'full';
+}
+function guideAdvance() {
+  const s = STEPS[save.guide.step];
+  save.guide.step++; persist();
+  gCur = null; $('#guide').hidden = true;
+  if (s?.id === 'aim' && M.on && M.tut) { M.power[0] = 1; updPower(); guideEvent('powerFull'); return; }
+  setTimeout(guideResume, 250);
+}
+function guideFinish() { save.guide.done = true; persist(); $('#guide').hidden = true; gCur = null; st8('intro_klar'); }
+function guideEvent(ev) {
+  if (save.guide.done) return;
+  if (ev === 'myServe' || ev === 'powerFull') { gWaiting = ev; if (!gCur) guideResume(); return; }
+  const s = gCur;
+  if (s && s.kind === 'event' && s.ev === ev) { guideAdvance(); return; }
+  if (s && s.kind === 'click' && s.ev && s.ev === ev) { guideAdvance(); return; }
+  if (ev === 'close' && !gCur) setTimeout(guideResume, 200);
+}
+// tryck under guiden: bara den utpekade knappen fungerar
+$('#guide').addEventListener('pointerup', (e) => {
+  if (!gCur || gCur.kind !== 'click' || e.target.closest('#gBox')) return;
+  const el = $(gCur.sel); if (!el) return;
+  const r = el.getBoundingClientRect();
+  if (e.clientX >= r.left - 8 && e.clientX <= r.right + 8 && e.clientY >= r.top - 8 && e.clientY <= r.bottom + 8) {
+    const s = gCur;
+    if (s.ev) { el.click(); if (gCur === s) guideAdvance(); }
+    else { guideAdvance(); el.click(); }
+  }
+});
+$('#gSkip').addEventListener('click', (e) => { e.stopPropagation(); sfx('click'); guideFinish(); });
+$('#gNext').addEventListener('click', (e) => { e.stopPropagation(); sfx('click'); guideAdvance(); });
+window.addEventListener('resize', () => { if (gCur) showStep(gCur); });
+
+// ---------- notiser, vänner, start ----------
+startNotify((data) => {
+  const o = data?.open;
+  if (M.on) return;
+  if (o === 'daily') openDaily(); else if (o === 'challenge') openChallenge(); else if (o === 'brevlada') openFriends();
+});
+startFriends({ name: () => save.name }).then(() => { mailbox().then(updateMenu); updateMenu(); }).catch(() => {});
+
+// testkrok för proven (Playwright)
+window.__aa = { save, M, playRival, RIVALS, showMenu, openShop, openLocker, openMap, openDaily, openMissions, openFriends, openSettings, openChallenge, openMore, guideFinish, matchOver };
+
+setTimeout(() => { $('#boot').classList.add('off'); setTimeout(() => $('#boot').remove(), 500); }, 350);
+showMenu();

@@ -5,3 +5,5 @@ build/
 *.log
 .DS_Store
 app/ios/App/App/public/
+.secrets/
+shots/

@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#12355b">
+<title>Ace Atoll</title>
+<link rel="stylesheet" href="css/style.css">
+<script type="importmap">{ "imports": { "three": "./vendor/three.module.js" } }</script>
+<script src="js/stats8.js"></script>
+<script src="js/flerspel8.js"></script>
+</head>
+<body>
+<canvas id="c"></canvas>
+
+<!-- matchen -->
+<div id="hud" hidden>
+  <div class="hudtop">
+    <button id="btnPause" class="ib" aria-label="Pause">❚❚</button>
+    <div class="score">
+      <div class="sc me"><span id="scMeName">You</span><b id="scMe">0</b></div>
+      <div class="sc to"><small id="scTo">5</small></div>
+      <div class="sc op"><b id="scOp">0</b><span id="scOpName">Rival</span></div>
+    </div>
+  </div>
+  <div id="oppPower" class="opow" hidden><i id="oppPowerFill"></i></div>
+  <div id="say"></div>
+  <div id="hint"></div>
+  <button id="btnPower" class="power" disabled><svg viewBox="0 0 100 100"><polygon class="bg" points="50,4 92,28 92,72 50,96 8,72 8,28"/><polygon id="powFill" class="fg" points="50,4 92,28 92,72 50,96 8,72 8,28"/></svg><span id="powIcon">🔥</span><small id="powLabel">Special</small></button>
+</div>
+<div id="pause" class="veil" hidden>
+  <div class="panel small">
+    <h2 data-t="paused">Paused</h2>
+    <button id="pResume" class="btn go" data-t="resume">Resume</button>
+    <div class="toggles" id="pToggles"></div>
+    <button id="pQuit" class="btn ghost" data-t="quit">Leave match</button>
+  </div>
+</div>
+
+<!-- startskärmen -->
+<div id="menu" hidden>
+  <header class="top">
+    <button id="btnCoins" class="pill"><i class="coin"></i><b id="coins">0</b><span class="plus">+</span></button>
+    <button id="btnLvl" class="lvl"><b>★<span id="plv">1</span></b><i class="xp"><i id="xpFill"></i></i></button>
+    <div class="topr">
+      <button id="btnMissions" class="ib"><span>🎯</span><i id="bMis" class="dot" hidden></i></button>
+      <button id="btnDaily" class="ib"><span>🎁</span><i id="bDaily" class="dot" hidden></i><em id="streak" class="flame" hidden>🔥<b id="streakN">0</b></em></button>
+      <button id="btnSettings" class="ib"><span>⚙️</span></button>
+    </div>
+  </header>
+  <div class="logo"><span class="l1">ACE</span><span class="l2">ATOLL</span></div>
+  <div class="center" id="playArea">
+    <div class="vs" id="nextCard">
+      <small id="nextIsland"></small>
+      <b id="nextName"></b>
+      <span id="nextInfo"></span>
+    </div>
+    <button id="btnPlay" class="btn go big"><span data-t="play">PLAY</span></button>
+    <div class="row2">
+      <button id="btnChallenge" class="btn sun"><span>🎯</span><span data-t="chalShort">Daily challenge</span><i id="bChal" class="dot" hidden></i></button>
+      <button id="btnQuick" class="btn sea"><span>🎾</span><span data-t="quick">Quick match</span></button>
+    </div>
+  </div>
+  <nav class="tabs">
+    <button id="tabMap" class="tab"><span>🗺️</span><small data-t="tMap">Islands</small></button>
+    <button id="tabLocker" class="tab"><span>🎾</span><small data-t="tLocker">Locker</small><i id="bLocker" class="dot" hidden></i></button>
+    <button id="tabShop" class="tab"><span>🛍️</span><small data-t="tShop">Shop</small><i id="bShop" class="dot" hidden></i></button>
+    <button id="tabFriends" class="tab"><span>👥</span><small data-t="tFriends">Friends</small><i id="bFriends" class="dot" hidden></i></button>
+  </nav>
+</div>
+
+<!-- skivor (sheets) som glider upp -->
+<div id="sheet" class="veil" hidden><div class="panel" id="sheetBody"></div></div>
+<div id="modal" class="veil" hidden><div class="panel small" id="modalBody"></div></div>
+<div id="toast"></div>
+
+<!-- guiden -->
+<div id="guide" hidden>
+  <div id="gHole"></div>
+  <div id="gHand">👆</div>
+  <div id="gBox"><p id="gText"></p><div class="grow"><button id="gSkip" class="btn ghost tiny" data-t="gSkip">Skip</button><button id="gNext" class="btn go tiny" data-t="gNext">Next</button></div></div>
+</div>
+
+<div id="boot"><div class="logo"><span class="l1">ACE</span><span class="l2">ATOLL</span></div></div>
+<script type="module" src="js/main.js"></script>
+</body>
+</html>

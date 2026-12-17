@@ -8,7 +8,7 @@ set -euo pipefail
 SIGN=${1:?signmapp}
 NYCKEL=${2:?nyckel}
 HAR=$(cd "$(dirname "$0")" && pwd)
-. "$HAR/variant.sh" "${3:-santa}"
+. "$HAR/variant.sh" "${3:-ace}"
 REPO=$(cd "$HAR/.." && pwd)
 PROJ="${PROJ:-$HOME/xt/$APPNAMN}"
 UT="${UTMAPP:-$HOME/xt/ut-$APPNAMN}"  # en utmapp per app (två byggen samtidigt)

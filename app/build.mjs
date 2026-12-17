@@ -1,4 +1,4 @@
-// Bygger app/www/ – Santa Surfer som det ligger i iPhone-appen (Capacitor). Spelet har inga byggsteg, så det här
+// Bygger app/www/ – Ace Atoll som det ligger i iPhone-appen (Capacitor). Spelet har inga byggsteg, så det här
 // kopierar bara filerna och kontrollerar att index.html inte hämtar något utifrån (allt ska ligga lokalt, så att
 // appen startar utan nät). three.js ligger i vendor/, typsnitten i css/fonts, ljuden i audio/ (gjorda av vår lokala AI).
 //   node build.mjs       (körs av "npm run sync", av app/paket.mjs och i codemagic.yaml)

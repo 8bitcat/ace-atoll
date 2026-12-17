@@ -8,7 +8,7 @@ set -euo pipefail
 VERSION=${1:?version}
 BUILD=${2:?byggnummer}
 HAR=$(cd "$(dirname "$0")" && pwd)
-. "$HAR/variant.sh" "${3:-santa}"
+. "$HAR/variant.sh" "${3:-ace}"
 REPO=$(cd "$HAR/.." && pwd)
 APP="$REPO/app"
 UT="${UT:-$HOME/xt/$APPNAMN}"

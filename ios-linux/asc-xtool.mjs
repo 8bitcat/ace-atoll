@@ -18,8 +18,8 @@ const KEYFILE = 'C:/Users/palss/Downloads/AuthKey_94H7H2CY53.p8';
 const DISTKEY = path.join(os.homedir(), '.secrets', 'apple-dist-8bitcat.key');
 const args = process.argv.slice(2);
 const opt = (n, d) => { const i = args.indexOf('--' + n); return i >= 0 ? args.splice(i, 2)[1] : d; };
-const VARIANTER = { santa: ['io.eightbitcat.santasurfer', '6846173985'] };
-const VAR = opt('variant', 'santa');
+const VARIANTER = { ace: ['io.eightbitcat.aceatoll', '6848499832'] };
+const VAR = opt('variant', 'ace');
 if (!VARIANTER[VAR]) { console.error(`okänd variant ${VAR}`); process.exit(1); }
 const BUNDLE = opt('bundle', VARIANTER[VAR][0]);
 const APPID = opt('app', VARIANTER[VAR][1]);

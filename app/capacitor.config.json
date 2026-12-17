@@ -1,14 +1,14 @@
 {
-  "appId": "io.eightbitcat.santasurfer",
-  "appName": "Santa Surfer",
+  "appId": "io.eightbitcat.aceatoll",
+  "appName": "Ace Atoll",
   "webDir": "www",
-  "backgroundColor": "#9fd2fa",
+  "backgroundColor": "#7fc8f0",
   "ios": {
     "contentInset": "never",
     "scrollEnabled": false,
     "allowsLinkPreview": false,
     "preferredContentMode": "mobile",
-    "backgroundColor": "#9fd2fa"
+    "backgroundColor": "#7fc8f0"
   },
   "plugins": {
     "CapacitorUpdater": {
@@ -25,7 +25,7 @@
       "presentationOptions": ["badge", "sound", "alert"]
     },
     "LocalNotifications": {
-      "iconColor": "#ec3a46"
+      "iconColor": "#ff6b5a"
     }
   }
 }

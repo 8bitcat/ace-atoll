@@ -1,5 +1,5 @@
 // Spelpaketet till iPhone-appen (självuppdatering): bygger app/www (build.mjs) och packar
-// app-paket/santasurfer-<version>.zip i repots rot. Den filen checkas in och publiceras på GitHub Pages bredvid spelet,
+// app-paket/aceatoll-<version>.zip i repots rot. Den filen checkas in och publiceras på GitHub Pages bredvid spelet,
 // och version.json får paketets sökväg och sha256 (som @capgo/capacitor-updater kräver). Appen
 // (js/appupdate.js) ser versionen i version.json, hämtar paketet i bakgrunden och byter vid nästa start – inget
 // nytt App Store-bygge behövs. Bara det senaste och det förra paketet ligger kvar (en telefon som håller på att
@@ -56,13 +56,13 @@ if (!vfil.includes(`VERSION = '${V}'`)) throw new Error(`js/config.js i paketet 
 
 const MAPP = path.join(ROOT, 'app-paket');
 fs.mkdirSync(MAPP, { recursive: true });
-const namn = `santasurfer-${V}.zip`, buf = zip(files);
+const namn = `aceatoll-${V}.zip`, buf = zip(files);
 fs.writeFileSync(path.join(MAPP, namn), buf);
 // städa: behåll det här och den högsta versionen före det. Efter versionsnumret, inte filtiden: ett paket som lagts
 // tillbaka med git checkout får en ny filtid och fick förut stå kvar i stället för det förra (0.9.0 och 0.10.0, 17 dec).
-const ver = (f) => (f.match(/^santasurfer-([\d.]+)\.zip$/)?.[1] || '0').split('.').map(Number);
+const ver = (f) => (f.match(/^aceatoll-([\d.]+)\.zip$/)?.[1] || '0').split('.').map(Number);
 const cmpV = (a, b) => { const x = ver(a), y = ver(b); for (let i = 0; i < Math.max(x.length, y.length); i++) if ((x[i] || 0) !== (y[i] || 0)) return (y[i] || 0) - (x[i] || 0); return 0; };
-const gamla = fs.readdirSync(MAPP).filter((f) => /^santasurfer-.*\.zip$/.test(f) && f !== namn).map((f) => ({ f })).sort((a, b) => cmpV(a.f, b.f));
+const gamla = fs.readdirSync(MAPP).filter((f) => /^aceatoll-.*\.zip$/.test(f) && f !== namn).map((f) => ({ f })).sort((a, b) => cmpV(a.f, b.f));
 for (const { f } of gamla.slice(1)) fs.rmSync(path.join(MAPP, f));
 const sha256 = crypto.createHash('sha256').update(buf).digest('hex');
 console.log(`paket: app-paket/${namn} – ${files.length} filer, ${(buf.length / 1e3).toFixed(0)} kB`);

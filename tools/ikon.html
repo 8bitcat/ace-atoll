@@ -1,0 +1,52 @@
+<!doctype html>
+<meta charset="utf-8">
+<!-- Ritar appikonen (app/tools/ikon.mjs tar en skärmbild av canvasen). -->
+<script type="importmap">{"imports":{"three":"/vendor/three.module.js"}}</script>
+<style>html,body{margin:0;background:#000}canvas{display:block}</style>
+<canvas id="c" width="1024" height="1024"></canvas>
+<script type="module">
+import * as THREE from 'three';
+import { makeCritter, animCritter, makePalm, makeCloud, mat } from '/js/models.js';
+import { RACKETS } from '/js/data.js';
+
+const r = new THREE.WebGLRenderer({ canvas: document.getElementById('c'), antialias: true, preserveDrawingBuffer: true });
+r.setPixelRatio(1); r.setSize(1024, 1024, false); r.outputColorSpace = THREE.SRGBColorSpace;
+const scene = new THREE.Scene();
+// himmel: vertexfärgad kupol
+const sky = new THREE.Mesh(new THREE.SphereGeometry(60, 16, 12), new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.BackSide }));
+{ const g = sky.geometry, pos = g.attributes.position, col = []; const top = new THREE.Color(0x2f8fe8), mid = new THREE.Color(0x8fd4ff), low = new THREE.Color(0xfff0c0);
+  for (let i = 0; i < pos.count; i++) { const y = pos.getY(i) / 60; const c = y > 0.15 ? mid.clone().lerp(top, Math.min(1, (y - 0.15) / 0.6)) : low.clone().lerp(mid, Math.max(0, (y + 0.1) / 0.25)); col.push(c.r, c.g, c.b); }
+  g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3)); }
+scene.add(sky);
+scene.add(new THREE.HemisphereLight(0xeaf6ff, 0xd8b070, 1.5));
+const sun = new THREE.DirectionalLight(0xfff2d8, 2.6); sun.position.set(-4, 8, 6); scene.add(sun);
+
+// hav och ö
+const sea = new THREE.Mesh(new THREE.CircleGeometry(50, 24), mat(0x1fb0c8, { flatShading: true })); sea.rotation.x = -Math.PI / 2; sea.position.y = -0.9; scene.add(sea);
+const sand = new THREE.Mesh(new THREE.CylinderGeometry(5.5, 6.6, 1, 9), mat(0xf2d08a)); sand.position.set(0, -0.6, -1); scene.add(sand);
+const grass = new THREE.Mesh(new THREE.BoxGeometry(4.4, 0.05, 5), mat(0x45b84e)); grass.position.set(0, -0.08, -1); scene.add(grass);
+const line = new THREE.Mesh(new THREE.BoxGeometry(4.4, 0.06, 0.07), mat(0xffffff)); line.position.set(0, -0.06, -2.6); scene.add(line);
+const palm = makePalm(3, 3.6); palm.position.set(-2.6, -0.1, -3.2); palm.rotation.y = 0.6; scene.add(palm);
+const palm2 = makePalm(7, 3.0); palm2.position.set(3.1, -0.1, -4.2); scene.add(palm2);
+const cl = makeCloud(0xffffff, 1.6); cl.position.set(5.5, 7.2, -22); scene.add(cl);
+const cl2 = makeCloud(0xffffff, 1.1); cl2.position.set(-5, 8.2, -24); scene.add(cl2);
+
+// Otto mitt i slaget
+const otto = makeCritter('otter', RACKETS.find((x) => x.id === 'sunflare'));
+otto.position.set(-0.05, -0.05, 0.2); const Q = new URLSearchParams(location.search); otto.rotation.y = +(Q.get('ry') ?? 0.6);
+otto.scale.setScalar(1.5);
+animCritter(otto, { t: 0.3, run: 0.25, swing: +(Q.get('sw') ?? 0.4), side: +(Q.get('sd') ?? 1), cheer: false });
+scene.add(otto);
+// stor tennisboll med söm
+const ball = new THREE.Group();
+ball.add(new THREE.Mesh(new THREE.IcosahedronGeometry(0.34, 1), mat(0xd8f040)));
+const seam = new THREE.Mesh(new THREE.TorusGeometry(0.335, 0.03, 4, 14), mat(0xffffff)); seam.rotation.set(0.6, 0.3, 0); ball.add(seam);
+ball.position.set(1.25, 2.55, 0.6); scene.add(ball);
+// fartstreck bakom bollen
+for (let i = 0; i < 3; i++) { const s = new THREE.Mesh(new THREE.BoxGeometry(0.55 - i * 0.1, 0.035, 0.035), mat(0xffffff, { transparent: true, opacity: 0.85 - i * 0.2 })); s.position.set(1.85 + i * 0.08, 2.72 - i * 0.15, 0.6); s.rotation.z = 0.12; scene.add(s); }
+
+const cam = new THREE.PerspectiveCamera(38, 1, 0.1, 200);
+cam.position.set(0.4, 2.1, 6.2); cam.lookAt(0.3, 1.45, 0);
+r.render(scene, cam);
+window.__klar = true;
+</script>

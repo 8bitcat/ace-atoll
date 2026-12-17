@@ -601,15 +601,15 @@ function chalOver(streak) {
 // ---------- guiden (grundregel 1c: spelaren gör för att gå vidare) ----------
 // kind: click = tryck på den utpekade knappen · event = gör saken i spelet · next = bara förklaring
 const STEPS = [
-  { id: 'play', kind: 'click', sel: '#btnPlay', text: 'gPlay', where: 'menu' },
-  { id: 'serve', kind: 'event', ev: 'served', text: 'gServe', where: 'match', swipe: true, waitFor: 'myServe' },
-  { id: 'return', kind: 'event', ev: 'hit', text: 'gReturn', where: 'match', swipe: true },
-  { id: 'aim', kind: 'event', ev: 'hit', text: 'gAim', where: 'match', swipe: true },
-  { id: 'power', kind: 'click', sel: '#btnPower', text: 'gPower', where: 'match', ev: 'power', waitFor: 'powerFull' },
-  { id: 'locker', kind: 'click', sel: '#tabLocker', text: 'gLocker', where: 'menu' },
-  { id: 'upgrade', kind: 'click', sel: '#up_power', text: 'gUpgrade', where: 'sheet', ev: 'upgrade' },
-  { id: 'closeLocker', kind: 'click', sel: '#sx', text: 'gClose', where: 'sheet' },
-  { id: 'daily', kind: 'click', sel: '#btnDaily', text: 'gDaily', where: 'menu' },
+  { id: 'play', n: 1, kind: 'click', sel: '#btnPlay', text: 'gPlay', where: 'menu' },
+  { id: 'serve', n: 2, kind: 'event', ev: 'served', text: 'gServe', where: 'match', swipe: true, waitFor: 'myServe' },
+  { id: 'return', n: 3, kind: 'event', ev: 'hit', text: 'gReturn', where: 'match', swipe: true },
+  { id: 'aim', n: 3, kind: 'event', ev: 'hit', text: 'gAim', where: 'match', swipe: true },
+  { id: 'power', n: 4, kind: 'click', sel: '#btnPower', text: 'gPower', where: 'match', ev: 'power', waitFor: 'powerFull' },
+  { id: 'locker', n: 5, kind: 'click', sel: '#tabLocker', text: 'gLocker', where: 'menu' },
+  { id: 'upgrade', n: 5, kind: 'click', sel: '#up_power', text: 'gUpgrade', where: 'sheet', ev: 'upgrade' },
+  { id: 'closeLocker', n: 5, kind: 'click', sel: '#sx', text: 'gClose', where: 'sheet' },
+  { id: 'daily', n: 6, kind: 'click', sel: '#btnDaily', text: 'gDaily', where: 'menu' },
   { id: 'done', kind: 'next', text: 'gDone', where: 'any' },
 ];
 let gCur = null, gWaiting = null;
@@ -627,6 +627,7 @@ function showStep(s) {
   const g = $('#guide'), hole = $('#gHole'), hand = $('#gHand'), box = $('#gBox');
   g.hidden = false;
   $('#gText').textContent = t(s.text);
+  $('#gNum').textContent = s.n ? s.n + '/6' : '';
   $('#gNext').hidden = s.kind !== 'next';
   hand.classList.toggle('swipe', !!s.swipe);
   g.classList.toggle('block', s.kind !== 'event');

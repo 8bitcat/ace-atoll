@@ -301,7 +301,8 @@ function heroCam(dt) {
   const sw = heroView.swingT % 3.2 < 0.4 ? (heroView.swingT % 3.2) / 0.4 : -1;
   animCritter(f, { t: menuT, run: 0, swing: sw, side: 1 });
   const portrait = window.innerWidth / window.innerHeight < 0.8;
-  camera.position.set(0, portrait ? 1.25 : 1.6, 2 + (portrait ? 4.3 : 4.6));
+  const dist = (portrait ? 4.3 : 4.6) * (camera.fov < 50 ? 1.4 : 1);
+  camera.position.set(0, portrait ? 1.25 : 1.6, 2 + dist);
   camera.lookAt(0, portrait ? 0.15 : 0.8, 2);
 }
 $('#hx').addEventListener('click', closeHeroes);

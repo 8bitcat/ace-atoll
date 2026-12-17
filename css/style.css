@@ -170,7 +170,7 @@ button { font: inherit; color: inherit; border: 0; background: none; cursor: poi
 #rally.hot { color: var(--sun); font-size: 22px; }
 #fxFlash { position: absolute; inset: 0; pointer-events: none; opacity: 0; background: radial-gradient(circle, transparent 35%, var(--fc, #ff7a20) 100%); transition: opacity .35s; }
 #fxFlash.on { opacity: .75; transition: none; }
-#ultraBan { position: absolute; left: -10%; right: -10%; top: calc(var(--st) + 120px); padding: 12px 0 14px; text-align: center; transform: skewY(-6deg); background: linear-gradient(90deg, transparent, var(--uc, #ff7a20) 15%, var(--uc, #ff7a20) 85%, transparent); pointer-events: none; animation: ban .9s ease-out forwards; }
+#ultraBan { position: absolute; left: -10%; right: -10%; top: 27%; padding: 12px 0 14px; text-align: center; transform: skewY(-6deg); background: linear-gradient(90deg, transparent, var(--uc, #ff7a20) 15%, var(--uc, #ff7a20) 85%, transparent); pointer-events: none; animation: ban .9s ease-out forwards; }
 #ultraBan b { display: block; font-size: 16px; letter-spacing: 3px; color: #fff; text-shadow: 0 2px 0 rgba(0,0,0,.4); }
 #ultraBan span { display: block; font-size: 38px; font-weight: 900; color: #fff; text-shadow: 0 3px 0 rgba(0,0,0,.45); letter-spacing: 1px; }
 @keyframes ban { 0% { transform: skewY(-6deg) translateX(110%); } 18% { transform: skewY(-6deg) translateX(0); } 82% { transform: skewY(-6deg) translateX(0); opacity: 1; } 100% { transform: skewY(-6deg) translateX(-110%); opacity: 0; } }

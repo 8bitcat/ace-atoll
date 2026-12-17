@@ -12,21 +12,21 @@ const { chromium } = require('playwright');
 const ROOT = 'D:/GamesProjects/gor-ett-spel-likande-racket-rivals/';
 const base = process.env.BASE || 'http://localhost:8971/';
 const RUBRIK = {
-  en: ['Tennis on tropical islands!', 'Swipe to hit – time it perfectly', 'Fire, wind & thunder shots', 'Beat the island bosses', '4 islands, 16 animal rivals', 'Collect 8 magic rackets'],
-  sv: ['Tennis på tropiska öar!', 'Svep för att slå – pricka tajmingen', 'Eld-, vind- och åskslag', 'Slå öarnas bossar', '4 öar, 16 djurrivaler', 'Samla 8 magiska racketar'],
-  de: ['Tennis auf Tropeninseln!', 'Wischen zum Schlagen – perfekt getimt', 'Feuer-, Wind- & Donnerschläge', 'Besiege die Inselbosse', '4 Inseln, 16 tierische Rivalen', 'Sammle 8 magische Schläger'],
-  fr: ['Du tennis sur des îles tropicales !', 'Glisse pour frapper au bon moment', 'Coups de feu, de vent et de tonnerre', 'Bats les boss des îles', '4 îles, 16 rivaux animaux', 'Collectionne 8 raquettes magiques'],
-  es: ['¡Tenis en islas tropicales!', 'Desliza para golpear en el momento justo', 'Golpes de fuego, viento y trueno', 'Vence a los jefes de las islas', '4 islas, 16 rivales animales', 'Colecciona 8 raquetas mágicas'],
-  it: ['Tennis su isole tropicali!', 'Scorri per colpire al momento giusto', 'Colpi di fuoco, vento e tuono', 'Batti i boss delle isole', '4 isole, 16 rivali animali', 'Colleziona 8 racchette magiche'],
-  pt: ['Tênis em ilhas tropicais!', 'Deslize para rebater na hora certa', 'Golpes de fogo, vento e trovão', 'Vença os chefões das ilhas', '4 ilhas, 16 rivais animais', 'Colecione 8 raquetes mágicas'],
-  nl: ['Tennis op tropische eilanden!', 'Swipe om te slaan – perfecte timing', 'Vuur-, wind- en donderslagen', 'Versla de eilandbazen', '4 eilanden, 16 dierenrivalen', 'Verzamel 8 magische rackets'],
-  nb: ['Tennis på tropiske øyer!', 'Sveip for å slå – treff timingen', 'Ild-, vind- og tordenslag', 'Slå øyenes bosser', '4 øyer, 16 dyrerivaler', 'Samle 8 magiske racketer'],
-  da: ['Tennis på tropiske øer!', 'Swipe for at slå – ram timingen', 'Ild-, vind- og tordenslag', 'Slå øernes bosser', '4 øer, 16 dyrerivaler', 'Saml 8 magiske ketsjere'],
-  fi: ['Tennistä trooppisilla saarilla!', 'Pyyhkäise ja lyö oikealla hetkellä', 'Tuli-, tuuli- ja ukkoslyönnit', 'Voita saarten pomot', '4 saarta, 16 eläinvastustajaa', 'Kerää 8 taikamailaa'],
-  pl: ['Tenis na tropikalnych wyspach!', 'Przesuń, by uderzyć w idealnym momencie', 'Uderzenia ognia, wiatru i gromu', 'Pokonaj bossów wysp', '4 wyspy, 16 zwierzęcych rywali', 'Zbierz 8 magicznych rakiet'],
-  tr: ['Tropik adalarda tenis!', 'Kaydır ve tam zamanında vur', 'Ateş, rüzgâr ve gök gürültüsü vuruşları', 'Ada patronlarını yen', '4 ada, 16 hayvan rakip', '8 sihirli raket topla'],
-  id: ['Tenis di pulau tropis!', 'Geser untuk memukul tepat waktu', 'Pukulan api, angin & petir', 'Kalahkan bos pulau', '4 pulau, 16 rival hewan', 'Kumpulkan 8 raket ajaib'],
-  cs: ['Tenis na tropických ostrovech!', 'Švihni a odpal v pravou chvíli', 'Ohnivé, větrné a hromové údery', 'Poraz bossy ostrovů', '4 ostrovy, 16 zvířecích soupeřů', 'Sbírej 8 kouzelných raket'],
+  en: ['Fast arcade tennis!', 'Swipe to hit – time it perfectly', 'ULTRA super shots', 'Beat the island bosses', '9 heroes – pick your style', 'Collect 11 magic rackets'],
+  sv: ['Snabb arkadtennis!', 'Svep för att slå – pricka tajmingen', 'ULTRA-superslag', 'Slå öarnas bossar', '9 hjältar – välj din stil', 'Samla 11 magiska racketar'],
+  de: ['Rasantes Arcade-Tennis!', 'Wischen zum Schlagen – perfekt getimt', 'ULTRA-Superschläge', 'Besiege die Inselbosse', '9 Helden – wähle deinen Stil', 'Sammle 11 magische Schläger'],
+  fr: ['Du tennis arcade ultra rapide !', 'Glisse pour frapper au bon moment', 'Super coups ULTRA', 'Bats les boss des îles', '9 héros – choisis ton style', 'Collectionne 11 raquettes magiques'],
+  es: ['¡Tenis arcade a toda velocidad!', 'Desliza para golpear en el momento justo', 'Supergolpes ULTRA', 'Vence a los jefes de las islas', '9 héroes: elige tu estilo', 'Colecciona 11 raquetas mágicas'],
+  it: ['Tennis arcade velocissimo!', 'Scorri per colpire al momento giusto', 'Super colpi ULTRA', 'Batti i boss delle isole', '9 eroi – scegli il tuo stile', 'Colleziona 11 racchette magiche'],
+  pt: ['Tênis arcade em alta velocidade!', 'Deslize para rebater na hora certa', 'Supergolpes ULTRA', 'Vença os chefões das ilhas', '9 heróis – escolha seu estilo', 'Colecione 11 raquetes mágicas'],
+  nl: ['Razendsnel arcadetennis!', 'Swipe om te slaan – perfecte timing', 'ULTRA-superslagen', 'Versla de eilandbazen', '9 helden – kies je stijl', 'Verzamel 11 magische rackets'],
+  nb: ['Lynrask arkadetennis!', 'Sveip for å slå – treff timingen', 'ULTRA-superslag', 'Slå øyenes bosser', '9 helter – velg din stil', 'Samle 11 magiske racketer'],
+  da: ['Lynhurtig arkadetennis!', 'Swipe for at slå – ram timingen', 'ULTRA-superslag', 'Slå øernes bosser', '9 helte – vælg din stil', 'Saml 11 magiske ketsjere'],
+  fi: ['Vauhdikasta arcade-tennistä!', 'Pyyhkäise ja lyö oikealla hetkellä', 'ULTRA-superlyönnit', 'Voita saarten pomot', '9 sankaria – valitse tyylisi', 'Kerää 11 taikamailaa'],
+  pl: ['Szybki tenis arcade!', 'Przesuń, by uderzyć w idealnym momencie', 'Superuderzenia ULTRA', 'Pokonaj bossów wysp', '9 bohaterów – wybierz styl', 'Zbierz 11 magicznych rakiet'],
+  tr: ['Hızlı arcade tenis!', 'Kaydır ve tam zamanında vur', 'ULTRA süper vuruşlar', 'Ada patronlarını yen', '9 kahraman – tarzını seç', '11 sihirli raket topla'],
+  id: ['Tenis arcade super cepat!', 'Geser untuk memukul tepat waktu', 'Pukulan super ULTRA', 'Kalahkan bos pulau', '9 pahlawan – pilih gayamu', 'Kumpulkan 11 raket ajaib'],
+  cs: ['Rychlý arkádový tenis!', 'Švihni a odpal v pravou chvíli', 'Superúdery ULTRA', 'Poraz bossy ostrovů', '9 hrdinů – vyber si styl', 'Sbírej 11 kouzelných raket'],
 };
 const SPRAK = process.argv[2] === 'all' ? Object.keys(RUBRIK) : process.argv[2] ? process.argv[2].split(',') : ['en', 'sv'];
 const ENHETER = process.argv[3] ? [process.argv[3]] : ['iphone', 'ipad'];
@@ -36,7 +36,7 @@ const ENHET = { iphone: { vp: [402, 874], dpr: 3 }, ipad: { vp: [1032, 1376], dp
 const LOCALE = { en: 'en-US', sv: 'sv-SE', da: 'da-DK', de: 'de-DE', es: 'es-ES', fi: 'fi-FI', fr: 'fr-FR', it: 'it-IT', nb: 'nb-NO', nl: 'nl-NL', pl: 'pl-PL', pt: 'pt-BR', cs: 'cs-CZ', tr: 'tr-TR', id: 'id-ID' };
 const idag = new Date().toISOString().slice(0, 10);
 const START = { coins: 6400, beaten: { shelly: 3, pip: 3, mango: 2, bigclaw: 2, ember: 3, basalt: 2, cinder: 3 }, wins: 9, matches: 11, days: 4, sessions: 6, guide: { done: true, step: 99 },
-  ups: { power: 4, control: 3, speed: 3 }, streak: { n: 4, last: idag, best: 4, freeze: 1 }, rackets: ['driftwood', 'palm', 'coral'], racket: 'coral', notis: { asked: true }, name: 'Otto' };
+  ups: { power: 4, control: 3, speed: 3 }, streak: { n: 4, last: idag, best: 4, freeze: 1 }, rackets: ['driftwood', 'palm', 'coral'], racket: 'coral', notis: { asked: true }, name: 'Kai', chars: ['kai', 'nyx', 'ronin', 'lani', 'mika'], char: 'kai' };
 
 const browser = await chromium.launch({ args: ['--use-angle=d3d11', '--ignore-gpu-blocklist', '--enable-gpu'] });
 const fel = [];
@@ -65,7 +65,7 @@ async function rubrik(p, text) {
       document.body.appendChild(el);
     }
     el.textContent = text;
-    for (const s of ['.hudtop', 'header.top', '.logo']) document.querySelectorAll(s).forEach((x) => { x.style.visibility = 'hidden'; });
+    for (const s of ['.hudtop', 'header.top', '.logo', '.hhead']) document.querySelectorAll(s).forEach((x) => { x.style.visibility = 'hidden'; });
   }, text);
   await p.waitForTimeout(300);
 }
@@ -108,30 +108,32 @@ for (const lang of SPRAK) for (const enhet of ENHETER) {
     }
     await p.context().close();
   }
-  // 3 specialslag (eld) mot Ember på Lavaklippan
+  // 3 ULTRA: Mikas superslag i slowmotion
   if (med(3)) {
-    p = await sida(enhet, lang, { ...START, rackets: ['driftwood', 'palm', 'coral'], racket: 'driftwood' });
+    p = await sida(enhet, lang, { ...START, char: 'mika' });
     await p.evaluate(() => window.__aa.playRival(window.__aa.RIVALS.find((r) => r.id === 'pip')));
     await bot(p);
     await p.waitForFunction(() => { const M = window.__aa.M; return M.on && M.state === 'rally' && M.lastHitter === 1 && M.ball.live; }, null, { timeout: 60000, polling: 'raf' });
-    await p.evaluate(() => { const M = window.__aa.M; M.power[0] = 1; M.armed = true; });
-    await p.waitForFunction(() => { const M = window.__aa.M; return M.lastHitter === 0 && M.ball.live && M.ball.special && (M.t - M.ball.born) > 0.22; }, null, { timeout: 30000, polling: 'raf' }).catch(() => fel.push(`${enhet}/${lang}: inget specialslag`));
-    await p.evaluate(() => { window.__stopp = true; }); await rubrik(p, R[2]); await spara(p, 3);
+    await p.evaluate(() => { const M = window.__aa.M; M.power[0] = 3; M.armed = 'ultra'; });
+    await p.waitForFunction(() => { const M = window.__aa.M; return M.cine && M.cine.t > 0.3; }, null, { timeout: 30000, polling: 'raf' }).catch(() => fel.push(`${enhet}/${lang}: inget superslag`));
+    await p.evaluate(() => { window.__stopp = true; }); await rubrik(p, R[2]);
+    await p.evaluate(() => { const b = document.querySelector('#ultraBan'); b.hidden = false; b.style.animation = 'none'; b.style.transform = 'skewY(-6deg)'; });
+    await spara(p, 3);
     await p.context().close();
   }
   // 4 boss: Magmo vid vulkanen
   if (med(4)) {
-    p = await sida(enhet, lang, START);
+    p = await sida(enhet, lang, { ...START, char: 'ronin' });
     await p.evaluate(() => window.__aa.playRival(window.__aa.RIVALS.find((r) => r.id === 'magmo')));
     await bot(p);
     await iRally(p, 3).catch(() => fel.push(`${enhet}/${lang}: ingen bollduell 4`));
     await p.evaluate(() => { window.__stopp = true; }); await rubrik(p, R[3]); await spara(p, 4);
     await p.context().close();
   }
-  // 5 öarna, 6 racketarna
+  // 5 hjälteväljaren, 6 racketarna
   if (med(5) || med(6)) {
     p = await sida(enhet, lang, START);
-    if (med(5)) { await p.evaluate(() => window.__aa.openMap()); await p.waitForTimeout(800); await rubrik(p, R[4]); await spara(p, 5); await p.evaluate(() => { document.querySelector('#sheet').hidden = true; }); }
+    if (med(5)) { await p.evaluate(() => window.__aa.openHeroes('lani')); await p.waitForTimeout(1500); await rubrik(p, R[4]); await spara(p, 5); await p.evaluate(() => { document.querySelector('#hx').click(); }); await p.waitForTimeout(400); }
     if (med(6)) { await p.evaluate(() => window.__aa.openLocker('rackets')); await p.waitForTimeout(800); await rubrik(p, R[5]); await spara(p, 6); }
     await p.context().close();
   }

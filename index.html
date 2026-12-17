@@ -24,10 +24,14 @@
       <div class="sc op"><b id="scOp">0</b><span id="scOpName">Rival</span></div>
     </div>
   </div>
-  <div id="oppPower" class="opow" hidden><i id="oppPowerFill"></i></div>
+  <div id="oppPower" class="opow" hidden><i></i><i></i><i></i></div>
+  <div id="rally" hidden></div>
+  <div id="fxFlash"></div>
+  <div id="ultraBan" hidden><b id="ubName"></b><span id="ubUlt"></span></div>
   <div id="say"></div>
   <div id="hint"></div>
-  <button id="btnPower" class="power" disabled><svg viewBox="0 0 100 100"><polygon class="bg" points="50,4 92,28 92,72 50,96 8,72 8,28"/><polygon id="powFill" class="fg" points="50,4 92,28 92,72 50,96 8,72 8,28"/></svg><span id="powIcon">🔥</span><small id="powLabel">Special</small></button>
+  <button id="btnPower" class="power" disabled><svg viewBox="0 0 100 100"><polygon class="bg" points="50,4 92,28 92,72 50,96 8,72 8,28"/><polygon id="powFill" class="fg" points="50,4 92,28 92,72 50,96 8,72 8,28"/></svg><span id="powIcon">🔥</span><small id="powLabel">Special</small><em class="pips"><i></i><i></i><i></i></em></button>
+  <button id="btnUltra" class="ultra" hidden><span id="ultIcon">💥</span><small data-t="ultra">ULTRA</small></button>
 </div>
 <div id="pause" class="veil" hidden>
   <div class="panel small">
@@ -64,10 +68,24 @@
   </div>
   <nav class="tabs">
     <button id="tabMap" class="tab"><span>🗺️</span><small data-t="tMap">Islands</small></button>
+    <button id="tabHeroes" class="tab"><span>🦸</span><small data-t="tHeroes">Heroes</small><i id="bHeroes" class="dot" hidden></i></button>
     <button id="tabLocker" class="tab"><span>🎾</span><small data-t="tLocker">Locker</small><i id="bLocker" class="dot" hidden></i></button>
     <button id="tabShop" class="tab"><span>🛍️</span><small data-t="tShop">Shop</small><i id="bShop" class="dot" hidden></i></button>
     <button id="tabFriends" class="tab"><span>👥</span><small data-t="tFriends">Friends</small><i id="bFriends" class="dot" hidden></i></button>
   </nav>
+</div>
+
+<!-- hjältarna: välj figur och design (3D-figuren syns i mitten) -->
+<div id="heroes" hidden>
+  <div class="hhead"><h2 data-t="tHeroes">Heroes</h2><button class="x" id="hx">✕</button></div>
+  <button class="harrow l" id="hPrev">◀</button><button class="harrow r" id="hNext">▶</button>
+  <div class="hpanel">
+    <div class="hname"><b id="hName"></b><small id="hNum"></small></div>
+    <div class="hult"><span id="hUltIc"></span><span class="tx"><b id="hUlt"></b><small id="hUltD"></small></span></div>
+    <div class="hstats" id="hStats"></div>
+    <div class="hskins" id="hSkins"></div>
+    <div class="hact" id="hAct"></div>
+  </div>
 </div>
 
 <!-- skivor (sheets) som glider upp -->

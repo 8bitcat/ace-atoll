@@ -1,7 +1,7 @@
 // Low poly-modellerna, byggda i kod: figurerna (djur från ön), racketar, palmer, stenar, moln m.m.
 // Platta ytor (flatShading), få hörn och en färg per del. Ingen bildfil, inga köpta modeller.
 import * as THREE from 'three';
-import { SPECIES } from './data.js';
+import { SPECIES, HEROES } from './data.js';
 
 const mats = new Map();
 export function mat(color, opts = {}) {
@@ -42,7 +42,7 @@ export function makeRacket(r = { col: 0xb08050, str: 0xf4ead0 }) {
 
 // ---------- figuren ----------
 // Returnerar en grupp med delarna som animeras: body, head, armL, armR (håller racketen), legL, legR, tail.
-export function makeCritter(spName, racketDef, tint) {
+export function makeCritter(spName, racketDef, tint, gear = [], gc = 0xff4a3a) {
   const sp = SPECIES[spName] || SPECIES.otter;
   const S = sp.size || 1, W = sp.wide || 1, slim = sp.slim || 1;
   const root = new THREE.Group(), rig = new THREE.Group();
@@ -114,8 +114,164 @@ export function makeCritter(spName, racketDef, tint) {
   };
   const legL = mkLeg(-1), legR = mkLeg(1);
   if (tint) { const band = m(new THREE.TorusGeometry(0.3, 0.05, 4, 8), tint); band.rotation.x = Math.PI / 2; at(band, 0, 0.36, 0); head.add(band); }
-  root.userData = { rig, body, head, armL, armR, legL, legR, tail, racket, S };
+  // ögonbryn: bestämd blick (alla utom publiken)
+  if (racketDef) for (const s of [-1, 1]) { const br = m(new THREE.BoxGeometry(0.13, 0.03, 0.03), darker(sp.head, 0.45)); br.rotation.z = s * 0.35; at(br, s * 0.13, 0.15 + (sp.extra.includes('bigeyes') ? 0.2 : 0), 0.3); head.add(br); }
+  // utrustning (rivalerna): pannband, keps, solglasögon, tuppkam, axelskydd, mask, halsduk, mantel, kedja, lysande ögon
+  const G = new Set(gear || []);
+  const ey = sp.extra.includes('bigeyes') ? 0.25 : 0.06;
+  if (G.has('headband')) { const hb = m(new THREE.TorusGeometry(0.33 * W, 0.045, 4, 10), gc); hb.rotation.x = Math.PI / 2 - 0.15; at(hb, 0, 0.17, 0); head.add(hb); const knot = m(new THREE.BoxGeometry(0.06, 0.2, 0.05), gc); knot.rotation.z = 0.5; at(knot, 0.08, 0.1, -0.34); head.add(knot); }
+  if (G.has('cap')) { const c = m(new THREE.SphereGeometry(0.33, 8, 4, 0, Math.PI * 2, 0, Math.PI / 2), gc); c.scale.set(W, 0.8, 1); at(c, 0, 0.12, 0); head.add(c); const brim = m(new THREE.BoxGeometry(0.32, 0.03, 0.26), darker(gc, 0.8)); at(brim, 0, 0.14, -0.36); head.add(brim); }
+  if (G.has('shades')) { const sh = m(new THREE.BoxGeometry(0.4 * W, 0.09, 0.05), 0x14141c); at(sh, 0, ey, 0.31); head.add(sh); const gl = m(new THREE.BoxGeometry(0.08, 0.02, 0.01), 0x9ad8ff, { emissive: 0x3a6a8a }); at(gl, -0.1, ey + 0.02, 0.34); head.add(gl); }
+  if (G.has('mohawk')) for (let i = 0; i < 5; i++) { const c = m(new THREE.ConeGeometry(0.06, 0.26, 4), gc, { emissive: darker(gc, 0.35) }); c.rotation.x = -0.6 + i * 0.3; at(c, 0, 0.36 - Math.abs(i - 2) * 0.03, 0.2 - i * 0.1); head.add(c); }
+  if (G.has('mask')) { const mk = m(new THREE.BoxGeometry(0.42 * W, 0.1, 0.06), gc); at(mk, 0, ey, 0.29); head.add(mk); }
+  if (G.has('scarf')) { const sc = m(new THREE.TorusGeometry(0.26 * W, 0.07, 4, 9), gc); sc.rotation.x = Math.PI / 2; at(sc, 0, 1.08, 0); rig.add(sc); const tl = m(new THREE.BoxGeometry(0.12, 0.4, 0.04), gc); tl.rotation.x = 0.5; at(tl, 0.12, 0.95, -0.3); rig.add(tl); }
+  if (G.has('pads')) for (const a of [armL, armR]) { const pd = m(new THREE.BoxGeometry(0.24, 0.12, 0.26), gc || 0x8a8a90); pd.rotation.z = 0.2 * Math.sign(a.position.x); at(pd, 0, 0.02, 0); a.add(pd); }
+  if (G.has('chain')) { const ch = m(new THREE.TorusGeometry(0.24 * W, 0.035, 4, 12), 0xffd040, { emissive: 0x6a4a00 }); ch.rotation.x = Math.PI / 2 - 0.4; at(ch, 0, 1.0, 0.06); rig.add(ch); }
+  let cape = null;
+  if (G.has('cape')) { cape = new THREE.Group(); at(cape, 0, 1.08, -0.3); const cl = m(new THREE.BoxGeometry(0.62 * W, 0.85, 0.03), gc); at(cl, 0, -0.42, 0); cape.add(cl); rig.add(cape); }
+  if (G.has('glow')) head.traverse((o) => { if (o.isMesh && o.geometry.type === 'IcosahedronGeometry' && o.material.color.getHex() === 0x1a1418) o.material = mat(0xff3020, { emissive: tint || 0xff3020 }); });
+  root.userData = { rig, body, head, armL, armR, legL, legR, tail, racket, S, cape };
   return root;
+}
+
+// ---------- hjältarna (människolika, low poly) ----------
+// Samma delar som figurerna (rig, body, head, armL, armR, legL, legR, racket, cape) så att animCritter fungerar.
+const BUILD = { normal: { sh: 0.36, ch: 0.3, wa: 0.21, lg: 0.095, hd: 0.25 }, slim: { sh: 0.32, ch: 0.26, wa: 0.18, lg: 0.082, hd: 0.245 }, bulky: { sh: 0.47, ch: 0.42, wa: 0.3, lg: 0.125, hd: 0.24 } };
+export function makeHero(id, skinIdx = 0, racketDef) {
+  const H = HEROES[id] || HEROES.kai, k = H.skins[skinIdx] || H.skins[0], B = BUILD[H.build] || BUILD.normal;
+  const G = new Set(H.gear || []);
+  const glow = (c, f = 0.85) => mat(c, { emissive: darker(c, f) });
+  const root = new THREE.Group(), rig = new THREE.Group(); root.add(rig);
+  // ben och skor
+  const mkLeg = (s) => {
+    const g = new THREE.Group(); at(g, s * B.wa * 0.55, 0.56, 0);
+    g.add(at(m(new THREE.CylinderGeometry(B.lg * 1.15, B.lg, 0.3, 6), k.pants), 0, -0.13, 0));
+    g.add(at(m(new THREE.CylinderGeometry(B.lg, B.lg * 0.8, 0.26, 6), darker(k.pants, 0.9)), 0, -0.38, 0));
+    const shoe = at(m(new THREE.BoxGeometry(B.lg * 1.9, 0.1, 0.3), k.shoe), 0, -0.52, 0.05); g.add(shoe);
+    g.add(at(m(new THREE.BoxGeometry(B.lg * 1.95, 0.035, 0.31), 0xf4f4f4), 0, -0.575, 0.05));
+    if (G.has('glowlines')) g.add(at(m(new THREE.BoxGeometry(0.025, 0.5, 0.025), k.glow, { emissive: k.glow }), s * B.lg * 1.05, -0.25, 0));
+    rig.add(g); return g;
+  };
+  const legL = mkLeg(-1), legR = mkLeg(1);
+  // höfter och bål (V-form)
+  rig.add(at(m(new THREE.CylinderGeometry(B.wa * 1.05, B.wa * 1.1, 0.16, 6), k.pants), 0, 0.6, 0));
+  const body = m(jitter(new THREE.CylinderGeometry(B.ch, B.wa, 0.6, 6), 0.015, 11), k.top);
+  body.scale.z = 0.72; at(body, 0, 0.97, 0); rig.add(body);
+  // bröstets emblem eller kärna
+  if (G.has('core')) body.add(at(m(new THREE.CylinderGeometry(0.09, 0.09, 0.05, 6), k.glow, { emissive: k.glow }), 0, 0.08, B.ch * 0.95).rotateX(Math.PI / 2));
+  else { const em = m(new THREE.OctahedronGeometry(0.07, 0), k.acc); em.scale.set(1, 1.3, 0.4); at(em, 0, 0.1, B.ch * 0.92); body.add(em); }
+  if (G.has('glowlines')) for (const s of [-1, 1]) body.add(at(m(new THREE.BoxGeometry(0.03, 0.55, 0.03), k.glow, { emissive: k.glow }), s * (B.ch * 0.8), 0, B.ch * 0.5));
+  // bälte
+  rig.add(at(m(new THREE.CylinderGeometry(B.wa * 1.08, B.wa * 1.08, 0.06, 6), k.acc), 0, 0.68, 0));
+  if (G.has('plates')) {
+    for (const s of [-1, 1]) rig.add(at(m(jitter(new THREE.DodecahedronGeometry(0.2, 0), 0.05, 4 + s), k.acc), s * B.sh * 0.95, 1.22, 0));
+    body.add(at(m(jitter(new THREE.DodecahedronGeometry(0.2, 0), 0.04, 9), k.acc), 0, 0.12, B.ch * 0.6));
+    for (let i = 0; i < 5; i++) { const cr = m(new THREE.BoxGeometry(0.03, 0.16, 0.03), k.glow, { emissive: k.glow }); cr.rotation.z = (i - 2) * 0.5; at(cr, (i - 2) * 0.09, -0.08 + (i % 2) * 0.12, B.ch * 0.74); body.add(cr); }
+  }
+  // armar (axel → hand); högra armen håller racketen
+  const mkArm = (s) => {
+    const g = new THREE.Group(); at(g, s * B.sh, 1.2, 0);
+    const robot = H.head === 'robot', golem = H.head === 'golem';
+    g.add(at(m(new THREE.IcosahedronGeometry(B.lg * 1.15, 0), k.top), 0, 0, 0));
+    g.add(at(m(new THREE.CylinderGeometry(B.lg * 0.95, B.lg * 0.85, 0.26, 6), robot || golem ? k.top : k.top), 0, -0.14, 0));
+    g.add(at(m(new THREE.CylinderGeometry(B.lg * 0.8, B.lg * 0.7, 0.26, 6), robot ? k.hair : golem ? k.acc : k.skin), 0, -0.38, 0));
+    const hand = at(m(new THREE.IcosahedronGeometry(B.lg * 0.95, 0), robot ? k.acc : golem ? k.acc : k.skin), 0, -0.54, 0); g.add(hand); g.userData.hand = hand;
+    if (G.has('glowlines') || H.head === 'helmet') g.add(at(m(new THREE.TorusGeometry(B.lg * 0.85, 0.022, 4, 8), k.glow, { emissive: k.glow }), 0, -0.45, 0).rotateX(Math.PI / 2));
+    if (G.has('pads')) { const pd = m(new THREE.BoxGeometry(0.26, 0.1, 0.28), k.acc); pd.rotation.z = s * 0.3; at(pd, s * 0.03, 0.06, 0); g.add(pd); }
+    if (G.has('shards')) for (let i = 0; i < 3; i++) { const sh = m(new THREE.OctahedronGeometry(0.07, 0), k.glow, { emissive: darker(k.glow, 0.6), transparent: true, opacity: 0.9 }); sh.scale.set(0.6, 1.8, 0.6); sh.rotation.z = s * (0.3 + i * 0.35); at(sh, s * (0.02 + i * 0.05), 0.12 + (i === 1 ? 0.06 : 0), (i - 1) * 0.07); g.add(sh); }
+    rig.add(g); return g;
+  };
+  const armL = mkArm(1), armR = mkArm(-1);
+  const racket = makeRacket(racketDef);
+  racket.position.set(0, -0.56, 0.02); racket.rotation.x = -0.2; racket.scale.setScalar(1.3);
+  armR.add(racket);
+  // hals och huvud
+  rig.add(at(m(new THREE.CylinderGeometry(0.075, 0.09, 0.12, 6), H.head === 'robot' ? k.hair : k.skin), 0, 1.3, 0));
+  const head = new THREE.Group(); at(head, 0, 1.52, 0); rig.add(head);
+  const R0 = B.hd;
+  const eyes = (col, emissive) => {
+    for (const s of [-1, 1]) {
+      const e = m(new THREE.BoxGeometry(0.055, 0.04, 0.02), col, emissive ? { emissive: col } : {}); at(e, s * 0.085, 0.0, R0 * 0.93); head.add(e);
+      if (!emissive) head.add(at(m(new THREE.BoxGeometry(0.018, 0.016, 0.01), 0xffffff), s * 0.085 + 0.012, 0.008, R0 * 0.93 + 0.012));
+    }
+  };
+  const brows = (col) => { for (const s of [-1, 1]) { const br = m(new THREE.BoxGeometry(0.09, 0.022, 0.02), col); br.rotation.z = s * 0.32; at(br, s * 0.085, 0.06, R0 * 0.9); head.add(br); } };
+  if (H.head === 'robot') {
+    head.add(m(new THREE.BoxGeometry(0.42, 0.36, 0.38), k.skin));
+    head.add(at(m(new THREE.BoxGeometry(0.34, 0.1, 0.02), k.glow, { emissive: k.glow }), 0, 0.03, 0.2));
+    for (const s of [-1, 1]) head.add(at(m(new THREE.CylinderGeometry(0.06, 0.06, 0.06, 6), k.acc), s * 0.23, 0, 0).rotateZ(Math.PI / 2));
+    head.add(at(m(new THREE.BoxGeometry(0.2, 0.04, 0.02), k.acc), 0, -0.1, 0.2));
+  } else if (H.head === 'golem') {
+    head.add(m(jitter(new THREE.DodecahedronGeometry(0.29, 0), 0.05, 13), k.skin));
+    for (const s of [-1, 1]) head.add(at(m(new THREE.BoxGeometry(0.08, 0.04, 0.02), k.glow, { emissive: k.glow }), s * 0.09, 0.02, 0.26));
+    head.add(at(m(new THREE.BoxGeometry(0.16, 0.03, 0.02), k.glow, { emissive: k.glow }), 0, -0.12, 0.25));
+  } else {
+    const skull = m(new THREE.IcosahedronGeometry(R0, 1), k.skin); skull.scale.set(0.95, 1.05, 0.95); head.add(skull);
+    head.add(at(m(new THREE.IcosahedronGeometry(0.045, 0), darker(k.skin, 0.85)), 0, -0.04, R0 * 0.97));
+    for (const s of [-1, 1]) head.add(at(m(new THREE.IcosahedronGeometry(0.05, 0), k.skin), s * R0 * 0.95, -0.01, 0));
+    if (H.head === 'hood' && id === 'nyx') eyes(k.glow, true); else if (H.head !== 'helmet') { eyes(0x1a1418); brows(darker(k.hair, 0.6)); }
+  }
+  // frisyrer
+  const capTop = (col, cover = 0.55) => { const c = m(new THREE.SphereGeometry(R0 * 1.08, 8, 5, 0, Math.PI * 2, 0, Math.PI * cover), col); c.rotation.x = -0.35; at(c, 0, 0.02, -0.02); head.add(c); return c; };
+  if (H.hair === 'spiky') {
+    capTop(k.hair, 0.42);
+    const hm = id === 'kai' ? glow(k.hair, 0.5) : mat(k.hair);
+    for (let i = 0; i < 9; i++) { const a = (i / 9) * Math.PI * 2; const c = new THREE.Mesh(new THREE.ConeGeometry(0.07, 0.3 + (i % 3) * 0.06, 4), hm);
+      at(c, Math.cos(a) * 0.13, 0.22, Math.sin(a) * 0.13 - 0.05); c.rotation.z = -Math.cos(a) * 0.7; c.rotation.x = Math.sin(a) * 0.7 - 0.25; head.add(c); }
+    const top = new THREE.Mesh(new THREE.ConeGeometry(0.09, 0.38, 4), hm); at(top, 0, 0.32, -0.05); top.rotation.x = -0.4; head.add(top);
+  } else if (H.hair === 'ponytail') {
+    capTop(k.hair, 0.5);
+    const tail = m(new THREE.ConeGeometry(0.09, 0.5, 5), k.hair); tail.rotation.x = 2.5; at(tail, 0, 0.08, -0.34); head.add(tail);
+    head.add(at(m(new THREE.TorusGeometry(0.05, 0.02, 4, 6), k.acc), 0, 0.12, -0.25));
+    const bang = m(new THREE.BoxGeometry(0.34, 0.07, 0.08), k.hair); bang.rotation.z = 0.25; at(bang, 0.02, 0.17, R0 * 0.78); head.add(bang);
+  } else if (H.hair === 'buns') {
+    capTop(k.hair, 0.5);
+    for (const s of [-1, 1]) head.add(at(m(new THREE.IcosahedronGeometry(0.11, 0), k.hair), s * 0.17, 0.24, -0.04));
+    const bang = m(new THREE.BoxGeometry(0.36, 0.07, 0.08), k.hair); at(bang, 0, 0.17, R0 * 0.78); head.add(bang);
+  }
+  // huvudbonader
+  if (H.head === 'hood') {
+    const top = m(new THREE.SphereGeometry(R0 * 1.22, 9, 4, 0, Math.PI * 2, 0, Math.PI * 0.36), k.hair, { side: THREE.DoubleSide });
+    top.rotation.x = 0.25; at(top, 0, 0.02, -0.01); head.add(top);
+    const hood = m(new THREE.SphereGeometry(R0 * 1.25, 9, 5, Math.PI / 2 + 0.95, Math.PI * 2 - 1.9, Math.PI * 0.3, Math.PI * 0.45), k.hair, { side: THREE.DoubleSide });
+    at(hood, 0, 0.03, -0.02); head.add(hood);
+    const tip = m(new THREE.ConeGeometry(0.12, 0.3, 5), k.hair); tip.rotation.x = -2.2; at(tip, 0, 0.16, -0.3); head.add(tip);
+  }
+  if (H.head === 'helmet') {
+    const hel = m(new THREE.SphereGeometry(R0 * 1.15, 9, 6), k.top); hel.scale.set(1, 1.02, 1.08); head.add(hel);
+    const vis = m(new THREE.SphereGeometry(R0 * 1.17, 9, 4, Math.PI / 2 + 0.95, Math.PI * 2 - 1.9 - Math.PI * 0.8, Math.PI * 0.38, Math.PI * 0.2), k.glow, { emissive: darker(k.glow, 0.7), side: THREE.DoubleSide });
+    head.add(vis);
+    const visor = m(new THREE.BoxGeometry(0.36, 0.1, 0.05), k.glow, { emissive: darker(k.glow, 0.7) }); at(visor, 0, 0.0, R0 * 1.08); head.add(visor);
+    const fin = m(new THREE.BoxGeometry(0.04, 0.12, 0.4), k.acc); at(fin, 0, R0 * 1.1, -0.04); head.add(fin);
+  }
+  if (H.head === 'kabuto') {
+    const dome = m(new THREE.SphereGeometry(R0 * 1.15, 8, 5, 0, Math.PI * 2, 0, Math.PI * 0.5), k.top); at(dome, 0, 0.03, 0); head.add(dome);
+    for (const s of [-1, 1]) { const fl = m(new THREE.BoxGeometry(0.06, 0.2, 0.3), k.top); fl.rotation.z = s * 0.5; at(fl, s * 0.3, -0.02, -0.04); head.add(fl); }
+    const horn = m(new THREE.TorusGeometry(0.2, 0.03, 4, 10, Math.PI), k.acc, { emissive: darker(k.acc, 0.3) }); at(horn, 0, 0.2, 0.2); head.add(horn);
+    head.add(at(m(new THREE.OctahedronGeometry(0.05, 0), k.glow, { emissive: k.glow }), 0, 0.18, 0.27));
+  }
+  // utrustning på huvudet
+  if (G.has('mask')) { const mk = m(new THREE.CylinderGeometry(R0 * 1.0, R0 * 0.85, 0.15, 8, 1, true, -1.3, 2.6), id === 'yuki' ? k.acc : darker(k.pants, 0.8), { side: THREE.DoubleSide }); at(mk, 0, -0.1, 0.01); head.add(mk); }
+  if (G.has('stars')) for (const s of [-1, 1]) { const st = m(new THREE.CircleGeometry(0.075, 5), k.acc, { emissive: darker(k.acc, 0.5), side: THREE.DoubleSide }); at(st, s * 0.09, 0.0, R0 * 0.98); st.rotation.z = Math.PI / 2; head.add(st); }
+  if (G.has('stars')) head.add(at(m(new THREE.BoxGeometry(0.06, 0.02, 0.02), k.acc), 0, 0.0, R0 * 0.99));
+  if (G.has('headphones')) {
+    const band = m(new THREE.TorusGeometry(R0 * 1.12, 0.025, 4, 10, Math.PI), k.acc); at(band, 0, 0.02, 0); head.add(band);
+    for (const s of [-1, 1]) head.add(at(m(new THREE.CylinderGeometry(0.08, 0.08, 0.07, 7), k.acc), s * R0 * 1.08, 0, 0).rotateZ(Math.PI / 2));
+    for (const s of [-1, 1]) head.add(at(m(new THREE.CylinderGeometry(0.05, 0.05, 0.075, 7), k.glow, { emissive: darker(k.glow, 0.6) }), s * R0 * 1.09, 0, 0).rotateZ(Math.PI / 2));
+  }
+  if (G.has('antenna')) { head.add(at(m(new THREE.CylinderGeometry(0.015, 0.015, 0.22, 4), k.acc), 0.12, 0.28, 0)); head.add(at(m(new THREE.IcosahedronGeometry(0.04, 0), k.glow, { emissive: k.glow }), 0.12, 0.4, 0)); }
+  if (G.has('scarf')) { const sc = m(new THREE.TorusGeometry(0.13, 0.055, 4, 9), k.acc); sc.rotation.x = Math.PI / 2; at(sc, 0, 1.31, 0); rig.add(sc); const tl = m(new THREE.BoxGeometry(0.1, 0.42, 0.03), k.acc); tl.rotation.x = 0.6; at(tl, 0.07, 1.16, -0.22); rig.add(tl); }
+  let cape = null;
+  if (G.has('cape')) { cape = new THREE.Group(); at(cape, 0, 1.25, -B.ch * 0.72); const cl = m(new THREE.CylinderGeometry(B.sh * 0.55, B.sh * 0.95, 0.85, 5, 1, true, Math.PI * 0.6, Math.PI * 0.8), k.acc, { side: THREE.DoubleSide }); cl.scale.z = 0.5; at(cl, 0, -0.42, 0.05); cape.add(cl);
+     rig.add(cape); }
+  rig.scale.setScalar(1);
+  root.userData = { rig, body, head, armL, armR, legL, legR, tail: null, racket, S: 1, cape, hero: id };
+  return root;
+}
+// en figur ur en CHARS-post (hjälte eller monster) eller en rival
+export function makeFigure(def, racketDef, skinIdx = 0) {
+  if (def.hero) return makeHero(def.hero, skinIdx, racketDef);
+  return makeCritter(def.sp, racketDef, def.boss ? (def.tint || def.gc) : null, def.gear, def.gc);
 }
 
 // animera figuren. st: { run (0–1 fart), t (tid), swing (0–1 slagets fas, -1 = inget), side (1 forehand, -1 backhand), cheer, sad }
@@ -131,6 +287,7 @@ export function animCritter(o, st) {
   u.armL.rotation.x = -Math.sin(ph) * 0.6 * run;
   u.armL.rotation.z = st.cheer ? -2.6 + Math.sin(t * 9) * 0.3 : -0.15;
   if (u.tail) u.tail.rotation.y = Math.sin(t * 5) * 0.4;
+  if (u.cape) u.cape.rotation.x = 0.15 + run * 0.7 + Math.sin(t * 6) * 0.06;
   // slaget: armen dras bakåt och sveper fram över kroppen
   if (st.swing >= 0) {
     const s = st.swing, side = st.side || 1;

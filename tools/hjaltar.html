@@ -1,0 +1,35 @@
+<!doctype html>
+<meta charset="utf-8">
+<!-- Visar alla hjältar i alla designer (tools/hjaltar.mjs tar en skärmbild). ?rad=rivaler visar rivalerna. -->
+<script type="importmap">{"imports":{"three":"/vendor/three.module.js"}}</script>
+<style>html,body{margin:0;background:#7fc8f0}canvas{display:block}</style>
+<canvas id="c" width="1800" height="900"></canvas>
+<script type="module">
+import * as THREE from 'three';
+import { makeHero, makeFigure, animCritter, mat } from '/js/models.js';
+import { HEROES, RIVALS, CHARS, RACKETS } from '/js/data.js';
+const q = new URLSearchParams(location.search);
+const r = new THREE.WebGLRenderer({ canvas: document.getElementById('c'), antialias: true, preserveDrawingBuffer: true });
+r.setPixelRatio(1); r.setSize(1800, 900, false); r.outputColorSpace = THREE.SRGBColorSpace;
+const scene = new THREE.Scene(); scene.background = new THREE.Color(0x7fc8f0);
+scene.add(new THREE.HemisphereLight(0xffffff, 0x8a7a60, 1.3));
+const sun = new THREE.DirectionalLight(0xffffff, 2.0); sun.position.set(-6, 10, 8); scene.add(sun);
+const ground = new THREE.Mesh(new THREE.PlaneGeometry(60, 30), mat(0x4fae4a)); ground.rotation.x = -Math.PI / 2; scene.add(ground);
+const cam = new THREE.PerspectiveCamera(30, 2, 0.1, 100);
+const figs = [];
+if (q.get('rad') === 'rivaler') {
+  RIVALS.forEach((rv, i) => { const f = makeFigure(rv, { col: rv.tint || 0x888888, str: 0xffffff }); f.position.set((i % 8 - 3.5) * 1.6, 0, Math.floor(i / 8) * -2.6); f.rotation.y = 0.25; scene.add(f); figs.push(f); });
+  cam.position.set(0, 4.2, 13); cam.lookAt(0, 0.9, -1.3);
+} else if (q.get('rad') === 'nara') {
+  Object.keys(HEROES).forEach((id, i) => { const f = makeHero(id, 0, RACKETS[i % RACKETS.length]); f.position.set((i - 4) * 1.15, 0, 0); f.rotation.y = 0.2; scene.add(f); figs.push(f); });
+  cam.position.set(0, 1.6, 9.5); cam.lookAt(0, 1.05, 0);
+} else {
+  const ids = Object.keys(HEROES);
+  ids.forEach((id, i) => { for (let s = 0; s < 3; s++) { const f = makeHero(id, s, RACKETS[i % RACKETS.length]); f.position.set((i - 4) * 1.55, 0, -s * 2.4); f.rotation.y = 0.3; scene.add(f); figs.push(f); } });
+  cam.position.set(0, 3.6, 12.5); cam.lookAt(0, 1.0, -2.2);
+}
+const sw = +(q.get('swing') || -1);
+figs.forEach((f, i) => animCritter(f, { t: i, run: 0, swing: sw, side: 1 }));
+r.render(scene, cam);
+window.__klar = true;
+</script>

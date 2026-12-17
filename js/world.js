@@ -7,7 +7,10 @@ export const COURT = { L: 10, W: 4, SL: 5.4, NET: 0.95 };
 export let renderer, scene, camera;
 let env = null, sea = null, seaBase = null, crowd = [], torches = [], clouds = [], flashT = 0, islandIdx = -1;
 const fx = [];           // partiklar: { mesh, v, life, max }
-let ballMesh, ballShadow, aura, trail = [], trailOn = false, trailCol = 0xffffff, sparkT = 0;
+let ballMesh, ballMat, rockMesh, windMesh, ballShadow, aura, trail = [], trailOn = false, trailCol = 0xffffff, sparkT = 0, styleFx = null, hue = 0;
+const stat = [];         // fasta effekter som tonar bort: { mesh, life, max, grow }
+const decoyMeshes = [], patches = [];
+let shakeA = 0;
 
 export function initWorld(canvas) {
   renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
@@ -18,7 +21,10 @@ export function initWorld(canvas) {
   const hemi = new THREE.HemisphereLight(0xffffff, 0x8a7a60, 1.25); hemi.name = 'hemi'; scene.add(hemi);
   const sun = new THREE.DirectionalLight(0xffffff, 1.9); sun.position.set(-8, 14, 6); sun.name = 'sun'; scene.add(sun);
   // bollen + skugga
-  ballMesh = new THREE.Mesh(new THREE.IcosahedronGeometry(0.16, 1), mat(0xe8ff3a, { emissive: 0x3a4a00 }));
+  ballMat = new THREE.MeshLambertMaterial({ color: 0xe8ff3a, emissive: 0x3a4a00, flatShading: true, transparent: true });
+  ballMesh = new THREE.Mesh(new THREE.IcosahedronGeometry(0.16, 1), ballMat);
+  rockMesh = new THREE.Mesh(new THREE.DodecahedronGeometry(0.26, 0), mat(0x9a7a5a, { emissive: 0x2a1a0a })); rockMesh.visible = false; ballMesh.add(rockMesh);
+  windMesh = new THREE.Mesh(new THREE.ConeGeometry(0.55, 1.2, 7, 1, true), new THREE.MeshBasicMaterial({ color: 0xdff8ff, wireframe: true, transparent: true, opacity: 0.6 })); windMesh.visible = false; scene.add(windMesh);
   ballShadow = new THREE.Mesh(new THREE.CircleGeometry(0.18, 8), new THREE.MeshBasicMaterial({ color: 0x000000, transparent: true, opacity: 0.3, depthWrite: false }));
   ballShadow.rotation.x = -Math.PI / 2;
   scene.add(ballMesh, ballShadow);
@@ -122,12 +128,14 @@ export function buildIsland(i) {
 export const currentIsland = () => islandIdx;
 
 // ---------- bollen ----------
-export function setBall(p, show = true) {
-  ballMesh.visible = show; ballShadow.visible = show;
+export function setBall(p, show = true, alpha = 1) {
+  ballMesh.visible = show && alpha > 0.02; ballShadow.visible = show && alpha > 0.02;
+  ballMat.opacity = alpha; ballShadow.material.opacity = 0.32 * alpha;
+  if (windMesh.visible) { windMesh.position.copy(p); windMesh.visible = show; }
   if (!show) return;
   ballMesh.position.copy(p); ballMesh.position.y += 0.05;   // synlig boll är större än fysikens R
   ballShadow.position.set(p.x, 0.04, p.z);
-  const s = Math.max(0.4, 1 - p.y * 0.12); ballShadow.scale.setScalar(s); ballShadow.material.opacity = 0.32 * s;
+  const s = Math.max(0.4, 1 - p.y * 0.12); ballShadow.scale.setScalar(s); ballShadow.material.opacity = 0.32 * s * alpha;
 }
 export function setTrail(on, col = 0xffffff) {
   trailOn = on; trailCol = col;
@@ -135,6 +143,58 @@ export function setTrail(on, col = 0xffffff) {
   aura.visible = sp; if (sp) aura.material.color.set(col);
   trail.forEach((t, i) => { t.material.color.set(col); t.material.opacity = sp ? 0.75 - i * 0.05 : 0.5; t.scale.setScalar(sp ? 2.2 : 1); if (!on) t.visible = false; });
 }
+// bollens utseende under ett specialslag: fire|bolt|wind|wave|ice|rock|ghost|star|rainbow|ink|null
+export function ballStyle(fx, col = 0xffffff) {
+  styleFx = fx;
+  rockMesh.visible = fx === 'rock';
+  windMesh.visible = fx === 'wind'; windMesh.material.color.set(col);
+}
+// ---------- skakning, blixt, chockvåg, is/bläck på banan, låtsasbollar ----------
+export function shake(a) { shakeA = Math.max(shakeA, a); }
+export function applyShake(cam, dt) {
+  if (shakeA <= 0.001) return;
+  cam.position.x += (Math.random() - 0.5) * shakeA; cam.position.y += (Math.random() - 0.5) * shakeA * 0.7;
+  shakeA = Math.max(0, shakeA - dt * 2.2);
+}
+const statAdd = (mesh, max, grow = 0) => { scene.add(mesh); stat.push({ mesh, life: 0, max, grow }); return mesh; };
+export function bolt(p, col = 0xfff040) {
+  const g = new THREE.Group();
+  let x = p.x, y = 16, z = p.z;
+  const m0 = new THREE.MeshBasicMaterial({ color: col, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false });
+  for (let i = 0; i < 8; i++) {
+    const ny = y - 2, nx = i === 7 ? p.x : p.x + (Math.random() - 0.5) * 1.6, nz = i === 7 ? p.z : p.z + (Math.random() - 0.5) * 1.2;
+    const len = Math.hypot(nx - x, ny - y, nz - z);
+    const seg = new THREE.Mesh(new THREE.BoxGeometry(0.14, len, 0.14), m0);
+    seg.position.set((x + nx) / 2, (y + ny) / 2, (z + nz) / 2);
+    seg.lookAt(nx, ny, nz); seg.rotateX(Math.PI / 2);
+    g.add(seg); x = nx; y = ny; z = nz;
+  }
+  statAdd(g, 0.35);
+  shock(p, col, 2.5);
+}
+export function shock(p, col = 0xffffff, r = 3) {
+  const ring = new THREE.Mesh(new THREE.RingGeometry(0.7, 1, 24), new THREE.MeshBasicMaterial({ color: col, transparent: true, side: THREE.DoubleSide, depthWrite: false }));
+  ring.rotation.x = -Math.PI / 2; ring.position.set(p.x, 0.08, p.z); ring.scale.setScalar(0.3);
+  statAdd(ring, 0.5, r);
+}
+// täcker en planhalva (side: 1 = spelarens, −1 = rivalens) med is eller bläck tills poängen är slut
+export function patch(side, kind, col) {
+  const g = new THREE.Group();
+  if (kind === 'ice') {
+    const pl = new THREE.Mesh(new THREE.PlaneGeometry(COURT.W * 2 + 1, COURT.L + 0.5), new THREE.MeshBasicMaterial({ color: col, transparent: true, opacity: 0.45, depthWrite: false }));
+    pl.rotation.x = -Math.PI / 2; pl.position.set(0, 0.05, side * COURT.L / 2); g.add(pl);
+    for (let i = 0; i < 9; i++) { const c = new THREE.Mesh(new THREE.OctahedronGeometry(0.25, 0), new THREE.MeshLambertMaterial({ color: 0xe8fbff, emissive: 0x3a7a9a, flatShading: true })); c.scale.y = 2.2; c.position.set((Math.random() * 2 - 1) * (COURT.W + 1.2), 0.3, side * (1 + Math.random() * (COURT.L - 1))); g.add(c); }
+  } else {
+    for (let i = 0; i < 7; i++) { const sp = new THREE.Mesh(new THREE.CircleGeometry(0.7 + Math.random() * 0.8, 9), new THREE.MeshBasicMaterial({ color: col, transparent: true, opacity: 0.85, depthWrite: false })); sp.rotation.x = -Math.PI / 2; sp.position.set((Math.random() * 2 - 1) * COURT.W, 0.05 + i * 0.002, side * (1.5 + Math.random() * (COURT.L - 2))); g.add(sp); }
+  }
+  scene.add(g); patches.push(g);
+}
+export function clearPatches() { for (const g of patches) scene.remove(g); patches.length = 0; }
+export function setDecoys(list, col = 0xffffff) {
+  while (decoyMeshes.length < list.length) { const d = new THREE.Mesh(new THREE.IcosahedronGeometry(0.17, 1), new THREE.MeshBasicMaterial({ color: 0xe8ff3a, transparent: true, opacity: 0.9 })); const a = new THREE.Mesh(new THREE.IcosahedronGeometry(0.32, 0), new THREE.MeshBasicMaterial({ color: col, transparent: true, opacity: 0.45, blending: THREE.AdditiveBlending, depthWrite: false })); d.add(a); d.userData.aura = a; scene.add(d); decoyMeshes.push(d); }
+  decoyMeshes.forEach((d, i) => { const p = list[i]; d.visible = !!p; if (p) { d.position.copy(p); d.position.y += 0.05; d.userData.aura.material.color.set(col); d.rotation.y += 0.3; } });
+}
+
 let trailT = 0;
 function updTrail(dt) {
   trailT += dt;
@@ -185,11 +245,19 @@ export function tickWorld(dt) {
   // stormöns blixtar
   if (islandIdx === 3 && Math.random() < dt * 0.08) flashT = 0.18;
   if (flashT > 0) { flashT -= dt; scene.getObjectByName('hemi').intensity = 1.25 + Math.max(0, flashT) * 8; } else scene.getObjectByName('hemi').intensity = 1.25;
+  for (let k = stat.length - 1; k >= 0; k--) {
+    const f = stat[k]; f.life += dt; const u = f.life / f.max;
+    if (f.grow) f.mesh.scale.setScalar(0.3 + u * f.grow);
+    f.mesh.traverse((o) => { if (o.material) o.material.opacity = Math.max(0, 1 - u); });
+    if (f.life >= f.max) { scene.remove(f.mesh); f.mesh.traverse((o) => { o.geometry?.dispose(); }); stat.splice(k, 1); }
+  }
+  if (styleFx === 'rainbow' && trailOn) { hue = (hue + dt * 2.5) % 1; const c = new THREE.Color().setHSL(hue, 1, 0.6); aura.material.color.copy(c); trail.forEach((t, i) => t.material.color.setHSL((hue + i * 0.08) % 1, 1, 0.6)); trailCol = c.getHex(); }
+  if (windMesh.visible) { windMesh.rotation.y += dt * 14; }
   updTrail(dt);
   ballMesh.rotation.x += dt * 10;
   if (aura.visible && ballMesh.visible) {
     aura.rotation.y += dt * 7; aura.scale.setScalar(1 + Math.sin(time * 30) * 0.15);
-    sparkT += dt; if (sparkT > 0.04) { sparkT = 0; burst(ballMesh.position, trailCol, 2, 1.2, 0.07); }
+    sparkT += dt; if (sparkT > 0.035) { sparkT = 0; burst(ballMesh.position, styleFx === 'ink' ? 0x3a1a5a : styleFx === 'star' ? 0xfff4a0 : trailCol, styleFx === 'fire' ? 3 : 2, 1.2, styleFx === 'fire' ? 0.1 : 0.07); }
   }
 }
 export function render() { renderer.render(scene, camera); }

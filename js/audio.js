@@ -5,7 +5,7 @@ let ctx = null, master = null, sfxBus = null, musBus = null, on = { sfx: true, m
 const buf = new Map(), loading = new Set();
 const SFX_FILES = ['hit', 'hit_perfect', 'hit_soft', 'smash', 'serve', 'serve_perfect', 'bounce', 'net', 'whiff', 'toss', 'fault',
   'point_win', 'point_lose', 'win', 'lose', 'special_blaze', 'special_gust', 'special_tide', 'special_thunder', 'special_frost',
-  'power_ready', 'click', 'open', 'coin', 'buy', 'reward', 'levelup', 'target', 'target_bull', 'unlock', 'crowd'];
+  'special_quake', 'special_phantom', 'special_split', 'ultra', 'ultra_ready', 'counter', 'shock', 'power_ready', 'click', 'open', 'coin', 'buy', 'reward', 'levelup', 'target', 'target_bull', 'unlock', 'crowd'];
 const MUSIC = ['menu', 'match', 'boss'];
 
 export function initAudio(settings) {
@@ -89,6 +89,13 @@ function synth(name, vol) {
     case 'special_tide': tone(300, t, 0.5, 'sine', 0.2 * v, 700); tone(450, t + 0.1, 0.5, 'sine', 0.15 * v, 900); break;
     case 'special_thunder': noise(t, 0.6, 0.8 * v, 80); tone(90, t, 0.5, 'sawtooth', 0.25 * v, 40); break;
     case 'special_frost': [1800, 2400, 2100, 2700].forEach((f, i) => tone(f, t + i * 0.05, 0.2, 'sine', 0.08 * v)); break;
+    case 'special_quake': noise(t, 0.5, 0.7 * v, 60); tone(70, t, 0.45, 'sawtooth', 0.3 * v, 35); break;
+    case 'special_phantom': tone(900, t, 0.5, 'sine', 0.12 * v, 300); tone(1350, t + 0.05, 0.45, 'sine', 0.06 * v, 450); noise(t, 0.3, 0.1 * v, 3000); break;
+    case 'special_split': [880, 1320, 1760].forEach((f, i) => tone(f, t + i * 0.04, 0.25, 'triangle', 0.12 * v, f * 0.6)); noise(t, 0.15, 0.3 * v, 1500); break;
+    case 'ultra': noise(t, 0.9, 0.6 * v, 120); tone(110, t, 0.9, 'sawtooth', 0.25 * v, 880); tone(220, t + 0.05, 0.8, 'square', 0.1 * v, 1760); [523, 659, 784, 1047].forEach((f, i) => tone(f, t + 0.25 + i * 0.05, 0.4, 'triangle', 0.15 * v)); break;
+    case 'ultra_ready': [523, 784, 1047, 1568].forEach((f, i) => tone(f, t + i * 0.07, 0.25, 'square', 0.1 * v)); noise(t, 0.4, 0.15 * v, 2500); break;
+    case 'counter': tone(1568, t, 0.12, 'square', 0.12 * v); tone(2093, t + 0.06, 0.2, 'square', 0.12 * v); noise(t, 0.12, 0.4 * v, 2000); break;
+    case 'shock': noise(t, 0.6, 0.6 * v, 50); tone(55, t, 0.5, 'sine', 0.4 * v, 30); break;
     case 'power_ready': [660, 880, 1100].forEach((f, i) => tone(f, t + i * 0.06, 0.14, 'triangle', 0.15 * v)); break;
     case 'click': tone(900, t, 0.04, 'triangle', 0.15 * v, 700); break;
     case 'open': tone(500, t, 0.08, 'triangle', 0.12 * v, 800); break;
@@ -114,7 +121,7 @@ export function playMusic(name, force = false) {
   if (b) { musSrc = ctx.createBufferSource(); musSrc.buffer = b; musSrc.loop = true; musSrc.connect(musBus); musSrc.start(); return; }
   // syntslinga: steeldrum-arpeggio över en bas (byts mot AI-musiken när filen finns)
   const prog = name === 'boss' ? [[220, 262, 330], [196, 247, 294], [175, 220, 262], [196, 247, 330]] : name === 'match' ? [[262, 330, 392], [220, 262, 330], [175, 220, 262], [196, 247, 294]] : [[262, 330, 392], [294, 349, 440], [220, 262, 330], [196, 247, 294]];
-  const bpm = name === 'boss' ? 128 : name === 'match' ? 116 : 96, beat = 60 / bpm;
+  const bpm = name === 'boss' ? 146 : name === 'match' ? 136 : 100, beat = 60 / bpm;
   let bar = 0, next = ctx.currentTime + 0.1;
   const sched = () => {
     if (!ctx || musName !== name) return;

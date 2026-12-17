@@ -7,7 +7,7 @@ const DEF = () => ({
   beaten: {},              // rivalId → bästa stjärnor (1–3)
   rackets: ['driftwood'], racket: 'driftwood',
   ups: { power: 0, control: 0, speed: 0 },
-  chars: ['otto'], char: 'otto',
+  chars: ['kai'], char: 'kai', skins: {}, skin: {},   // skins: hjälte → köpta designer (index), skin: vald design
   kop: {}, tx: [],
   daily: { step: 0, last: '' },
   streak: { n: 0, last: '', best: 0, freeze: 1, freezeWeek: '' },
@@ -16,7 +16,7 @@ const DEF = () => ({
   notisAsked: false, pushToken: '',
   sound: true, music: true, lang: '',
   guide: { done: false, step: 0 },
-  days: 0, lastDay: '', firstDay: '', matches: 0, wins: 0, perfects: 0, aces: 0, specials: 0,
+  days: 0, lastDay: '', firstDay: '', matches: 0, wins: 0, perfects: 0, aces: 0, specials: 0, ultras: 0,
   offer: { shownAt: 0 }, sessions: 0,
   challenge: { day: '', best: 0, tries: 0 },
   name: '', seenIsland: 0, happy: 0,
@@ -27,7 +27,11 @@ try {
   if (raw && typeof raw === 'object') {
     const d = DEF();
     save = { ...d, ...raw };
-    for (const k of ['ups', 'daily', 'streak', 'missions', 'notis', 'guide', 'offer', 'challenge']) save[k] = { ...d[k], ...(raw[k] || {}) };
+    for (const k of ['ups', 'daily', 'streak', 'missions', 'notis', 'guide', 'offer', 'challenge', 'skins', 'skin']) save[k] = { ...d[k], ...(raw[k] || {}) };
+    // 1.0 hade djurfigurer: köpta djur blir hjältarna med samma plats i listan
+    const MAP = { otto: 'kai', kiki: 'lani', pingo: 'yuki', hops: 'jet' };
+    save.chars = [...new Set(['kai', ...(save.chars || []).map((c) => MAP[c] || c)])];
+    if (MAP[save.char]) save.char = MAP[save.char];
   }
 } catch { /* ny sparning */ }
 export const hadSave = (() => { try { return !!localStorage.getItem(KEY); } catch { return false; } })();
@@ -65,6 +69,8 @@ export const racketOwned = (id) => save.rackets.includes(id) || !!save.kop.allt 
 export const charOwned = (c) => save.chars.includes(c.id) || (c.boss ? isBeaten(c.boss) || !!save.kop.allt : !!save.kop.allt);
 export const curRacket = () => RACKETS.find((r) => r.id === save.racket && racketOwned(r.id)) || RACKETS[0];
 export const curChar = () => CHARS.find((c) => c.id === save.char && charOwned(c)) || CHARS[0];
+export const skinOwned = (id, i) => i === 0 || !!save.kop.allt || (save.skins[id] || []).includes(i);
+export const curSkin = (id = curChar().id) => { const i = save.skin[id] | 0; return skinOwned(id, i) ? i : 0; };
 
 // ---------- köp ----------
 export { PRODUCTS };

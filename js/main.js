@@ -60,7 +60,7 @@ function menuCam(dt) {
 let last = performance.now();
 function loop(now) {
   const dt = Math.min(0.05, (now - last) / 1000); last = now;
-  if (M.on) tickMatch(dt); else menuCam(dt);
+  if (M.on) { if (!window.__stopp) tickMatch(dt); } else menuCam(dt);   // __stopp: fryser matchen för butiksbilderna
   tickWorld(dt);
   render();
   requestAnimationFrame(loop);

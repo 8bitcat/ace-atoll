@@ -7,7 +7,7 @@ export const COURT = { L: 10, W: 4, SL: 5.4, NET: 0.95 };
 export let renderer, scene, camera;
 let env = null, sea = null, seaBase = null, crowd = [], torches = [], clouds = [], flashT = 0, islandIdx = -1;
 const fx = [];           // partiklar: { mesh, v, life, max }
-let ballMesh, ballShadow, trail = [], trailOn = false, trailCol = 0xffffff;
+let ballMesh, ballShadow, aura, trail = [], trailOn = false, trailCol = 0xffffff, sparkT = 0;
 
 export function initWorld(canvas) {
   renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
@@ -18,11 +18,14 @@ export function initWorld(canvas) {
   const hemi = new THREE.HemisphereLight(0xffffff, 0x8a7a60, 1.25); hemi.name = 'hemi'; scene.add(hemi);
   const sun = new THREE.DirectionalLight(0xffffff, 1.9); sun.position.set(-8, 14, 6); sun.name = 'sun'; scene.add(sun);
   // bollen + skugga
-  ballMesh = new THREE.Mesh(new THREE.IcosahedronGeometry(0.11, 1), mat(0xe8ff3a, { emissive: 0x3a4a00 }));
-  ballShadow = new THREE.Mesh(new THREE.CircleGeometry(0.13, 8), new THREE.MeshBasicMaterial({ color: 0x000000, transparent: true, opacity: 0.3, depthWrite: false }));
+  ballMesh = new THREE.Mesh(new THREE.IcosahedronGeometry(0.16, 1), mat(0xe8ff3a, { emissive: 0x3a4a00 }));
+  ballShadow = new THREE.Mesh(new THREE.CircleGeometry(0.18, 8), new THREE.MeshBasicMaterial({ color: 0x000000, transparent: true, opacity: 0.3, depthWrite: false }));
   ballShadow.rotation.x = -Math.PI / 2;
   scene.add(ballMesh, ballShadow);
-  for (let i = 0; i < 10; i++) { const t = new THREE.Mesh(new THREE.IcosahedronGeometry(0.1 * (1 - i / 12), 0), new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.5 })); t.visible = false; scene.add(t); trail.push(t); }
+  // specialslagets glöd runt bollen (syns bara när ett specialslag är i luften)
+  aura = new THREE.Mesh(new THREE.IcosahedronGeometry(0.34, 0), new THREE.MeshBasicMaterial({ color: 0xff8a20, transparent: true, opacity: 0.55, depthWrite: false, blending: THREE.AdditiveBlending }));
+  aura.visible = false; ballMesh.add(aura);
+  for (let i = 0; i < 10; i++) { const t = new THREE.Mesh(new THREE.IcosahedronGeometry(0.15 * (1 - i / 12), 0), new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.5 })); t.visible = false; scene.add(t); trail.push(t); }
   resize();
   window.addEventListener('resize', resize);
 }
@@ -122,11 +125,16 @@ export const currentIsland = () => islandIdx;
 export function setBall(p, show = true) {
   ballMesh.visible = show; ballShadow.visible = show;
   if (!show) return;
-  ballMesh.position.copy(p);
+  ballMesh.position.copy(p); ballMesh.position.y += 0.05;   // synlig boll är större än fysikens R
   ballShadow.position.set(p.x, 0.04, p.z);
   const s = Math.max(0.4, 1 - p.y * 0.12); ballShadow.scale.setScalar(s); ballShadow.material.opacity = 0.32 * s;
 }
-export function setTrail(on, col = 0xffffff) { trailOn = on; trailCol = col; for (const t of trail) { t.material.color.set(col); if (!on) t.visible = false; } }
+export function setTrail(on, col = 0xffffff) {
+  trailOn = on; trailCol = col;
+  const sp = on && col !== 0xffffff;   // specialslag: glöd, stora spår och gnistor
+  aura.visible = sp; if (sp) aura.material.color.set(col);
+  trail.forEach((t, i) => { t.material.color.set(col); t.material.opacity = sp ? 0.75 - i * 0.05 : 0.5; t.scale.setScalar(sp ? 2.2 : 1); if (!on) t.visible = false; });
+}
 let trailT = 0;
 function updTrail(dt) {
   trailT += dt;
@@ -179,5 +187,9 @@ export function tickWorld(dt) {
   if (flashT > 0) { flashT -= dt; scene.getObjectByName('hemi').intensity = 1.25 + Math.max(0, flashT) * 8; } else scene.getObjectByName('hemi').intensity = 1.25;
   updTrail(dt);
   ballMesh.rotation.x += dt * 10;
+  if (aura.visible && ballMesh.visible) {
+    aura.rotation.y += dt * 7; aura.scale.setScalar(1 + Math.sin(time * 30) * 0.15);
+    sparkT += dt; if (sparkT > 0.04) { sparkT = 0; burst(ballMesh.position, trailCol, 2, 1.2, 0.07); }
+  }
 }
 export function render() { renderer.render(scene, camera); }

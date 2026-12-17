@@ -6,7 +6,7 @@
 <canvas id="c" width="1024" height="1024"></canvas>
 <script type="module">
 import * as THREE from 'three';
-import { makeCritter, animCritter, makePalm, makeCloud, mat } from '/js/models.js';
+import { makeHero, animCritter, makePalm, makeCloud, mat } from '/js/models.js';
 import { RACKETS } from '/js/data.js';
 
 const r = new THREE.WebGLRenderer({ canvas: document.getElementById('c'), antialias: true, preserveDrawingBuffer: true });
@@ -31,22 +31,24 @@ const palm2 = makePalm(7, 3.0); palm2.position.set(3.1, -0.1, -4.2); scene.add(p
 const cl = makeCloud(0xffffff, 1.6); cl.position.set(5.5, 7.2, -22); scene.add(cl);
 const cl2 = makeCloud(0xffffff, 1.1); cl2.position.set(-5, 8.2, -24); scene.add(cl2);
 
-// Otto mitt i slaget
-const otto = makeCritter('otter', RACKETS.find((x) => x.id === 'sunflare'));
-otto.position.set(-0.05, -0.05, 0.2); const Q = new URLSearchParams(location.search); otto.rotation.y = +(Q.get('ry') ?? 0.6);
-otto.scale.setScalar(1.5);
-animCritter(otto, { t: 0.3, run: 0.25, swing: +(Q.get('sw') ?? 0.4), side: +(Q.get('sd') ?? 1), cheer: false });
+// Kai (eldhjälten) mitt i slaget
+const otto = makeHero('kai', 0, RACKETS.find((x) => x.id === 'sunflare'));
+otto.position.set(-0.35, -0.05, 0.2); const Q = new URLSearchParams(location.search); otto.rotation.y = +(Q.get('ry') ?? 0.15);
+otto.scale.setScalar(1.28);
+animCritter(otto, { t: 0.3, run: 0.25, swing: +(Q.get('sw') ?? 0.2), side: +(Q.get('sd') ?? -1), cheer: false });
+// smashpose: racketen över huvudet, andra handen pekar mot bollen
+{ const u = otto.userData; u.armR.rotation.set(+(Q.get('ax') ?? -2.85), +(Q.get('ay') ?? 0.2), +(Q.get('az') ?? 0.05)); u.armL.rotation.set(-1.6, 0, 0.5); u.rig.rotation.y = 0; u.racket.rotation.set(2.75, 0, 0.2); }
 scene.add(otto);
-// stor tennisboll med söm
+// eldbollen: tennisboll med söm, glöd och ett flammande spår
 const ball = new THREE.Group();
-ball.add(new THREE.Mesh(new THREE.IcosahedronGeometry(0.34, 1), mat(0xd8f040)));
-const seam = new THREE.Mesh(new THREE.TorusGeometry(0.335, 0.03, 4, 14), mat(0xffffff)); seam.rotation.set(0.6, 0.3, 0); ball.add(seam);
-ball.position.set(1.25, 2.55, 0.6); scene.add(ball);
-// fartstreck bakom bollen
-for (let i = 0; i < 3; i++) { const s = new THREE.Mesh(new THREE.BoxGeometry(0.55 - i * 0.1, 0.035, 0.035), mat(0xffffff, { transparent: true, opacity: 0.85 - i * 0.2 })); s.position.set(1.85 + i * 0.08, 2.72 - i * 0.15, 0.6); s.rotation.z = 0.12; scene.add(s); }
+ball.add(new THREE.Mesh(new THREE.IcosahedronGeometry(0.2, 1), mat(0xe8ff3a, { emissive: 0x5a6a00 })));
+const seam = new THREE.Mesh(new THREE.TorusGeometry(0.197, 0.02, 4, 14), mat(0xffffff)); seam.rotation.set(0.6, 0.3, 0); ball.add(seam);
+ball.add(new THREE.Mesh(new THREE.IcosahedronGeometry(0.29, 1), new THREE.MeshBasicMaterial({ color: 0xff7a10, transparent: true, opacity: 0.45, depthWrite: false })));
+ball.position.set(0.75, 2.2, 1.1); scene.add(ball);
+for (let i = 0; i < 7; i++) { const f = new THREE.Mesh(new THREE.IcosahedronGeometry(0.2 - i * 0.022, 0), new THREE.MeshBasicMaterial({ color: i < 2 ? 0xffc030 : i < 4 ? 0xff7a10 : 0xe83a10, transparent: true, opacity: 0.95 - i * 0.1 })); f.position.set(0.75 + (i + 1) * 0.19, 2.2 + (i + 1) * 0.06, 1.1 - i * 0.05); f.rotation.set(i, i * 2, 0); scene.add(f); }
 
 const cam = new THREE.PerspectiveCamera(38, 1, 0.1, 200);
-cam.position.set(0.4, 2.1, 6.2); cam.lookAt(0.3, 1.45, 0);
+cam.position.set(0.1, 2.35, 4.9); cam.lookAt(0.15, 1.85, 0);
 r.render(scene, cam);
 window.__klar = true;
 </script>

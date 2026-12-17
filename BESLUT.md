@@ -20,3 +20,4 @@
 - **Kategori Games → Sports, Casual, 4+, gratis, alla länder utom Kina.**
 - **Mappen ligger kvar på D:** (VS Code håller den, junction till C: gick inte). Bygget går via /mnt/d.
 - **Nytt namn 17 dec: Poly Racket: Island Tennis** (Carl via sessionen «Flytt av iPhone-appar»: «racket» i namnet). Ledigt i App Store-sökningen (US, SE, GB). Bundle-id och server ligger kvar som io.eightbitcat.aceatoll / aceatoll.8bitcat.io, eftersom appen redan finns i ASC. «Racket Rivals» används ingenstans (annat spels namn, 4.1/5.2). Bygge 1 (Ace Atoll) gick till TestFlight, bygge 2 har det nya namnet.
+- **Inskickad 17 dec:** 1.0 bygge 2 med alla 6 köp, inskick 1d43964f, släpps efter godkännande (AFTER_APPROVAL).

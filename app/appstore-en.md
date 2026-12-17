@@ -44,7 +44,7 @@ Made by 8bitcat Productions. No ads, no subscriptions.
 
 **Keywords**
 ```
-tennis,sports,heroes,arcade,smash,rally,match,swipe,boss,rivals,super shot,ultra,beach,skins
+sports,heroes,arcade,smash,rally,match,swipe,boss,rivals,super shot,ultra,beach,skins,ninja,robot
 ```
 
 **Support URL**

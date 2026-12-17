@@ -44,7 +44,7 @@ Gjort av 8bitcat Productions. Ingen reklam, inga prenumerationer.
 
 **Keywords**
 ```
-tennis,racket,sport,hjältar,arkad,smash,match,svep,boss,rivaler,superslag,ultra,strand,low poly
+sport,hjältar,arkad,smash,match,svep,boss,rivaler,superslag,ultra,strand,low poly,ninja,robot
 ```
 
 **Support URL**

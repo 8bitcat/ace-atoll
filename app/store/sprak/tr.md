@@ -7,29 +7,32 @@ Poly Racket: Island Tennis
 
 **Subtitle**
 ```
-Kaydır, smaç vur, patronu yen
+Arcade tenis ve süper vuruşlar
 ```
 
 **Promotional Text**
 ```
-Tropik adalarda tenis! Vurmak için kaydır, MÜKEMMEL vuruş için zamanla, ateş, rüzgâr ve gök gürültüsü vuruşlarını kullan – 16 hayvan rakibi yenip ada şampiyonu ol!
+Tropik adalarda hızlı arcade tenis! Her biri 3 havalı tasarımlı 9 kahramandan birini seç, alev, gök gürültüsü ve hayalet vuruşları yap – ULTRA süper vuruşları patlat!
 ```
 
 **Description**
 ```
-Poly Racket, minik tropik adalarda geçen rengârenk, low poly bir tenis oyunu. Su samuru Otto olarak korta çık ve koca bir takımada dolusu hayvan rakiple karşılaş – sahildeki uykulu kaplumbağadan bulut zirvesindeki güçlü fırtına yakına kadar.
+Poly Racket, minik tropik adalarda geçen hızlı ve rengârenk, low poly bir arcade tenis oyunu. Kahramanını seç, gücünü doldur ve özel vuruşlarını kortun öbür ucuna gönder – sahildeki uykulu kaplumbağadan bulutların üstündeki dev fırtına yakına kadar koca bir takımada dolusu rakibe karşı.
+
+9 KAHRAMAN, 27 TASARIM
+Ateşli Kai, sörfçü Lani, buz ninjası Yuki, yarışçı Jet, robot Bolt-9, yıldız kız Mika, samuray Ronin, gölge Nyx ve taş dev Rex. Her kahramanın kendi hızı, gücü ve kontrolü, kendi ULTRA süper vuruşu ve seçebileceğin üç havalı tasarımı var.
+
+ÖZEL VURUŞLAR VE ULTRA
+Her ralli güç göstergeni doldurur. Raketinin özel vuruşu için bir dolum harca: Alev kortu yakar, Gök gürültüsü şimşek gibi çarpar, Buz zemini dondurur, Deprem rakibini sarsar, Hayalet topu görünmez yapar ve Bölünme sahte toplar fırlatır. Kahramanının ULTRA'sı için üç dolumu da doldur – kamera yaklaşır, zaman yavaşlar ve filenin üstünden bir Cehennem Vuruşu, bir Tsunami ya da bir Gökkuşağı Roketi uçar. Bir özel vuruşu MÜKEMMEL bir vuruşla karşılayarak kontra yap.
 
 VURMAK İÇİN KAYDIR
-Oyuncun topa kendisi koşar. Vurmak için yukarı kaydır: düz kaydırırsan sert vuruş, çapraz kaydırırsan köşelere nişan, kısa bir fiske ile sinsi bir stop vuruşu, uzun ve yavaş bir kaydırmayla lob. Tam zamanında vurursan daha hızlı uçan ve özel göstergeni dolduran MÜKEMMEL bir vuruş yaparsın.
-
-ÖZEL VURUŞLAR
-Her raketin kendi özel vuruşu var: Alev vuruşu kortu yakar, Rüzgâr lobu rüzgârla süzülür, Gelgit kavisi havada kıvrılır, Gök gürültüsü smaçı şimşek gibi çarpar ve Buz kayması rakibini yavaşlatır. Göstergeyi doldur ve doğru anda düğmeye dokun.
+Kahramanın topa kendisi koşar. Vurmak için yukarı kaydır: düz kaydırırsan sert vuruş, yana kaydırırsan köşeler, kısa bir fiske ile stop vuruşu, uzun ve yavaş bir kaydırmayla lob. Tam zamanında vurursan MÜKEMMEL bir vuruş yaparsın.
 
 DÖRT ADA, 16 RAKİP
-Yumuşak çimde Hindistancevizi Koyu, homurdanan bir yanardağın yanında kırmızı toprakta Lav Kayalığı, hızlı sert kortta Mercan Resifi ve bulutların üstünde Fırtına Zirvesi. Her adada kendi oyun tarzı olan üç rakip ve kendine özel vuruşu olan bir patron var. Kazan ve üç yıldıza kadar topla.
+Yumuşak çimde Hindistancevizi Koyu, kırmızı toprakta Lav Kayalığı, hızlı sert kortta Mercan Resifi ve bulutların üstünde Fırtına Zirvesi. Her adada kendi ekipmanı ve özel vuruşu olan üç rakip ve kendine ait bir ULTRA'sı olan dev bir patron var. Bir patronu yen, onunla oyna.
 
 GELİŞTİR VE TOPLA
-Altınlarını Güç, Kontrol ve Hız için harca, sekiz raket topla ve Otto, papağan Kiki, penguen Pingo, kurbağa Hops ya da yendiğin patronlarla oyna.
+Altınlarını Güç, Kontrol ve Hız için harca, on bir sihirli raket topla, yeni kahramanların ve tasarımların kilidini aç.
 
 HER GÜN
 Hedef kortunda günlük yarışma, üç günlük görev, serin uzadıkça büyüyen günlük hediye ve arkadaş koduyla ekleyip hediye gönderebileceğin arkadaşlar.
@@ -39,5 +42,5 @@ Hedef kortunda günlük yarışma, üç günlük görev, serin uzadıkça büyü
 
 **Keywords**
 ```
-tenis,raket,spor,hayvanlar,ada,arcade,maç,kaydır,patron,rakip,top,plaj,smaç,kort,tropik
+tenis,raket,spor,kahramanlar,arcade,smaç,ralli,maç,kaydır,patron,rakip,süper vuruş,ultra,plaj,kostüm
 ```

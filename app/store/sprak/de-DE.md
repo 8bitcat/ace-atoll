@@ -7,29 +7,32 @@ Poly Racket: Island Tennis
 
 **Subtitle** (max 30)
 ```
-Wischen, schmettern, siegen!
+Arcade-Tennis & Superschläge
 ```
 
 **Promotional Text** (max 170)
 ```
-Tennis auf Tropeninseln! Wisch zum Schlagen, triff den PERFEKT-Moment, entfessle Feuer-, Wind- und Donnerschläge und besiege 16 tierische Rivalen!
+Schnelles Arcade-Tennis auf Tropeninseln! Wähle aus 9 Helden mit je 3 coolen Designs, schmettere Flammen-, Donner- und Phantomschläge – und entfessle ULTRA-Superschläge!
 ```
 
 **Description** (max 4,000)
 ```
-Poly Racket ist ein farbenfrohes Low-Poly-Tennisspiel auf winzigen Tropeninseln. Betritt den Platz als Otto der Otter und tritt gegen einen ganzen Archipel tierischer Rivalen an – von einer verschlafenen Schildkröte am Strand bis zum mächtigen Sturm-Yak auf dem Wolkengipfel.
+Poly Racket ist schnelles, farbenfrohes Low-Poly-Arcade-Tennis auf winzigen Tropeninseln. Wähle deinen Helden, lade deine Kraft auf und feuere Spezialschläge über den Platz – gegen einen ganzen Archipel voller Rivalen, von einer verschlafenen Schildkröte am Strand bis zum riesigen Sturm-Yak über den Wolken.
+
+9 HELDEN, 27 DESIGNS
+Der feurige Kai, Surferin Lani, Eis-Ninja Yuki, Rennfahrer Jet, der Roboter Bolt-9, Sternenmädchen Mika, der Samurai Ronin, der Schatten Nyx und der Steinriese Rex. Jeder Held hat sein eigenes Tempo, seine eigene Kraft und Kontrolle, einen eigenen ULTRA-Superschlag und drei coole Designs zur Auswahl.
+
+SPEZIALSCHLÄGE UND ULTRA
+Jeder Ballwechsel lädt deine Kraftleiste auf. Setz eine Ladung für den Spezialschlag deines Schlägers ein: Flamme brennt quer über den Platz, Donner schlägt ein wie ein Blitz, Frost friert den Boden ein, Beben erschüttert deinen Rivalen, Phantom macht den Ball unsichtbar und Split schießt Täuschbälle ab. Füll alle drei Ladungen für das ULTRA deines Helden – die Kamera fährt heran, die Zeit läuft langsamer und ein Infernoschlag, ein Tsunami oder eine Regenbogenrakete fliegt übers Netz. Schlag einen Spezialschlag PERFEKT zurück, um ihn zu kontern.
 
 WISCHEN ZUM SCHLAGEN
-Dein Spieler läuft von allein zum Ball. Wisch nach oben, um zu schlagen: gerade für einen Drive, schräg, um in die Ecken zu zielen, kurz für einen fiesen Stoppball und lang und langsam für einen Lob. Triffst du im perfekten Moment, gelingt dir ein PERFEKT-Schlag, der schneller fliegt und deine Spezialleiste füllt.
-
-SPEZIALSCHLÄGE
-Jeder Schläger hat seinen eigenen Spezialschlag: Der Flammenschlag brennt quer über den Platz, der Böen-Lob dreht im Wind, die Gezeitenkurve biegt sich in der Luft, der Donnerschmetterball schlägt ein wie ein Blitz und der Frostrutscher bremst deinen Rivalen aus. Füll die Leiste und tippe im richtigen Moment auf den Button.
+Dein Held läuft von allein zum Ball. Wisch nach oben, um zu schlagen: gerade für einen Drive, zur Seite für die Ecken, kurz für einen Stoppball und lang und langsam für einen Lob. Triffst du im perfekten Moment, gelingt dir ein PERFEKT-Schlag.
 
 VIER INSELN, 16 RIVALEN
-Die Kokosbucht auf weichem Rasen, die Lavaklippe auf rotem Sand mit grollendem Vulkan, das Korallenriff auf schnellem Hartplatz und der Sturmgipfel über den Wolken. Auf jeder Insel warten drei Rivalen mit eigenem Stil und ein Boss mit eigenem Spezialschlag. Gewinne bis zu drei Sterne.
+Die Kokosbucht auf weichem Rasen, die Lavaklippe auf rotem Sand, das Korallenriff auf schnellem Hartplatz und der Sturmgipfel über den Wolken. Auf jeder Insel warten drei Rivalen mit eigener Ausrüstung und eigenem Spezialschlag – und ein riesiger Boss mit einem eigenen ULTRA. Besiege einen Boss, um mit ihm zu spielen.
 
 UPGRADEN UND SAMMELN
-Gib deine Münzen für Kraft, Kontrolle und Tempo aus, sammle acht Schläger und spiele als Otto, Papagei Kiki, Pinguin Pingo, Frosch Hops – oder als die Bosse, die du besiegt hast.
+Gib deine Münzen für Kraft, Kontrolle und Tempo aus, sammle elf magische Schläger und schalte neue Helden und Designs frei.
 
 JEDEN TAG
 Eine Tages-Challenge auf dem Zielplatz, drei Tagesmissionen, ein Tagesgeschenk, das mit jedem Tag deiner Serie wächst, und Freunde, die du per Freundescode hinzufügst und denen du Geschenke schicken kannst.
@@ -39,5 +42,5 @@ Von 8bitcat Productions. Keine Werbung, keine Abos.
 
 **Keywords** (max 100)
 ```
-Schläger,Sport,Tiere,Insel,Arcade,Match,wischen,Boss,Rivalen,Ball,Strand,Low Poly,Tropen,Aufschlag
+Sport,Helden,Arcade,Schmetterball,Match,wischen,Boss,Rivalen,Superschlag,ultra,Strand,Skins,Tropen
 ```

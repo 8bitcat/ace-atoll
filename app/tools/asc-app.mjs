@@ -13,6 +13,7 @@
 //   node app/tools/asc-app.mjs skicka [--utan pass2]   Add for Review (version + köpen i samma inskick; --utan håller köp utanför)
 //   node app/tools/asc-app.mjs nyversion --version 1.1   ny version när den förra är ute
 //   node app/tools/asc-app.mjs slapp       släpp en godkänd version – BARA när Carl sagt till
+//   node app/tools/asc-app.mjs dratillbaka dra tillbaka ett inskick som väntar på granskning (för att byta bygge)
 import fs from 'fs';
 import path from 'path';
 import crypto from 'crypto';
@@ -416,6 +417,23 @@ async function autoslapp() {
   console.log(`✓ ${app.attributes.name} ${v.attributes.versionString} släpps automatiskt när den är godkänd`);
 }
 
-const K = { koll, info, version, bilder, granskning, film, forhand, forhandkoll, pris, betalpris, bygge, skicka, slapp, autoslapp, nyversion, allt: async () => { await info(); await version(); await bilder(); await granskning(); await pris(); await bygge(); console.log('Kvar före inskick: film från iPhone (node app/tools/asc-app.mjs film <fil>) och Carls ja (skicka).'); } };
+// dra tillbaka ett inskick som väntar på granskning (WAITING_FOR_REVIEW), t.ex. för att byta bygge innan Apple börjat
+//   node app/tools/asc-app.mjs dratillbaka   → versionen och köpen går tillbaka till utkast efter någon minut
+async function dratillbaka() {
+  const app = await appen();
+  const rs = (await alla(`/v1/reviewSubmissions?filter[app]=${app.id}&filter[platform]=IOS&limit=50`)).filter((r) => ['WAITING_FOR_REVIEW', 'UNRESOLVED_ISSUES'].includes(r.attributes.state));
+  if (!rs.length) { console.log('- inget inskick som väntar på granskning'); return; }
+  for (const r of rs) {
+    await call('PATCH', `/v1/reviewSubmissions/${r.id}`, { data: { type: 'reviewSubmissions', id: r.id, attributes: { canceled: true } } });
+    console.log(`✓ inskick ${r.id.slice(0, 8)} (${r.attributes.state}) dras tillbaka`);
+  }
+  for (let i = 0; i < 24; i++) {
+    await new Promise((ok) => setTimeout(ok, 5000));
+    const v = await versionAv(app), st = v.attributes.appStoreState || v.attributes.appVersionState;
+    if (!['WAITING_FOR_REVIEW', 'IN_REVIEW'].includes(st)) { console.log(`✓ ${v.attributes.versionString}: ${st}`); return; }
+  }
+  console.log('- versionen väntar fortfarande, kör koll om en stund');
+}
+const K = { dratillbaka, koll, info, version, bilder, granskning, film, forhand, forhandkoll, pris, betalpris, bygge, skicka, slapp, autoslapp, nyversion, allt: async () => { await info(); await version(); await bilder(); await granskning(); await pris(); await bygge(); console.log('Kvar före inskick: film från iPhone (node app/tools/asc-app.mjs film <fil>) och Carls ja (skicka).'); } };
 if (!K[cmd]) { console.log('okänt kommando', cmd); process.exit(1); }
 await K[cmd]();

@@ -7,29 +7,32 @@ Poly Racket: Island Tennis
 
 **Subtitle**
 ```
-Veeg, smash & versla de bazen
+Arcadetennis met superslagen
 ```
 
 **Promotional Text**
 ```
-Tennis op tropische eilanden! Veeg om te slaan, mik op een PERFECTE slag, gebruik vuur-, wind- en donderslagen – en versla 16 dierenrivalen. Word eilandkampioen!
+Snel arcadetennis op tropische eilanden! Kies een van 9 helden met elk 3 coole designs, sla vlam-, donder- en spookslagen – en ontketen ULTRA-superslagen!
 ```
 
 **Description**
 ```
-Poly Racket is een vrolijk low poly tennisspel op piepkleine tropische eilanden. Stap de baan op als Otto de otter en neem het op tegen een hele archipel vol dierenrivalen – van een slaperige schildpad op het strand tot de machtige stormjak op de wolkentop.
+Poly Racket is snel en kleurrijk low poly arcadetennis op piepkleine tropische eilanden. Kies je held, laad je kracht op en vuur speciale slagen over de baan af – tegen een hele archipel vol rivalen, van een slaperige schildpad op het strand tot de reusachtige stormjak boven de wolken.
+
+9 HELDEN, 27 DESIGNS
+De vurige Kai, surfer Lani, ijsninja Yuki, coureur Jet, robot Bolt-9, sterrenmeisje Mika, samoerai Ronin, schaduw Nyx en steenreus Rex. Elke held heeft een eigen snelheid, kracht en controle, een eigen ULTRA-superslag en drie coole designs om uit te kiezen.
+
+SPECIALE SLAGEN EN ULTRA
+Elke rally laadt je krachtmeter op. Gebruik een lading voor de speciale slag van je racket: Vlam brandt over de baan, Donder slaat in als de bliksem, Vorst bevriest de grond, Beving laat je rivaal schudden, Spook maakt de bal onzichtbaar en Splits vuurt nepballen af. Vul alle drie de ladingen voor de ULTRA van je held – de camera zwenkt in, de tijd vertraagt en een Infernoslag, een Tsunami of een Regenboograket vliegt over het net. Sla een speciale slag PERFECT terug om hem te counteren.
 
 VEEG OM TE SLAAN
-Je speler rent vanzelf naar de bal. Veeg omhoog om te slaan: recht voor een drive, schuin om op de hoeken te mikken, een kort tikje voor een stiekeme dropshot en een lange, trage veeg voor een lob. Sla op het perfecte moment voor een PERFECTE slag die sneller vliegt en je speciale meter vult.
-
-SPECIALE SLAGEN
-Elk racket heeft zijn eigen speciale slag: de Vlammenslag brandt over de baan, de Windlob zwiept mee met de wind, de Getijcurve buigt door de lucht, de Dondersmash slaat in als de bliksem en de Vorstslip remt je rivaal af. Vul de meter en tik op het juiste moment op de knop.
+Je held rent vanzelf naar de bal. Veeg omhoog om te slaan: recht voor een drive, opzij voor de hoeken, een kort tikje voor een dropshot en een lange, trage veeg voor een lob. Sla op het perfecte moment voor een PERFECTE slag.
 
 VIER EILANDEN, 16 RIVALEN
-Kokosbaai op zacht gras, Lavaklif op rood gravel met een rommelende vulkaan, het Koraalrif op snel hardcourt en de Stormtop boven de wolken. Elk eiland heeft drie rivalen met een eigen speelstijl en een baas met een eigen speciale slag. Win tot wel drie sterren.
+Kokosbaai op zacht gras, Lavaklif op rood gravel, het Koraalrif op snel hardcourt en de Stormtop boven de wolken. Elk eiland heeft drie rivalen met een eigen uitrusting en speciale slag, en een reusachtige baas met een eigen ULTRA. Versla een baas om ermee te spelen.
 
 UPGRADEN EN VERZAMELEN
-Besteed je munten aan Kracht, Controle en Snelheid, verzamel acht rackets en speel als Otto, Kiki de papegaai, Pingo de pinguïn, Hops de kikker – of als de bazen die je hebt verslagen.
+Besteed je munten aan Kracht, Controle en Snelheid, verzamel elf magische rackets en ontgrendel nieuwe helden en designs.
 
 ELKE DAG
 Een dagelijkse uitdaging op de doelenbaan, drie dagelijkse missies, een dagelijks cadeau dat elke dag van je reeks groeit, en vrienden die je toevoegt met een vriendcode en cadeaus kunt sturen.
@@ -39,5 +42,5 @@ Gemaakt door 8bitcat Productions. Geen advertenties, geen abonnementen.
 
 **Keywords**
 ```
-racket,sport,dieren,eiland,lowpoly,arcade,wedstrijd,vegen,baas,rivalen,bal,strand,smash,lob,tropisch
+sport,helden,arcade,smash,rally,wedstrijd,vegen,baas,rivalen,superslag,ultra,strand,skins,tropisch
 ```

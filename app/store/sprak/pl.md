@@ -7,29 +7,32 @@ Poly Racket: Island Tennis
 
 **Subtitle**
 ```
-Przesuń, smecz, pokonaj bossów
+Tenis arcade i superstrzały
 ```
 
 **Promotional Text**
 ```
-Tenis na tropikalnych wyspach! Przesuwaj, by odbijać, traf w idealny moment, użyj strzałów ognia, wiatru i grzmotu – i pokonaj 16 zwierzęcych rywali. Zostań mistrzem!
+Szybki tenis arcade na tropikalnych wyspach! Wybierz 1 z 9 bohaterów (po 3 świetne stroje), posyłaj strzały płomienia, grzmotu i widma – i uwolnij superstrzały ULTRA!
 ```
 
 **Description**
 ```
-Poly Racket to kolorowa gra w tenisa w stylu low poly na malutkich tropikalnych wyspach. Wejdź na kort jako wydra Otto i zmierz się z całym archipelagiem zwierzęcych rywali – od sennego żółwia na plaży po potężnego burzowego jaka na chmurnym szczycie.
+Poly Racket to szybki i kolorowy tenis arcade w stylu low poly na malutkich tropikalnych wyspach. Wybierz bohatera, naładuj moc i posyłaj specjalne strzały przez kort – przeciwko całemu archipelagowi rywali, od sennego żółwia na plaży po olbrzymiego burzowego jaka ponad chmurami.
+
+9 BOHATERÓW, 27 STROJÓW
+Ognisty Kai, surferka Lani, lodowy ninja Yuki, kierowca wyścigowy Jet, robot Bolt-9, gwiezdna dziewczyna Mika, samuraj Ronin, cień Nyx i kamienny olbrzym Rex. Każdy bohater ma własną szybkość, siłę i kontrolę, własny superstrzał ULTRA i trzy świetne stroje do wyboru.
+
+SPECJALNE STRZAŁY I ULTRA
+Każda wymiana ładuje twój pasek mocy. Wydaj jeden ładunek na specjalny strzał swojej rakiety: Płomień pali kort, Grzmot uderza jak błyskawica, Mróz zamraża podłoże, Wstrząs trzęsie rywalem, Widmo sprawia, że piłka znika, a Podział wystrzeliwuje fałszywe piłki. Napełnij wszystkie trzy ładunki, by użyć ULTRA swojego bohatera – kamera robi najazd, czas zwalnia, a nad siatką leci Piekielny cios, Tsunami albo Tęczowa rakieta. Odbij specjalny strzał PERFEKCYJNIE, aby go skontrować.
 
 PRZESUŃ, BY ODBIĆ
-Twój gracz sam biegnie do piłki. Przesuń palcem w górę, by uderzyć: prosto po mocne uderzenie, na ukos, by celować w narożniki, krótko po podstępny skrót, a długo i wolno po loba. Uderz w idealnym momencie, a zagrasz PERFEKCYJNIE – piłka poleci szybciej i naładuje pasek specjalny.
-
-SPECJALNE STRZAŁY
-Każda rakieta ma własny specjalny strzał: Płomienny strzał pali kort, Lob wichru niesie wiatr, Podkręt przypływu wygina się w powietrzu, Grzmiący smecz uderza jak błyskawica, a Mroźny poślizg spowalnia rywala. Napełnij pasek i stuknij przycisk we właściwej chwili.
+Twój bohater sam biegnie do piłki. Przesuń palcem w górę, by uderzyć: prosto po mocne uderzenie, w bok po narożniki, krótko po skrót, a długo i wolno po loba. Uderz w idealnym momencie, a zagrasz PERFEKCYJNIE.
 
 CZTERY WYSPY, 16 RYWALI
-Kokosowa Zatoka na miękkiej trawie, Lawowa Skała na czerwonej mączce z pomrukującym wulkanem, Rafa Koralowa na szybkim korcie twardym i Burzowy Szczyt ponad chmurami. Na każdej wyspie czeka trzech rywali z własnym stylem gry i boss z własnym specjalnym strzałem. Wygrywaj i zdobywaj do trzech gwiazdek.
+Kokosowa Zatoka na miękkiej trawie, Lawowa Skała na czerwonej mączce, Rafa Koralowa na szybkim korcie twardym i Burzowy Szczyt ponad chmurami. Na każdej wyspie czeka trzech rywali z własnym sprzętem i specjalnym strzałem oraz olbrzymi boss z własnym ULTRA. Pokonaj bossa, aby nim grać.
 
 ULEPSZAJ I ZBIERAJ
-Wydawaj monety na Siłę, Kontrolę i Szybkość, zbierz osiem rakiet i graj jako Otto, papuga Kiki, pingwin Pingo, żaba Hops – albo jako pokonani bossowie.
+Wydawaj monety na Siłę, Kontrolę i Szybkość, zbierz jedenaście magicznych rakiet i odblokowuj nowych bohaterów i stroje.
 
 CODZIENNIE
 Wyzwanie dnia na korcie z tarczami, trzy misje dnia, prezent dnia, który rośnie z każdym dniem serii, oraz znajomi, których dodasz kodem znajomego i którym możesz wysyłać prezenty.
@@ -39,5 +42,5 @@ Stworzone przez 8bitcat Productions. Bez reklam, bez subskrypcji.
 
 **Keywords**
 ```
-tenis,rakieta,sport,zwierzęta,wyspa,arcade,mecz,boss,rywale,piłka,plaża,smecz,kort,lob,tropiki
+tenis,rakieta,sport,bohaterowie,arcade,smecz,wymiana,mecz,boss,rywale,superstrzał,ultra,plaża,skórki
 ```

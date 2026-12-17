@@ -2,7 +2,7 @@
 //   node test.mjs                                               # mot https://santasurfer.8bitcat.io
 //   node test.mjs https://santasurfer.pixelcity-kbk-push.workers.dev
 //   node test.mjs http://127.0.0.1:8799                         # mot `npm run dev` (ingen APNS_KEY, ingen städning)
-// Testspelarna tas bort på slutet med /test/stada (nyckeln i C:\Users\palss\.secrets\santasurfer-test.txt).
+// Testspelarna tas bort på slutet med /test/stada (nyckeln i C:\Users\palss\.secrets\aceatoll-test.txt).
 // /admin/nyhet provas bara mot testspelarna (koder) med adminnyckeln i ../.secrets/admin-nyckel.txt.
 // Push-tokens är påhittade: Apple svarar BadDeviceToken (400), och servern glömmer dem.
 import { readFileSync } from 'node:fs';
@@ -12,7 +12,7 @@ const BAS = (process.argv[2] || 'https://santasurfer.8bitcat.io').replace(/\/$/,
 const WSBAS = BAS.replace(/^http/, 'ws');
 const LOKAL = /\/\/(127\.0\.0\.1|localhost)[:/]/.test(BAS + '/');
 let NYCKEL = '';
-try { NYCKEL = readFileSync('C:/Users/palss/.secrets/santasurfer-test.txt', 'utf8').trim(); } catch { /* ingen städning */ }
+try { NYCKEL = readFileSync('C:/Users/palss/.secrets/aceatoll-test.txt', 'utf8').trim(); } catch { /* ingen städning */ }
 let ADMIN = '';   // /admin/nyhet (tools/server-deploy.sh --admin skapar den)
 try { ADMIN = readFileSync(new URL('../.secrets/admin-nyckel.txt', import.meta.url), 'utf8').trim(); } catch { /* bara 403-provet */ }
 

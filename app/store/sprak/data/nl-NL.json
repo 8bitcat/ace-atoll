@@ -1,0 +1,28 @@
+{
+ "kop": {
+  "allt": [
+   "Alles",
+   "Alle rackets, spelers, eilanden + 2× munten"
+  ],
+  "starter": [
+   "Startpakket",
+   "5.000 munten + het racket Zonnevlam"
+  ],
+  "coins_s": [
+   "1.200 munten",
+   "Een handvol munten voor een upgrade."
+  ],
+  "coins_m": [
+   "7.500 munten",
+   "Een kist voor een nieuw racket."
+  ],
+  "coins_l": [
+   "40.000 munten",
+   "Een schat: upgrade alles."
+  ],
+  "double": [
+   "Dubbele munten",
+   "Alle munten uit wedstrijden ×2, voorgoed"
+  ]
+ }
+}

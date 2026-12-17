@@ -1,0 +1,28 @@
+{
+ "kop": {
+  "allt": [
+   "Semuanya",
+   "Semua raket, pemain, pulau + koin ganda"
+  ],
+  "starter": [
+   "Paket Pemula",
+   "5.000 koin + raket Suar Mentari"
+  ],
+  "coins_s": [
+   "1.200 Koin",
+   "Segenggam koin untuk peningkatan."
+  ],
+  "coins_m": [
+   "7.500 Koin",
+   "Sepeti koin untuk raket baru."
+  ],
+  "coins_l": [
+   "40.000 Koin",
+   "Harta karun: tingkatkan semuanya."
+  ],
+  "double": [
+   "Koin Ganda",
+   "Semua koin dari pertandingan ×2, selamanya"
+  ]
+ }
+}

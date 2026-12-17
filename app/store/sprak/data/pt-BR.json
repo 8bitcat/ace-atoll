@@ -1,0 +1,28 @@
+{
+ "kop": {
+  "allt": [
+   "Tudo",
+   "Raquetes, jogadores, ilhas + moedas ×2"
+  ],
+  "starter": [
+   "Pacote inicial",
+   "5.000 moedas + a raquete Clarão solar"
+  ],
+  "coins_s": [
+   "1.200 moedas",
+   "Um punhado de moedas para uma melhoria."
+  ],
+  "coins_m": [
+   "7.500 moedas",
+   "Um baú para uma raquete nova."
+  ],
+  "coins_l": [
+   "40.000 moedas",
+   "Um tesouro: melhore tudo."
+  ],
+  "double": [
+   "Moedas em dobro",
+   "Todas as moedas das partidas ×2, sempre"
+  ]
+ }
+}

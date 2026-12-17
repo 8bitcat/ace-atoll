@@ -1,0 +1,28 @@
+{
+ "kop": {
+  "allt": [
+   "Všechno",
+   "Všechny rakety, hráči, ostrovy + 2× mince"
+  ],
+  "starter": [
+   "Startovní balíček",
+   "5 000 mincí + raketa Sluneční záře"
+  ],
+  "coins_s": [
+   "1 200 mincí",
+   "Hrst mincí na vylepšení."
+  ],
+  "coins_m": [
+   "7 500 mincí",
+   "Truhla na novou raketu."
+  ],
+  "coins_l": [
+   "40 000 mincí",
+   "Poklad – vylepši všechno."
+  ],
+  "double": [
+   "Dvojité mince",
+   "Všechny mince ze zápasů ×2 navždy"
+  ]
+ }
+}

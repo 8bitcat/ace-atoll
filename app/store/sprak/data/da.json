@@ -1,0 +1,28 @@
+{
+ "kop": {
+  "allt": [
+   "Alt",
+   "Alle ketsjere, spillere, øer + 2× mønter"
+  ],
+  "starter": [
+   "Startpakken",
+   "5.000 mønter + ketsjeren Solflamme"
+  ],
+  "coins_s": [
+   "1.200 mønter",
+   "En håndfuld mønter til en opgradering."
+  ],
+  "coins_m": [
+   "7.500 mønter",
+   "En kiste til en ny ketsjer."
+  ],
+  "coins_l": [
+   "40.000 mønter",
+   "En skat – opgrader alt."
+  ],
+  "double": [
+   "Dobbelte mønter",
+   "Alle mønter fra kampe ×2, for altid"
+  ]
+ }
+}

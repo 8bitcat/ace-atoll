@@ -1,0 +1,28 @@
+{
+ "kop": {
+  "allt": [
+   "Tutto",
+   "Racchette, giocatori, isole + monete ×2"
+  ],
+  "starter": [
+   "Pacchetto iniziale",
+   "5.000 monete + racchetta Fiammata solare"
+  ],
+  "coins_s": [
+   "1.200 monete",
+   "Una manciata di monete per un potenziamento."
+  ],
+  "coins_m": [
+   "7.500 monete",
+   "Un forziere per una nuova racchetta."
+  ],
+  "coins_l": [
+   "40.000 monete",
+   "Un tesoro: potenzia tutto."
+  ],
+  "double": [
+   "Monete doppie",
+   "Tutte le monete delle partite ×2, per sempre"
+  ]
+ }
+}

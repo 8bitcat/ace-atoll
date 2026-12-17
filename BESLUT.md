@@ -10,3 +10,12 @@
 - 2026-12-17 Matcherna: först till 5 poäng (bossar 7), så att en match tar 2–3 minuter.
 - 2026-12-17 Skalet (Capacitor, köp, notiser, push, vänner, statistik, betyg, självuppdatering, hemmabygge) kopieras från Santa Surfer, som också är three.js. Spelet, menyerna och grafiken skrivs nytt.
 - 2026-12-17 Köpen: Startpaket $1.99, mynt $0.99/$4.99/$19.99, Dubbla mynt $3.99 och Allt $24.99 (G2, G3). Ingen reklam (G5). Ingen slumplåda som går att köpa (G7).
+
+## 17 dec – inför bygge 1.0
+- **Ljudet i 1.0 är spelets egna syntljud och steeldrum-slinga, gjorda i koden (js/audio.js).** GPU-kön har 18 pausade jobb, så AI-ljud (ACE-Step + Stable Audio) skulle hålla tillbaka hela släppet. Rekommenderat val, som Dino Zoo och Pebble Pond: AI-ljudet köas och kommer som självuppdatering (audio/ läses före syntljudet).
+- **Guiden räknas som 6 steg** med räknare 1/6–6/6 (grundregel 1c: varje steg som pekar på en knapp går vidare först när knappen trycks).
+- **Figurerna är 1,4× (bossar 1,55×) och bollen större i matchen**, så de syns på telefonen och i butiksbilderna. Specialslagen fick glöd, stora spår och gnistor.
+- **Köpen:** Allt $24.99, Startpaketet $1.99, 1 200/7 500/40 000 mynt $0.99/$4.99/$19.99, Dubbla mynt $3.99 – priserna som spelets egen butik visar.
+- **App Privacy:** vänkod (User ID), pushkod (Device ID), spelinnehåll och köphistorik för appens funktion + anonym statistik (Product Interaction, Device ID) – samma som Santa Surfer.
+- **Kategori Games → Sports, Casual, 4+, gratis, alla länder utom Kina.**
+- **Mappen ligger kvar på D:** (VS Code håller den, junction till C: gick inte). Bygget går via /mnt/d.

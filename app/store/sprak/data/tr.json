@@ -1,0 +1,28 @@
+{
+ "kop": {
+  "allt": [
+   "Her Şey",
+   "Tüm raketler, oyuncular, adalar + 2× altın"
+  ],
+  "starter": [
+   "Başlangıç Paketi",
+   "5.000 altın + Güneş Patlaması raketi"
+  ],
+  "coins_s": [
+   "1.200 altın",
+   "Bir geliştirme için bir avuç altın."
+  ],
+  "coins_m": [
+   "7.500 altın",
+   "Yeni bir raket için bir sandık."
+  ],
+  "coins_l": [
+   "40.000 altın",
+   "Bir hazine: her şeyi geliştir."
+  ],
+  "double": [
+   "Çift Altın",
+   "Maçlardan gelen tüm altın ×2, sonsuza dek"
+  ]
+ }
+}

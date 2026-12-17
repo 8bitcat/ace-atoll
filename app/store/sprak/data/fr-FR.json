@@ -1,0 +1,28 @@
+{
+ "kop": {
+  "allt": [
+   "Tout",
+   "Raquettes, joueurs, îles + pièces ×2"
+  ],
+  "starter": [
+   "Pack de départ",
+   "5 000 pièces + la raquette Éclat solaire"
+  ],
+  "coins_s": [
+   "1 200 pièces",
+   "Une poignée de pièces pour une amélioration."
+  ],
+  "coins_m": [
+   "7 500 pièces",
+   "Un coffre pour une nouvelle raquette."
+  ],
+  "coins_l": [
+   "40 000 pièces",
+   "Un trésor : améliore tout."
+  ],
+  "double": [
+   "Pièces doublées",
+   "Toutes les pièces des matchs ×2, à vie"
+  ]
+ }
+}

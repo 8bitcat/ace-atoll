@@ -1,0 +1,28 @@
+{
+ "kop": {
+  "allt": [
+   "Kaikki",
+   "Mailat, pelaajat, saaret + tuplakolikot"
+  ],
+  "starter": [
+   "Aloituspaketti",
+   "5 000 kolikkoa + Auringonleimu-maila"
+  ],
+  "coins_s": [
+   "1 200 kolikkoa",
+   "Kourallinen kolikoita päivitykseen."
+  ],
+  "coins_m": [
+   "7 500 kolikkoa",
+   "Arkullinen uuteen mailaan."
+  ],
+  "coins_l": [
+   "40 000 kolikkoa",
+   "Aarre – päivitä kaikki."
+  ],
+  "double": [
+   "Tuplakolikot",
+   "Kaikki ottelujen kolikot ×2 ikuisesti"
+  ]
+ }
+}

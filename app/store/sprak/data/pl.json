@@ -1,0 +1,28 @@
+{
+ "kop": {
+  "allt": [
+   "Wszystko",
+   "Rakiety, gracze, wyspy + podwójne monety"
+  ],
+  "starter": [
+   "Pakiet startowy",
+   "5000 monet + rakieta Słoneczny błysk"
+  ],
+  "coins_s": [
+   "1200 monet",
+   "Garść monet na ulepszenie."
+  ],
+  "coins_m": [
+   "7500 monet",
+   "Skrzynia na nową rakietę."
+  ],
+  "coins_l": [
+   "40 000 monet",
+   "Skarb – ulepsz wszystko."
+  ],
+  "double": [
+   "Podwójne monety",
+   "Wszystkie monety z meczów ×2 na zawsze"
+  ]
+ }
+}

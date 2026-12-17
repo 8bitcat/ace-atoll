@@ -1,0 +1,28 @@
+{
+ "kop": {
+  "allt": [
+   "Alles",
+   "Alle Schläger, Spieler, Inseln + 2× Münzen"
+  ],
+  "starter": [
+   "Starterpaket",
+   "5.000 Münzen + der Schläger Sonnenflamme"
+  ],
+  "coins_s": [
+   "1.200 Münzen",
+   "Eine Handvoll Münzen für ein Upgrade."
+  ],
+  "coins_m": [
+   "7.500 Münzen",
+   "Eine Truhe für einen neuen Schläger."
+  ],
+  "coins_l": [
+   "40.000 Münzen",
+   "Ein Schatz – rüste alles auf."
+  ],
+  "double": [
+   "Doppelte Münzen",
+   "Alle Münzen aus Matches ×2, für immer"
+  ]
+ }
+}

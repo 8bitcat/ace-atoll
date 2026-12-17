@@ -1,8 +1,8 @@
-// Santa Surfer i App Store Connect via App Store Connect API (nyckeln "Codemagic", App Manager) – kopierad från
-// jupiter-incident/app/tools/asc-app.mjs. Appen själv skapas av app/tools/ny-app.mjs (Apple ID-sessionen), App Privacy
+// Ace Atoll: Island Tennis i App Store Connect via App Store Connect API (nyckeln "Codemagic", App Manager) – kopierad från
+// santa-surfer/app/tools/asc-app.mjs. Appen själv skapas av app/tools/ny-app.mjs (Apple ID-sessionen), App Privacy
 // av app/tools/apple-privacy.rb. Texterna läses ur app/appstore-en.md (en-US, huvudspråk) och app/appstore.md (sv).
 //   node app/tools/asc-app.mjs koll        finns appen? versioner, språk, bygge, pris, granskning, åldersgräns
-//   node app/tools/asc-app.mjs info        App Information: kategori Games → Racing/Casual, innehållsrättigheter, åldersgräns, namn/undertitel/integritets-URL
+//   node app/tools/asc-app.mjs info        App Information: kategori Games → Sports/Casual, innehållsrättigheter, åldersgräns, namn/undertitel/integritets-URL
 //   node app/tools/asc-app.mjs version     iOS 1.0: copyright, manuell release, beskrivning, nyckelord, promo, support-/marknads-URL
 //   node app/tools/asc-app.mjs bilder      skärmbilderna i app/store/skarmbilder/<en|sv>/ (iphone-N.png 2622×1206, ipad-N.png 2752×2064)
 //   node app/tools/asc-app.mjs granskning  App Review: kontakt (kopieras från Pixelcity) + Notes
@@ -25,7 +25,7 @@ const PIXELCITY = '6818844405';
 const args = process.argv.slice(2);
 const opt = (n, d) => { const i = args.indexOf('--' + n); return i >= 0 ? args[i + 1] : d; };
 const MAPP = 'store';
-const BUNDLE = opt('bundle', 'io.eightbitcat.santasurfer');
+const BUNDLE = opt('bundle', 'io.eightbitcat.aceatoll');
 const cmd = args.find((a) => !a.startsWith('--') && a !== opt('bundle', '') && a !== opt('sprak', '') && a !== opt('version', '')) || 'koll';
 
 const key = fs.readFileSync(KEYFILE, 'utf8');
@@ -65,7 +65,7 @@ if (fs.existsSync(SPRAKMAPP)) for (const f of fs.readdirSync(SPRAKMAPP).filter((
 for (const T of Object.values(SPRAK)) { T.support ||= SPRAK['en-US'].support; T.marknad ||= SPRAK['en-US'].marknad; }
 // spelets språk (js/core/i18n.js) per App Store-språk: skärmbilderna i app/store/skarmbilder*/<spel>/ (svenskan i roten)
 const SPELSPRAK = { sv: 'sv', 'en-US': 'en', da: 'da', 'de-DE': 'de', 'es-ES': 'es', fi: 'fi', 'fr-FR': 'fr', it: 'it', no: 'nb', 'nl-NL': 'nl', pl: 'pl', 'pt-BR': 'pt', cs: 'cs', tr: 'tr', id: 'id' };   // 15 språk från 1.2
-const TEXT = { integritet: 'https://8bitcat.github.io/santa-surfer/privacy.html', copyright: SPRAK['en-US'].copyright || '2026 8bitcat Productions', noter: SPRAK['en-US'].noter };
+const TEXT = { integritet: 'https://8bitcat.github.io/ace-atoll/privacy.html', copyright: SPRAK['en-US'].copyright || '2026 8bitcat Productions', noter: SPRAK['en-US'].noter };
 const granser = [['namn', 30], ['undertitel', 30], ['promo', 170], ['beskrivning', 4000], ['nyckelord', 100], ['noter', 4000], ['nytt', 4000]];
 for (const [loc, T] of Object.entries(SPRAK)) for (const [k, max] of granser) if (T[k] && T[k].length > max) throw new Error(`${loc} ${k} är ${T[k].length} tecken (högst ${max})`);
 // exakt språk – pt-BR och pt-PT är olika lokaliseringar (förr matchades på språket före bindestrecket)
@@ -129,8 +129,8 @@ async function info() {
   const app = await appen(), i = await infoAv(app);
   await call('PATCH', `/v1/apps/${app.id}`, { data: { type: 'apps', id: app.id, attributes: { contentRightsDeclaration: 'DOES_NOT_USE_THIRD_PARTY_CONTENT' } } });
   console.log('✓ innehållsrättigheter: inget tredjepartsinnehåll');
-  await call('PATCH', `/v1/appInfos/${i.id}`, { data: { type: 'appInfos', id: i.id, relationships: { primaryCategory: rel('appCategories', 'GAMES'), primarySubcategoryOne: rel('appCategories', 'GAMES_RACING'), primarySubcategoryTwo: rel('appCategories', 'GAMES_CASUAL') } } });
-  console.log('✓ kategori: Games → Racing, Action');
+  await call('PATCH', `/v1/appInfos/${i.id}`, { data: { type: 'appInfos', id: i.id, relationships: { primaryCategory: rel('appCategories', 'GAMES'), primarySubcategoryOne: rel('appCategories', 'GAMES_SPORTS'), primarySubcategoryTwo: rel('appCategories', 'GAMES_CASUAL') } } });
+  console.log('✓ kategori: Games → Sports, Casual');
   const lok = await alla(`/v1/appInfos/${i.id}/appInfoLocalizations`);
   for (const [loc, T] of Object.entries(SPRAK)) {
     const finns = lokal(lok, loc);
@@ -148,7 +148,7 @@ async function info() {
   const GRAD = ['sexualContentGraphicAndNudity', 'horrorOrFearThemes', 'violenceRealisticProlongedGraphicOrSadistic', 'matureOrSuggestiveThemes', 'violenceCartoonOrFantasy', 'medicalOrTreatmentInformation', 'alcoholTobaccoOrDrugUseOrReferences', 'gamblingSimulated', 'violenceRealistic', 'profanityOrCrudeHumor', 'contests', 'gunsOrOtherWeapons', 'sexualContentOrNudity'];
   for (const k of JANEJ) ny[k] = false;
   for (const k of GRAD) ny[k] = 'NONE';
-  // Santa Surfer: slädracing utan våld, vapen eller chatt (vänner ser bara namn) → 4+.
+  // Ace Atoll: tennis utan våld, vapen eller chatt (vänner ser bara namn) → 4+.
   for (const [k, v] of Object.entries(a)) {
     if (k in ny || ['kidsAgeBand', 'ageRatingOverride', 'ageRatingOverrideV2', 'koreaAgeRatingOverride'].includes(k)) continue;
     if (typeof v === 'boolean') ny[k] = false; else if (typeof v === 'string' && /^(NONE|INFREQUENT_OR_MILD|FREQUENT_OR_INTENSE|INFREQUENT_MILD|FREQUENT_INTENSE)$/.test(v)) ny[k] = 'NONE';

@@ -1,21 +1,20 @@
-# App Privacy för Smartphone Empire och Console Empire i App Store Connect (inget officiellt API – går via Carls Apple
-# ID-session, samma väg som imperium/app/tools/apple-privacy.rb och apple-webb.rb). Skickar ALDRIG ett lösenord: är
-# sessionen ute skriver skriptet SESSION_UTGANGEN och slutar – kör då /apple-inloggning (apple-inloggning.ps1 -Tyst).
-#   ruby app/tools/apple-privacy.rb [visa] [konsol]    visar det som står i App Store Connect nu
-#   ruby app/tools/apple-privacy.rb satt [konsol]      ersätter med deklarationen nedan och publicerar
-# Deklarationen (0.10.0, 2026-12-09): kompisfunktionen skickar bolagets namn och siffror ur spelet till servern
-# (server/empire) så att kompisarna ser dem = Gameplay Content, för appens funktion, inte kopplat till någon identitet
-# (inga konton) och ingen spårning. Pushkoden räknas inte som Device ID (den är appens, inte enhetens, och används bara
-# för att skicka notiser). Allt annat – sparningen, köpen – stannar på telefonen eller sköts av Apple.
+# App Privacy för Ace Atoll i App Store Connect (inget officiellt API – går via Carls Apple ID-session, samma väg som
+# mobilfabriken/app/tools/apple-privacy.rb). Skickar ALDRIG ett lösenord: är sessionen ute skriver skriptet
+# SESSION_UTGANGEN och slutar – kör då apple-inloggning.ps1 -Tyst (en gång).
+#   ruby app/tools/apple-privacy.rb [visa]     visar det som står i App Store Connect nu
+#   ruby app/tools/apple-privacy.rb satt       ersätter med deklarationen nedan och publicerar
+# Deklarationen (2026-12-10, server/API.md): servern aceatoll.8bitcat.io sparar spelarens vänkod (User ID), telefonens
+# pushkod (Device ID), spelnamnet och vänlistan/presenterna (Gameplay Content) – kopplat till vänkoden, bara för spelets
+# funktion (vänner, gåvor, dagens utmaning, notiser), ingen spårning. Köpen (Purchase History) sköts av Apple och
+# spelet; de kopplas inte till spelaren hos oss. Samma sak står på privacy.html.
 require 'spaceship'
 
-BUNDLE = 'io.eightbitcat.dinotycoon'
-# Dino Zoo Tycoon (1.0, 2026-12-15): Spela ihop skickar ett slumpat installations-id (vänkoden), ett genererat namn
-# och parken (karta, dinosaurier, gäster) till dinotycoon.8bitcat.io = User ID + Gameplay Content, för appens funktion, inte
-# kopplat till någon identitet (inga konton), ingen spårning. Statistiken läggs till med stats-server/tools/privacy-statistik.rb.
+BUNDLE = 'io.eightbitcat.aceatoll'
 DEKLARATION = [
-  { 'category' => 'GAMEPLAY_CONTENT', 'purposes' => %w[APP_FUNCTIONALITY], 'data_protections' => %w[DATA_NOT_LINKED_TO_YOU] },
-  { 'category' => 'USER_ID', 'purposes' => %w[APP_FUNCTIONALITY], 'data_protections' => %w[DATA_NOT_LINKED_TO_YOU] },
+  { 'category' => 'USER_ID', 'purposes' => %w[APP_FUNCTIONALITY], 'data_protections' => %w[DATA_LINKED_TO_YOU] },
+  { 'category' => 'DEVICE_ID', 'purposes' => %w[APP_FUNCTIONALITY], 'data_protections' => %w[DATA_LINKED_TO_YOU] },
+  { 'category' => 'GAMEPLAY_CONTENT', 'purposes' => %w[APP_FUNCTIONALITY], 'data_protections' => %w[DATA_LINKED_TO_YOU] },
+  { 'category' => 'PURCHASE_HISTORY', 'purposes' => %w[APP_FUNCTIONALITY], 'data_protections' => %w[DATA_NOT_LINKED_TO_YOU] },
 ].freeze
 
 IDFIL = File.join(Dir.home, '.secrets', 'apple-id.txt')
@@ -33,7 +32,7 @@ rescue StandardError
 end
 
 def logga_in
-  abort('SESSION_UTGANGEN – kör mobilfabriken/app/tools/apple-inloggning.ps1 (lösenord + kod), sedan igen') unless session_ok?
+  abort('SESSION_UTGANGEN – kör mobilfabriken/app/tools/apple-inloggning.ps1 -Tyst, sedan igen') unless session_ok?
   Spaceship::Tunes.login(USER, ENV['FASTLANE_PASSWORD'])
   Spaceship::Tunes.client.teams.each do |t|
     id = t['providerId'] || t.dig('contentProvider', 'contentProviderId')
@@ -54,16 +53,14 @@ end
 
 logga_in
 app = Spaceship::ConnectAPI::App.find(BUNDLE) or abort("ingen app #{BUNDLE}")
-case (ARGV - ['konsol'])[0] || 'visa'
+case ARGV[0] || 'visa'
 when 'visa'
   visa(app)
 when 'satt'
   Spaceship::ConnectAPI::AppDataUsage.all(app_id: app.id, includes: 'category,grouping,purpose,dataProtection', limit: 500).each(&:delete!)
   DEKLARATION.each do |d|
     d['data_protections'].each do |skydd|
-      # spårning hör till datatypen, inte till syftet – Apple sparar den utan syfte, så en rad räcker
-      syften = skydd == 'DATA_USED_TO_TRACK_YOU' ? [nil] : d['purposes']
-      syften.each do |purpose|
+      d['purposes'].each do |purpose|
         Spaceship::ConnectAPI::AppDataUsage.create(app_id: app.id, app_data_usage_category_id: d['category'],
                                                    app_data_usage_protection_id: skydd, app_data_usage_purpose_id: purpose)
       end

@@ -1,0 +1,28 @@
+{
+ "kop": {
+  "allt": [
+   "Alt",
+   "Alle racketer, spillere, øyer + doble mynter"
+  ],
+  "starter": [
+   "Startpakken",
+   "5 000 mynter + racketen Solflamme"
+  ],
+  "coins_s": [
+   "1 200 mynter",
+   "En neve mynter til en oppgradering."
+  ],
+  "coins_m": [
+   "7 500 mynter",
+   "En kiste til en ny racket."
+  ],
+  "coins_l": [
+   "40 000 mynter",
+   "En skatt – oppgrader alt."
+  ],
+  "double": [
+   "Doble mynter",
+   "Alle mynter fra kamper ×2, for alltid"
+  ]
+ }
+}

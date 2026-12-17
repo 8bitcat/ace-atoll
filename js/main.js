@@ -154,7 +154,7 @@ function openMap() {
   const nr = nextRival();
   if (mapIsle == null) mapIsle = nr ? nr.island : 0;
   const is = ISLANDS[mapIsle];
-  const tabs = ISLANDS.map((x, i) => `<button data-i="${i}" class="${i === mapIsle ? 'on' : ''}">${ISLE_ICON[i]} ${esc(t('isl_' + x.id))}${islandOpen(i) ? '' : ' 🔒'}</button>`).join('');
+  const tabs = ISLANDS.map((x, i) => `<button data-i="${i}" class="${i === mapIsle ? 'on' : ''}">${ISLE_ICON[i]}<span class="nm">${esc(t('isl_' + x.id))}</span>${islandOpen(i) ? '' : '🔒'}</button>`).join('');
   const nodes = is.rivals.map((r0) => {
     const r = RIVALS.find((x) => x.id === r0.id), open = rivalOpen(r) && islandOpen(r.island), st = save.beaten[r.id] | 0;
     const stars = [1, 2, 3].map((k) => `<span class="${k <= st ? '' : 'off'}">★</span>`).join('');
@@ -166,6 +166,7 @@ function openMap() {
   const lockTxt = islandOpen(mapIsle) ? '' : `<p class="fine">${t('isleLock', { b: RIVAL_NAMES[ISLANDS[mapIsle - 1].rivals[3].id] })}</p>`;
   sheet(t('tMap'), `<div class="isles">${tabs}</div><p style="text-align:center">${esc(t('isd_' + is.id))} · ⭐ ${totalStars()}/48</p>${lockTxt}<div class="path">${nodes}</div>`, (b) => {
     b.querySelectorAll('.isles button').forEach((x) => x.addEventListener('click', () => { sfx('click'); mapIsle = +x.dataset.i; openMap(); }));
+    b.querySelectorAll('.isles .nm').forEach((n) => { let f = 12; while (n.scrollWidth > n.clientWidth + 1 && f > 8) n.style.fontSize = (--f) + 'px'; });
     b.querySelectorAll('.node').forEach((x) => x.addEventListener('click', () => {
       const r = RIVALS.find((y) => y.id === x.dataset.r);
       if (!(rivalOpen(r) && islandOpen(r.island))) { sfx('click'); toast(islandOpen(r.island) ? t('beatPrev') : t('isleLock', { b: RIVAL_NAMES[ISLANDS[r.island - 1].rivals[3].id] })); return; }

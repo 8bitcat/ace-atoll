@@ -103,8 +103,10 @@ button { font: inherit; color: inherit; border: 0; background: none; cursor: poi
 
 /* ökartan */
 .isles { display: flex; gap: 6px; margin-bottom: 10px; }
-.isles button { flex: 1; min-height: 52px; font-size: 13px; font-weight: 600; background: #23507e; clip-path: polygon(8px 0, 100% 0, calc(100% - 8px) 100%, 0 100%); }
+.isles button { flex: 1; min-height: 52px; font-size: 12px; font-weight: 600; line-height: 1.1; padding: 4px 8px; display: flex; flex-direction: column; align-items: center; justify-content: center; min-width: 0; background: #23507e; clip-path: polygon(8px 0, 100% 0, calc(100% - 8px) 100%, 0 100%); }
 .isles button.on { background: var(--sun); color: var(--ink); }
+.isles .nm { display: block; width: 100%; white-space: nowrap; overflow: hidden; text-align: center; }
+.card > small { flex: 0 1 36%; text-align: right; font-size: 12px; line-height: 1.2; }
 .path { position: relative; display: flex; flex-direction: column; gap: 4px; }
 .node { display: flex; align-items: center; gap: 12px; padding: 10px 12px; background: linear-gradient(160deg, rgba(255,255,255,.1) 0 50%, rgba(255,255,255,.05) 50%); clip-path: polygon(12px 0, 100% 0, calc(100% - 12px) 100%, 0 100%); }
 .node .face { width: 52px; height: 52px; display: grid; place-items: center; font-size: 28px; background: var(--sea); clip-path: polygon(50% 0, 93% 25%, 93% 75%, 50% 100%, 7% 75%, 7% 25%); flex: none; }

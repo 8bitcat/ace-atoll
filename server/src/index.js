@@ -1,4 +1,4 @@
-// Ace Atoll – servern (kopierad från Santa Surfer) (Cloudflare Worker + SQLite-Durable Objects på gratisnivån). Kontraktet står i ../API.md.
+// Poly Racket – servern (kopierad från Santa Surfer) (Cloudflare Worker + SQLite-Durable Objects på gratisnivån). Kontraktet står i ../API.md.
 // Vänner/notiser kopierade från Knuffrakans server (2026-12-11) och anpassade: inga fordon, inga vänstreak,
 // «din vän åker» till alla vänner (högst var 3:e timme per vänpar), present 100 mynt, värvning 500 mynt till värvaren.
 //
@@ -39,10 +39,10 @@ const fmtTim = new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/Stockholm', 
 const dagSv = (t = Date.now()) => fmtDag.format(new Date(t));
 const natt = (t = Date.now()) => { const h = +fmtTim.format(new Date(t)); return h >= 21 || h < 8; };   // ingen push 21–08 (utom bjud/vän)
 
-// Notistexterna (svenska och engelska; övriga språk får engelska). Titeln är alltid «Ace Atoll».
+// Notistexterna (svenska och engelska; övriga språk får engelska). Titeln är alltid «Poly Racket».
 const TEXT = {
   van: { sv: (n) => `${n} lade till dig som vän 🎾`, en: (n) => `${n} added you as a friend 🎾` },
-  inne: { sv: (n) => `${n} spelar Ace Atoll just nu – ta en match du också! 🎾`, en: (n) => `${n} is playing Ace Atoll right now – grab your racket! 🎾` },
+  inne: { sv: (n) => `${n} spelar Poly Racket just nu – ta en match du också! 🎾`, en: (n) => `${n} is playing Poly Racket right now – grab your racket! 🎾` },
   bjud: {
     sv: (n, b, r) => `${n} utmanar dig${b ? ' på ' + b : ''} – kod ${r} 🎾`,
     en: (n, b, r) => `${n} challenges you${b ? ' on ' + b : ''} – code ${r} 🎾`,
@@ -81,7 +81,7 @@ async function skickaPush(env, p) {
       authorization: `bearer ${await apnsJwt(env)}`, 'apns-topic': env.TOPIC, 'apns-push-type': 'alert', 'apns-priority': '10',
       'apns-expiration': String(Math.floor(Date.now() / 1000) + 3600), 'apns-collapse-id': p.collapse, 'content-type': 'application/json',
     },
-    body: JSON.stringify({ aps: { alert: { title: 'Ace Atoll', body: p.body }, sound: 'default' }, ...p.data }),
+    body: JSON.stringify({ aps: { alert: { title: 'Poly Racket', body: p.body }, sound: 'default' }, ...p.data }),
   });
   if (r.status === 200) return { status: 200 };
   const f = await r.json().catch(() => ({}));
@@ -107,7 +107,7 @@ export default {
       return env.RUM.get(env.RUM.idFromName(m[1])).fetch(req);
     }
     if (req.method === 'OPTIONS') return new Response(null, { headers: CORS });
-    if (req.method === 'GET' && url.pathname === '/') return svar({ ok: true, tjanst: 'Ace Atoll' });
+    if (req.method === 'GET' && url.pathname === '/') return svar({ ok: true, tjanst: 'Poly Racket' });
     if (req.method !== 'POST') return svar({ ok: false, fel: 'bara POST' }, 405);
     let d;
     try { d = await req.json(); } catch { return svar({ ok: false, fel: 'trasig JSON' }, 400); }

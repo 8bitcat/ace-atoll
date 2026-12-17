@@ -1,8 +1,8 @@
-# Ace Atoll – App Store metinleri (tr, Türkçe)
+# Poly Racket – App Store metinleri (tr, Türkçe)
 
 **Name**
 ```
-Ace Atoll: Island Tennis
+Poly Racket: Island Tennis
 ```
 
 **Subtitle**
@@ -17,7 +17,7 @@ Tropik adalarda tenis! Vurmak için kaydır, MÜKEMMEL vuruş için zamanla, ate
 
 **Description**
 ```
-Ace Atoll, minik tropik adalarda geçen rengârenk, low poly bir tenis oyunu. Su samuru Otto olarak korta çık ve koca bir takımada dolusu hayvan rakiple karşılaş – sahildeki uykulu kaplumbağadan bulut zirvesindeki güçlü fırtına yakına kadar.
+Poly Racket, minik tropik adalarda geçen rengârenk, low poly bir tenis oyunu. Su samuru Otto olarak korta çık ve koca bir takımada dolusu hayvan rakiple karşılaş – sahildeki uykulu kaplumbağadan bulut zirvesindeki güçlü fırtına yakına kadar.
 
 VURMAK İÇİN KAYDIR
 Oyuncun topa kendisi koşar. Vurmak için yukarı kaydır: düz kaydırırsan sert vuruş, çapraz kaydırırsan köşelere nişan, kısa bir fiske ile sinsi bir stop vuruşu, uzun ve yavaş bir kaydırmayla lob. Tam zamanında vurursan daha hızlı uçan ve özel göstergeni dolduran MÜKEMMEL bir vuruş yaparsın.

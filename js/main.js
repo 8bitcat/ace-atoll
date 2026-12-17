@@ -1,4 +1,4 @@
-// Ace Atoll – menyerna, guiden, resultaten och kopplingen mellan match, sparning, köp, notiser och statistik.
+// Poly Racket – menyerna, guiden, resultaten och kopplingen mellan match, sparning, köp, notiser och statistik.
 import * as THREE from 'three';
 import { initWorld, buildIsland, tickWorld, render, camera, scene, resize } from './world.js';
 import { startMatch, tickMatch, endMatch, M, inputStart, inputMove, inputEnd, pressPower, setPause } from './match.js';
@@ -372,7 +372,7 @@ function openSettings() {
       <button class="tog" id="sRate">⭐ ${t('rateUs')}<i>▶</i></button>
       <button class="tog" id="sRestore">↺ ${t('restore')}<i>▶</i></button>
       <button class="tog" id="sPriv">🔒 ${t('privacy')}<i>▶</i></button>
-    </div><p class="fine">Ace Atoll ${VERSION} · 8bitcat</p>`;
+    </div><p class="fine">Poly Racket ${VERSION} · 8bitcat</p>`;
   sheet(t('settings'), html, (b) => {
     renderToggles(b.querySelector('#sTog'));
     b.querySelectorAll('[data-n]').forEach((x) => x.addEventListener('click', async () => {

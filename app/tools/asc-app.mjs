@@ -1,4 +1,4 @@
-// Ace Atoll: Island Tennis i App Store Connect via App Store Connect API (nyckeln "Codemagic", App Manager) – kopierad från
+// Poly Racket: Island Tennis i App Store Connect via App Store Connect API (nyckeln "Codemagic", App Manager) – kopierad från
 // santa-surfer/app/tools/asc-app.mjs. Appen själv skapas av app/tools/ny-app.mjs (Apple ID-sessionen), App Privacy
 // av app/tools/apple-privacy.rb. Texterna läses ur app/appstore-en.md (en-US, huvudspråk) och app/appstore.md (sv).
 //   node app/tools/asc-app.mjs koll        finns appen? versioner, språk, bygge, pris, granskning, åldersgräns
@@ -148,7 +148,7 @@ async function info() {
   const GRAD = ['sexualContentGraphicAndNudity', 'horrorOrFearThemes', 'violenceRealisticProlongedGraphicOrSadistic', 'matureOrSuggestiveThemes', 'violenceCartoonOrFantasy', 'medicalOrTreatmentInformation', 'alcoholTobaccoOrDrugUseOrReferences', 'gamblingSimulated', 'violenceRealistic', 'profanityOrCrudeHumor', 'contests', 'gunsOrOtherWeapons', 'sexualContentOrNudity'];
   for (const k of JANEJ) ny[k] = false;
   for (const k of GRAD) ny[k] = 'NONE';
-  // Ace Atoll: tennis utan våld, vapen eller chatt (vänner ser bara namn) → 4+.
+  // Poly Racket: tennis utan våld, vapen eller chatt (vänner ser bara namn) → 4+.
   for (const [k, v] of Object.entries(a)) {
     if (k in ny || ['kidsAgeBand', 'ageRatingOverride', 'ageRatingOverrideV2', 'koreaAgeRatingOverride'].includes(k)) continue;
     if (typeof v === 'boolean') ny[k] = false; else if (typeof v === 'string' && /^(NONE|INFREQUENT_OR_MILD|FREQUENT_OR_INTENSE|INFREQUENT_MILD|FREQUENT_INTENSE)$/.test(v)) ny[k] = 'NONE';

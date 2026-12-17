@@ -1,4 +1,4 @@
-// Ace Atoll – öarna, rivalerna, racketarna, figurerna och köpen. Allt eget: namn, figurer och stilar.
+// Poly Racket – öarna, rivalerna, racketarna, figurerna och köpen. Allt eget: namn, figurer och stilar.
 // Figurens utseende (spec) byggs i models.js av låga polygonformer.
 
 // ---------- figurerna (djur från ön) ----------

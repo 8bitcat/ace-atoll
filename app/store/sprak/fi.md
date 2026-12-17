@@ -1,8 +1,8 @@
-# Ace Atoll – App Store -tekstit (fi, suomi)
+# Poly Racket – App Store -tekstit (fi, suomi)
 
 **Name**
 ```
-Ace Atoll: Island Tennis
+Poly Racket: Island Tennis
 ```
 
 **Subtitle**
@@ -17,7 +17,7 @@ Tennistä trooppisilla saarilla! Pyyhkäise ja lyö, ajoita TÄYDELLINEN lyönti
 
 **Description**
 ```
-Ace Atoll on värikäs low poly -tennispeli pienen pienillä trooppisilla saarilla. Astu kentälle Otto-saukkona ja haasta kokonainen saaristollinen eläinkilpailijoita – rannalla torkkuvasta kilpikonnasta mahtavaan myrskyjakkiin pilvihuipulla.
+Poly Racket on värikäs low poly -tennispeli pienen pienillä trooppisilla saarilla. Astu kentälle Otto-saukkona ja haasta kokonainen saaristollinen eläinkilpailijoita – rannalla torkkuvasta kilpikonnasta mahtavaan myrskyjakkiin pilvihuipulla.
 
 PYYHKÄISE JA LYÖ
 Pelaajasi juoksee palloon itse. Pyyhkäise ylös lyödäksesi: suoraan peruslyöntiin, sivulle tähdätäksesi kulmiin, lyhyt näpäytys ovelaan jättölyöntiin ja pitkä, hidas pyyhkäisy lobiin. Lyö täydellisellä hetkellä, niin saat TÄYDELLISEN lyönnin, joka lentää nopeammin ja täyttää erikoismittarisi.

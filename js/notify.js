@@ -46,7 +46,7 @@ export function plan(now = Date.now()) {
     out.push({ id: IDS.back7, prio: 4, t: at(7, 17), body: t('nBack7'), data: { open: 'daily' } });
     out.push({ id: IDS.back14, prio: 5, t: at(14, 17), body: t('nBack14'), data: { open: 'play' } });
   }
-  for (const n of out) { n.t = allowed(n.t); n.title = 'Ace Atoll'; }
+  for (const n of out) { n.t = allowed(n.t); n.title = 'Poly Racket'; }
   const perDay = new Map(), keep = [];
   for (const n of out.sort((a, b) => a.prio - b.prio)) { const d = new Date(n.t).toDateString(), c = perDay.get(d) || 0; if (c < 2) { perDay.set(d, c + 1); keep.push(n); } }
   return keep.filter((n) => n.t > now && n.t < now + 15 * DAY).sort((a, b) => a.t - b.t);

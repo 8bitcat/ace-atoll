@@ -1,4 +1,4 @@
-// Ace Atolls köp i App Store Connect via App Store Connect API (nyckeln "Codemagic", App Manager) – kopierad från santa-surfer
+// Poly Rackets köp i App Store Connect via App Store Connect API (nyckeln "Codemagic", App Manager) – kopierad från santa-surfer
 // jupiter-incident/app/tools/asc-iap.mjs och mobilfabriken/app/tools/asc-iap.mjs, men tar en lista med köp.
 // Priser i USD med USA som basland (Apple räknar om övriga länder). Alla länder utom Kina. Spelets sida: js/shop.js + js/save.js (PRODUCTS).
 // Nyckelfilen läses bara här för att signera anropen – den skrivs aldrig ut. Verktyget skickar aldrig in något
@@ -15,7 +15,7 @@ import path from 'path';
 import { fileURLToPath } from 'url';
 
 const HAR = path.dirname(fileURLToPath(import.meta.url)), STORE = path.join(HAR, '..', 'store');
-const ISS = '08e19ca3-bbeb-4a09-8096-06f1e3eb6e4b', KID = '94H7H2CY53', APP = '6848499832';   // Ace Atoll: Island Tennis
+const ISS = '08e19ca3-bbeb-4a09-8096-06f1e3eb6e4b', KID = '94H7H2CY53', APP = '6848499832';   // Poly Racket: Island Tennis
 const KEYFILE = 'C:/Users/palss/Downloads/AuthKey_94H7H2CY53.p8';
 const BILD = path.join(STORE, 'iap', 'granskning.jpg');   // läggs till senare (spelets butik i riktig iPhone-storlek)
 const REVIEW = 'Tap SHOP in the bottom bar, or the + next to the coin counter at the top left. Coins are the in-game currency used in LOCKER for the upgrades Power, Control and Speed, for rackets and for players; they are also earned in every match, from the daily gift, daily missions and the daily challenge. Everything gives all rackets, all players, opens all islands and doubles all coins. Starter Pack gives 5,000 coins and the Sunflare racket. Double Coins doubles all coins from matches. Non-consumables (Everything, Starter Pack, Double Coins) can be restored with RESTORE PURCHASES at the bottom of the shop or in Settings. No account needed.';

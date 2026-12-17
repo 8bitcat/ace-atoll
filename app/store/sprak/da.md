@@ -1,8 +1,8 @@
-# Ace Atoll – App Store-tekster (da, dansk)
+# Poly Racket – App Store-tekster (da, dansk)
 
 **Name**
 ```
-Ace Atoll: Island Tennis
+Poly Racket: Island Tennis
 ```
 
 **Subtitle**
@@ -17,7 +17,7 @@ Tennis på tropiske øer! Swipe for at slå, ram timingen for et PERFEKT slag, s
 
 **Description**
 ```
-Ace Atoll er et farverigt low poly-tennisspil på bittesmå tropiske øer. Gå ind på banen som Otto odderen og tag kampen op mod en hel øgruppe af dyrerivaler – fra en søvnig skildpadde på stranden til den mægtige stormyak på skytoppen.
+Poly Racket er et farverigt low poly-tennisspil på bittesmå tropiske øer. Gå ind på banen som Otto odderen og tag kampen op mod en hel øgruppe af dyrerivaler – fra en søvnig skildpadde på stranden til den mægtige stormyak på skytoppen.
 
 SWIPE FOR AT SLÅ
 Din spiller løber selv hen til bolden. Swipe op for at slå: lige frem for et grundslag, til siden for at sigte efter hjørnerne, et kort svirp for en snedig stopbold og et langt, langsomt swipe for et lob. Slå i det perfekte øjeblik for et PERFEKT slag, der flyver hurtigere og fylder din specialmåler.

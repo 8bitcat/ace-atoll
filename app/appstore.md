@@ -1,10 +1,10 @@
-# Ace Atoll – App Store-texter (sv)
+# Poly Racket – App Store-texter (sv)
 
 Läses av `node app/tools/asc-app.mjs info|version` (kodblocken under de feta rubrikerna).
 
 **Name**
 ```
-Ace Atoll: Island Tennis
+Poly Racket: Island Tennis
 ```
 
 **Subtitle**
@@ -19,7 +19,7 @@ Tennis på tropiska öar! Svep för att slå, pricka tajmingen för ett PERFEKT 
 
 **Description**
 ```
-Ace Atoll är ett färgglatt tennisspel i low poly på små tropiska öar. Gå ut på banan som uttern Otto och möt en hel ögrupp av djurrivaler – från en sömnig sköldpadda på stranden till den mäktiga stormjaken på molntoppen.
+Poly Racket är ett färgglatt tennisspel i low poly på små tropiska öar. Gå ut på banan som uttern Otto och möt en hel ögrupp av djurrivaler – från en sömnig sköldpadda på stranden till den mäktiga stormjaken på molntoppen.
 
 SVEP FÖR ATT SLÅ
 Din spelare springer själv till bollen. Svep uppåt för att slå: rakt för ett hårt slag, åt sidan för att sikta mot hörnen, ett kort svep för en lurig stoppboll och ett långt, lugnt svep för en lobb. Slå i precis rätt ögonblick för ett PERFEKT slag som går fortare och fyller din specialmätare.

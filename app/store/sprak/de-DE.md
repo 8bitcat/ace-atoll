@@ -1,8 +1,8 @@
-# Ace Atoll – die App-Store-Seite (de-DE)
+# Poly Racket – die App-Store-Seite (de-DE)
 
 **Name** (max 30)
 ```
-Ace Atoll: Island Tennis
+Poly Racket: Island Tennis
 ```
 
 **Subtitle** (max 30)
@@ -17,7 +17,7 @@ Tennis auf Tropeninseln! Wisch zum Schlagen, triff den PERFEKT-Moment, entfessle
 
 **Description** (max 4,000)
 ```
-Ace Atoll ist ein farbenfrohes Low-Poly-Tennisspiel auf winzigen Tropeninseln. Betritt den Platz als Otto der Otter und tritt gegen einen ganzen Archipel tierischer Rivalen an – von einer verschlafenen Schildkröte am Strand bis zum mächtigen Sturm-Yak auf dem Wolkengipfel.
+Poly Racket ist ein farbenfrohes Low-Poly-Tennisspiel auf winzigen Tropeninseln. Betritt den Platz als Otto der Otter und tritt gegen einen ganzen Archipel tierischer Rivalen an – von einer verschlafenen Schildkröte am Strand bis zum mächtigen Sturm-Yak auf dem Wolkengipfel.
 
 WISCHEN ZUM SCHLAGEN
 Dein Spieler läuft von allein zum Ball. Wisch nach oben, um zu schlagen: gerade für einen Drive, schräg, um in die Ecken zu zielen, kurz für einen fiesen Stoppball und lang und langsam für einen Lob. Triffst du im perfekten Moment, gelingt dir ein PERFEKT-Schlag, der schneller fliegt und deine Spezialleiste füllt.

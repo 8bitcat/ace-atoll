@@ -1,4 +1,4 @@
-# App Privacy för Ace Atoll i App Store Connect (inget officiellt API – går via Carls Apple ID-session, samma väg som
+# App Privacy för Poly Racket i App Store Connect (inget officiellt API – går via Carls Apple ID-session, samma väg som
 # mobilfabriken/app/tools/apple-privacy.rb). Skickar ALDRIG ett lösenord: är sessionen ute skriver skriptet
 # SESSION_UTGANGEN och slutar – kör då apple-inloggning.ps1 -Tyst (en gång).
 #   ruby app/tools/apple-privacy.rb [visa]     visar det som står i App Store Connect nu

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Driftsätter Ace Atolls server (server/) på Cloudflare: Worker + Durable Objects (Rum = reläet, Hub = vänner/push)
+# Driftsätter Poly Rackets server (server/) på Cloudflare: Worker + Durable Objects (Rum = reläet, Hub = vänner/push)
 # + egen domän aceatoll.8bitcat.io. Kör i Git Bash. (Samma upplägg som Knuffrakans skript.)
 #   bash tools/server-deploy.sh            # ny kod
 #   bash tools/server-deploy.sh --secrets  # första gången: APNS_KEY (Apples .p8) och TEST_NYCKEL (för server/test.mjs)

@@ -1,4 +1,4 @@
-# Ace Atoll: Island Tennis – plan (2026-12-17)
+# Poly Racket: Island Tennis – plan (2026-12-17)
 
 Carls idé i Kontrolltornet: «Gör ett spel likande racket rivals. Gör det i low poly grafik. Kolla om du kan ta namnet på App Store.»
 
@@ -6,7 +6,7 @@ Carls idé i Kontrolltornet: «Gör ett spel likande racket rivals. Gör det i l
 - **«Racket Rivals» är ledigt på App Store** (sökt i USA, Sverige och Storbritannien 17 dec: ingen app med det namnet),
   men det är namnet på ett befintligt racketspel på en annan plattform. Att ta det vore att låna ett annat spels
   varumärke (Apple 2.3.7/5.2 och vår regel om originalspel). Därför får spelet ett eget namn.
-- **Namnet: «Ace Atoll: Island Tennis»** (under ikonen «Ace Atoll»). Ledigt i sökningen i USA, Sverige och
+- **Namnet: «Poly Racket: Island Tennis»** (under ikonen «Poly Racket»). Ledigt i sökningen i USA, Sverige och
   Storbritannien. Bundle-id `io.eightbitcat.aceatoll`.
 
 ## Vad spelaren gör

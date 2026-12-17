@@ -1,8 +1,8 @@
-# Ace Atoll – teks App Store (id, Bahasa Indonesia)
+# Poly Racket – teks App Store (id, Bahasa Indonesia)
 
 **Name**
 ```
-Ace Atoll: Island Tennis
+Poly Racket: Island Tennis
 ```
 
 **Subtitle**
@@ -17,7 +17,7 @@ Tenis di pulau tropis! Usap untuk memukul, pas-kan waktunya untuk pukulan SEMPUR
 
 **Description**
 ```
-Ace Atoll adalah game tenis low poly yang cerah di pulau-pulau tropis mungil. Masuki lapangan sebagai Otto si berang-berang dan hadapi seluruh kepulauan penuh rival hewan – dari penyu mengantuk di pantai hingga yak badai yang perkasa di puncak awan.
+Poly Racket adalah game tenis low poly yang cerah di pulau-pulau tropis mungil. Masuki lapangan sebagai Otto si berang-berang dan hadapi seluruh kepulauan penuh rival hewan – dari penyu mengantuk di pantai hingga yak badai yang perkasa di puncak awan.
 
 USAP UNTUK MEMUKUL
 Pemainmu berlari sendiri ke arah bola. Usap ke atas untuk memukul: lurus untuk pukulan keras, menyamping untuk membidik sudut, jentikan pendek untuk drop shot yang licik, dan usapan panjang yang pelan untuk lob. Pukul di saat yang tepat untuk pukulan SEMPURNA yang melesat lebih cepat dan mengisi meteran spesialmu.

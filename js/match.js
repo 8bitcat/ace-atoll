@@ -14,7 +14,7 @@ const fxOf = (sp, ul) => (ul ? ULTRAS[ul] : sp ? SPECIALS[sp] : null);
 
 export const M = { on: false };
 let opts = null, ring = null, ringMat = null, aimLine = null, target = null;
-const tmp = new THREE.Vector3();
+const tmp = new THREE.Vector3(), tmp2 = new THREE.Vector3();
 
 function rnd(seed) { let s = seed >>> 0; return () => { s = (s * 1664525 + 1013904223) >>> 0; return s / 4294967296; }; }
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
@@ -37,7 +37,7 @@ export function startMatch(o) {
     score: [0, 0], to: o.mode === 'challenge' ? 99 : (o.rival?.to || 5), server: 0, serveSide: 1, faults: 0,
     state: 'pre', stateT: 0, hits: 0, rallyHits: 0, lastHitter: -1, bounces: 0, netHit: false, serveBall: false,
     ball: { p: new THREE.Vector3(0, 1, L), v: new THREE.Vector3(), g: G, ax: 0, flip: 0, e: surf.e, f: surf.f, live: false, special: null, born: 0 },
-    pred: null, power: [0, 0], armed: null, ctl, pow, fx: null, fxKey: null, cine: null, hs: 0, decoys: [], ultraKey: ch.ultra || 'inferno',
+    pred: null, power: [0, 0], armed: null, ctl, pow, fx: null, fxKey: null, cine: null, finale: null, mp: false, hs: 0, decoys: [], ultraKey: ch.ultra || 'inferno',
     stats: { perfect: 0, aces: 0, specials: 0, ultras: 0, counters: 0, drops: 0, lobs: 0, points: 0, longest: 0, oppErrors: 0 },
     players: [], swipe: null, queued: null, hint: '', chal: o.mode === 'challenge' ? { balls: 0, max: 20, score: 0, targets: [], seed: o.seed } : null,
   });
@@ -292,6 +292,9 @@ function beginServe() {
   M.tossT = -1; M.rallyHits = 0; M.serveBall = true; M.queued = null; M.swipe = null;
   clearFx();
   setState('serve');
+  // matchboll: en av dem är en poäng från vinsten (rapporten 19 dec, a11)
+  M.mp = !M.chal && !M.tut && M.faults === 0 && (M.score[0] === M.to - 1 || M.score[1] === M.to - 1);
+  if (M.mp) emit('matchpoint', { me: M.score[0] === M.to - 1 });
   emit('serve', { me: M.server === 0, second: M.faults > 0 });
 }
 function toss() { const b = M.ball; b.v.set(0, 6, 0); b.g = G; M.tossT = M.t; b.live = false; sfx('toss'); }
@@ -454,7 +457,19 @@ export function tickMatch(rdt) {
   const b = M.ball, [me, op] = M.players;
   if (dt > 0) simStep(dt);
   // kameran bakom spelaren (eller nära den som slår superslaget)
-  if (M.cine) {
+  if (M.finale) {
+    // vinnaren jublar, kameran åker in framför vinnaren och konfettin regnar i öns färger
+    const F = M.finale, P = M.players[F.who]; F.t += rdt;
+    const k = Math.min(1, F.t / 0.9), side = P.x > 0 ? -1 : 1;
+    camera.position.lerp(tmp.set(P.x + side * (2.6 + (1 - k) * 2), 2.8 + (1 - k) * 4, P.z - P.side * (7.4 + (1 - k) * 4)), Math.min(1, rdt * 3.5));
+    camera.lookAt(P.x, 1.0, P.z);
+    if (F.who === 0 && F.t > F.n * 0.22 && F.n < 7) {
+      const is = ISLANDS[opts.island ?? opts.rival?.island ?? 0], cols = [is.court2, is.sand, is.sea, 0xffcf4d, 0xff5a4a, 0xffffff];
+      tmp2.set(P.x + (Math.random() - 0.5) * 3, 3.2 + Math.random(), P.z + (Math.random() - 0.5) * 2);
+      burst(tmp2, cols[F.n % cols.length], 16, 4, 0.1); F.n++;
+    }
+    P.cheer = Math.max(P.cheer, 0.5);
+  } else if (M.cine) {
     const P = M.players[M.cine.who];
     // framför och snett ovanför figuren, så att ansiktet och slaget syns
     const k = Math.min(1, M.cine.t / 0.75), side = P.x > 0 ? -1 : 1;
@@ -463,7 +478,7 @@ export function tickMatch(rdt) {
     camera.lookAt(P.x, 1.3, P.z);
   } else {
     // kameran följer figuren i sidled så att den alltid syns (rapporten 19 dec: 0,3 × tappade figuren vid breda bollar)
-    const cx = me.x * 0.78, cz = L + 11.5 + Math.max(0, me.z - L) * 0.7;
+    const cx = me.x * 0.78, cz = L + 11.5 + Math.max(0, me.z - L) * 0.7 - (M.mp ? 1.6 : 0);
     camera.position.lerp(tmp.set(cx, 12.5, cz), Math.min(1, rdt * 6));
     camera.lookAt(camera.position.x * 0.7, 0, 1.6 + Math.max(0, me.z - L) * 0.5);
   }
@@ -502,7 +517,7 @@ function simStep(dt) {
   } else if (M.state === 'point') {
     stepBall(dt, true);
     if (M.stateT > 1.05) {
-      if (M.overPending) { M.overPending = false; setState('over'); sfx(M.winner === 0 ? 'win' : 'lose'); emit('over', { won: M.winner === 0 }); }
+      if (M.overPending) { M.overPending = false; setState('over'); M.finale = { t: 0, who: M.winner, n: 0 }; M.players[M.winner].cheer = 3; M.players[1 - M.winner].sad = 3; sfx(M.winner === 0 ? 'win' : 'lose'); emit('over', { won: M.winner === 0 }); }
       else if (M.chal) { if (M.chal.balls >= M.chal.max) { setState('over'); emit('over', { won: true }); } else feed(); }
       else { if ((M.score[0] + M.score[1]) % 2 === 1) M.server = 1 - M.server; beginServe(); }
     }

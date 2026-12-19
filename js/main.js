@@ -1,6 +1,6 @@
 // Poly Racket – menyerna, guiden, resultaten och kopplingen mellan match, sparning, köp, notiser och statistik.
 import * as THREE from 'three';
-import { initWorld, buildIsland, tickWorld, render, camera, scene, resize } from './world.js';
+import { initWorld, buildIsland, tickWorld, render, camera, scene, resize, renderer, currentIsland } from './world.js';
 import { startMatch, tickMatch, endMatch, M, MAXP, inputStart, inputMove, inputEnd, pressPower, setPause } from './match.js';
 import { makeFigure, animCritter } from './models.js';
 import { ISLANDS, RIVALS, RIVAL_NAMES, RACKETS, CHARS, CHAR_NAMES, UPS, MAXUP, upCost, PRODUCTS, DAILY, SPECIES, HEROES, ULTRAS, SPECIALS } from './data.js';
@@ -9,7 +9,7 @@ import {
   curRacket, curChar, curSkin, skinOwned, dailyState, dailyValue, claimDaily, streakState, touchDay, missions, missionEvent, missionReady, claimMission,
   offerState, markOffer, today, daySeed, doubleCoins, islandsDone,
 } from './save.js';
-import { initAudio, sfx, playMusic, setSound, setMusic } from './audio.js';
+import { initAudio, sfx, playMusic, setSound, setMusic, duckMusic } from './audio.js';
 import { t, LANG, LANGS, LANG_NAMES } from './i18n.js';
 import { buy, restore, canBuy, priceText, startShop, shopOpened } from './shop.js';
 import { startNotify, askOnce, shouldAsk, friendPush, schedule } from './notify.js';
@@ -66,7 +66,7 @@ function loop(now) {
   if (M.on) { if (!window.__stopp) tickMatch(dt); } else menuCam(dt);   // __stopp: fryser matchen för butiksbilderna
   tickWorld(dt);
   render();
-  if (M.on) dimButtons();
+  if (M.on) { dimButtons(); lobDropTip(); }
   requestAnimationFrame(loop);
 }
 requestAnimationFrame(loop);
@@ -77,6 +77,14 @@ function behind(el, pts) {
   if (el.hidden) return false;
   const r = el.getBoundingClientRect();
   return pts.some(([x, y]) => x > r.left - 14 && x < r.right + 14 && y > r.top - 14 && y < r.bottom + 14);
+}
+// lobb och stoppboll lärs ut i match 2 och 3, när rivalens läge gör dem rätt (rapporten 19 dec, m4)
+function lobDropTip() {
+  if (M.tut || cur?.chal || M.state !== 'rally' || save.matches < 1 || save.matches > 4) return;
+  const op = M.players?.[1], c = M.pred?.contact;
+  if (!op || !c || c.p.z <= 0) return;                          // bara när bollen är på väg till mig
+  if (!save.tipLob && op.z > -6) { save.tipLob = true; persist(); hint(t('tipLob')); }
+  else if (save.tipLob && !save.tipDrop && save.matches >= 2 && op.z < -11) { save.tipDrop = true; persist(); hint(t('tipDrop')); }
 }
 function dimButtons() {
   const pts = [], c = M.pred?.contact, me = M.players?.[0];
@@ -102,7 +110,7 @@ $('#pQuit').addEventListener('click', () => { sfx('click'); $('#pause').hidden =
 let toastT = 0;
 function toast(msg) { const el = $('#toast'); el.textContent = msg; el.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => el.classList.remove('on'), 2200); }
 let sayT = 0;
-function say(big, small = '') { const el = $('#say'); el.innerHTML = esc(big) + (small ? `<small>${esc(small)}</small>` : ''); el.classList.remove('on'); void el.offsetWidth; el.classList.add('on'); clearTimeout(sayT); sayT = setTimeout(() => el.classList.remove('on'), 900); }
+function say(big, small = '', cls = '') { const el = $('#say'); el.className = cls; el.innerHTML = esc(big) + (small ? `<small>${esc(small)}</small>` : ''); void el.offsetWidth; el.classList.add('on'); clearTimeout(sayT); sayT = setTimeout(() => el.classList.remove('on'), cls ? 1300 : 900); }
 const hint = (s) => { $('#hint').textContent = s || ''; };
 
 // ---------- startskärmen ----------
@@ -137,7 +145,18 @@ function updateMenu() {
   $('#bShop').hidden = !offerState().active;
   $('#bFriends').hidden = !FR.mail.length;
   $('#bHeroes').hidden = !CHARS.some((c) => !c.boss && !charOwned(c) && c.price <= save.coins);
+  // nästa hjälte att spara till (rapporten 19 dec, m17/p4)
+  const nh = CHARS.filter((c) => !c.boss && !charOwned(c)).sort((a, b) => a.price - b.price)[0];
+  $('#nextHero').hidden = !nh;
+  if (nh) {
+    $('#nextHero').dataset.id = nh.id;
+    $('#nhTx').textContent = t('nextHero', { n: CHAR_NAMES[nh.id] });
+    $('#nhFill').style.width = Math.min(100, (save.coins / nh.price) * 100) + '%';
+    $('#nhNum').textContent = save.coins >= nh.price ? '✓' : `${save.coins.toLocaleString()} / ${nh.price.toLocaleString()}`;
+    $('#nextHero').classList.toggle('ready', save.coins >= nh.price);
+  }
 }
+$('#nextHero').addEventListener('click', () => { sfx('open'); openHeroes($('#nextHero').dataset.id); });
 $('#btnPlay').addEventListener('click', () => { sfx('click'); const nr = nextRival(); if (nr) playRival(nr); else openMap(); });
 $('#btnQuick').addEventListener('click', () => { sfx('click'); quickMatch(); });
 $('#btnChallenge').addEventListener('click', () => { sfx('open'); openChallenge(); });
@@ -172,6 +191,29 @@ function reward(icon, title, text, cb) {
 
 // ---------- ökartan ----------
 let mapIsle = null;
+// små bilder av öarna, ritade en gång med spelets egen 3D-scen (rapporten 19 dec, m19)
+let isleShots = null;
+function islandShots() {
+  if (isleShots) return isleShots;
+  isleShots = [];
+  try {
+    const keep = currentIsland(), pos = camera.position.clone(), q = camera.quaternion.clone();
+    for (const o of menuObjs) o.visible = false;
+    const cv = document.createElement('canvas'); cv.width = 360; cv.height = 150;
+    const g = cv.getContext('2d'), src = renderer.domElement;
+    ISLANDS.forEach((_, i) => {
+      buildIsland(i);
+      camera.position.set(9, 15, 24); camera.lookAt(0, 0, -1);
+      renderer.render(scene, camera);
+      const sw = src.width, sh = Math.round(sw * 150 / 360), sy = Math.max(0, Math.round(src.height * 0.42 - sh / 2));
+      g.drawImage(src, 0, sy, sw, Math.min(sh, src.height - sy), 0, 0, 360, 150);
+      isleShots[i] = cv.toDataURL('image/jpeg', 0.75);
+    });
+    for (const o of menuObjs) o.visible = true;
+    buildIsland(keep); camera.position.copy(pos); camera.quaternion.copy(q);
+  } catch { isleShots = []; }
+  return isleShots;
+}
 function openMap() {
   const nr = nextRival();
   if (mapIsle == null) mapIsle = nr ? nr.island : 0;
@@ -186,7 +228,9 @@ function openMap() {
       <span class="stars">${stars}</span></button>`;
   }).join('');
   const lockTxt = islandOpen(mapIsle) ? '' : `<p class="fine">${t('isleLock', { b: RIVAL_NAMES[ISLANDS[mapIsle - 1].rivals[3].id] })}</p>`;
-  sheet(t('tMap'), `<div class="isles">${tabs}</div><p style="text-align:center">${esc(t('isd_' + is.id))} · ⭐ ${totalStars()}/48</p>${lockTxt}<div class="path">${nodes}</div>`, (b) => {
+  const shot = islandShots()[mapIsle];
+  const pic = shot ? `<div class="islepic ${islandOpen(mapIsle) ? '' : 'lock'}"><img src="${shot}" alt=""><b>${ISLE_ICON[mapIsle]} ${esc(t('isl_' + is.id))}</b></div>` : '';
+  sheet(t('tMap'), `<div class="isles">${tabs}</div>${pic}<p style="text-align:center">${esc(t('isd_' + is.id))} · ⭐ ${totalStars()}/48</p>${lockTxt}<div class="path">${nodes}</div>`, (b) => {
     b.querySelectorAll('.isles button').forEach((x) => x.addEventListener('click', () => { sfx('click'); mapIsle = +x.dataset.i; openMap(); }));
     b.querySelectorAll('.isles .nm').forEach((n) => { let f = 12; while (n.scrollWidth > n.clientWidth + 1 && f > 8) n.style.fontSize = (--f) + 'px'; });
     b.querySelectorAll('.node').forEach((x) => x.addEventListener('click', () => {
@@ -293,12 +337,14 @@ function showHero() {
   // knappen
   let act;
   const sk = H?.skins[heroView.skin];
-  if (!own) act = c.boss ? `<p class="fine">🔒 ${t('chBoss', { b: RIVAL_NAMES[c.boss] })}</p>` : `<button class="btn ${save.coins >= c.price ? 'go' : 'ghost'}" id="hBuy"><i class="coin"></i> ${c.price.toLocaleString()}</button>`;
+  if (!own) act = c.boss ? `<p class="fine">🔒 ${t('chBoss', { b: RIVAL_NAMES[c.boss] })}</p>` : `<button class="btn ${save.coins >= c.price ? 'go' : 'ghost'}" id="hBuy"><i class="coin"></i> ${c.price.toLocaleString()}</button>`
+    + (save.coins < c.price ? `<p class="fine hmiss">${t('needCoins', { c: (c.price - save.coins).toLocaleString() })} · <a href="#" id="hGet">${t('getCoins')}</a></p>` : '');
   else if (H && !skinOwned(c.id, heroView.skin)) act = `<button class="btn ${save.coins >= sk.price ? 'go' : 'ghost'}" id="hSkinBuy">${esc(t('sk_' + sk.key))} · <i class="coin"></i> ${sk.price.toLocaleString()}</button>`;
   else if (sel && curSkin(c.id) === heroView.skin) act = `<b class="tag g">✓ ${t('chosen')}</b>`;
   else act = `<button class="btn go" id="hSel">${t('choose')}</button>`;
   $('#hAct').innerHTML = act;
   $('#hSkins').querySelectorAll('[data-s]').forEach((x) => x.addEventListener('click', () => { sfx('click'); heroView.skin = +x.dataset.s; showHero(); }));
+  $('#hGet')?.addEventListener('click', (e) => { e.preventDefault(); sfx('open'); openShop(); });
   $('#hBuy')?.addEventListener('click', () => {
     if (!spend(c.price)) { sfx('click'); needCoins(c.price); return; }
     save.chars.push(c.id); save.char = c.id; save.skin[c.id] = 0; heroView.skin = 0; persist(); sfx('unlock'); showHero();
@@ -336,13 +382,15 @@ function openShop(focus) {
     return `<div class="card ${focus === k ? 'hl' : ''}"><span class="ic">${ic}</span><span class="tx"><b>${name}${tag}</b><small>${desc}</small></span>${own ? `<b class="tag g">✓ ${t('owned')}</b>` : `<button class="btn buy tiny" data-p="${k}">${web ? t('inApp') : esc(priceText(k))}</button>`}</div>`;
   };
   const allOwn = !!save.kop.allt;
-  const big = `<div class="shopbig"><b>🏝️ ${t('p_allt')}</b><p>${t('pd_allt')}</p>${allOwn ? `<b>✓ ${t('owned')}</b>` : `<button class="btn coral" data-p="allt">${web ? t('inApp') : esc(priceText('allt'))}</button>`}</div>`;
+  const parts = `<div class="shopparts"><span>🎾 ${RACKETS.filter((x) => x.id !== 'goldace').length}</span><span>🧑 ${CHARS.length}</span><span>🏝️ ${ISLANDS.length}</span><span>🪙 ×2</span></div>`;
+  const big = `<div class="shopbig"><b>🏝️ ${t('p_allt')}</b>${parts}<p>${t('pd_allt')}</p>${allOwn ? `<b>✓ ${t('owned')}</b>` : `<button class="btn coral" data-p="allt">${web ? t('inApp') : esc(priceText('allt'))}</button>`}</div>`;
   const starter = row('starter', '🎁', t('p_starter') + (of.active ? ` <span class="tag">⏱ ${Math.ceil(of.left / 3600e3)} h</span>` : ''), t('pd_starter'));
-  const html = big + starter
+  const first = of.active && !save.kop.starter;            // erbjudandet först när det gäller, annars Allt överst (rapporten 19 dec)
+  const html = (first ? starter + big : big + starter)
+    + `<h3>${t('foreverH')}</h3>` + row('double', '✖️2', t('p_double'), t('pd_double'))
     + `<h3>${t('coinsH')}</h3>` + row('coins_s', '🪙', t('p_coins', { c: PRODUCTS.coins_s.coins.toLocaleString() }), t('pd_coins_s'))
     + row('coins_m', '💰', t('p_coins', { c: PRODUCTS.coins_m.coins.toLocaleString() }), t('pd_coins_m'))
     + row('coins_l', '🏆', t('p_coins', { c: PRODUCTS.coins_l.coins.toLocaleString() }), t('pd_coins_l'))
-    + `<h3>${t('foreverH')}</h3>` + row('double', '✖️2', t('p_double'), t('pd_double'))
     + `<p class="fine">${web ? t('shopWeb') : t('realMoney')}</p><div style="text-align:center"><button class="btn ghost tiny" id="restore">${t('restore')}</button></div><p class="fine">${t('oneTime')}</p>`;
   sheet(t('tShop'), html, (b) => {
     b.querySelectorAll('[data-p]').forEach((x) => x.addEventListener('click', async () => {
@@ -554,7 +602,11 @@ function updPower() {
   btn.classList.toggle('armed', M.armed === 'sp');
   const ub = $('#btnUltra'), full = p >= MAXP && !cur?.chal;
   ub.hidden = !full && M.armed !== 'ultra'; ub.classList.toggle('armed', M.armed === 'ultra');
-  if (full && !ultraShown && M.on) { ultraShown = true; sfx('ultra_ready'); if (save.ultras < 3) hint(t('hUltra')); }
+  if (full && !ultraShown && M.on) {
+    ultraShown = true; sfx('ultra_ready');
+    if (!save.coachUltra && !M.tut && !coach && !(save.ultras | 0)) { save.coachUltra = true; persist(); requestAnimationFrame(() => coachShow({ kind: 'click', sel: '#btnUltra', text: 'hUltra' })); }
+    else if (save.ultras < 3) hint(t('hUltra'));
+  }
   if (!full) ultraShown = false;
   if (M.power) $('#oppPower').querySelectorAll('i').forEach((el, i) => el.classList.toggle('on', M.power[1] >= i + 1));
 }
@@ -601,7 +653,15 @@ function onEvent(ev, d) {
     }
     case 'fx': fxFlash(d.col); break;
     case 'counter': break;
-    case 'oppSpecial': if (d.counter) say(t('counter')); else if (d.sp) say(t('sp_' + d.sp + '_n')); break;
+    case 'oppSpecial': {
+      const who = RIVAL_NAMES[cur?.r?.id] || '';
+      if (d.counter) say(t('counter'), who, 'opp');
+      else if (d.sp) {
+        say(t('sp_' + d.sp + '_n'), who, 'opp');
+        if (!save.coachCounter && !M.tut && !coach) { save.coachCounter = true; persist(); setTimeout(() => { if (M.on) coachShow({ kind: 'next', text: 'counterTip' }); }, 250); }
+      }
+      break;
+    }
     case 'rally': { const el = $('#rally'); el.hidden = false; el.textContent = t('rally', { n: d.n }) + (d.n >= 10 ? ' 🔥' : ''); el.classList.toggle('hot', d.n >= 10); break; }
     case 'far': say(t('qFar')); break;
     case 'fault': say(t('fault')); break;
@@ -620,7 +680,12 @@ function onEvent(ev, d) {
     }
     case 'chalhit': say(d.pts === 3 ? t('bull') : d.pts ? t('hitT') : t('miss'), d.pts ? '+' + d.pts : ''); chalHud(); break;
     case 'chal': chalHud(); break;
-    case 'over': setTimeout(() => matchOver(d.won), 600); break;
+    case 'matchpoint': say(t('matchPoint'), d.me ? '' : RIVAL_NAMES[cur?.r?.id] || '', d.me ? '' : 'opp'); duckMusic(1.3); break;
+    case 'over':
+      // firandet: «MATCHEN!» och konfetti medan kameran åker in mot vinnaren (rapporten 19 dec, a7)
+      if (d.won && !cur?.chal) { say(t('matchWon'), '', 'big'); }
+      setTimeout(() => matchOver(d.won), d.won && !cur?.chal ? 1900 : cur?.chal ? 600 : 1200);
+      break;
   }
 }
 
@@ -650,7 +715,7 @@ function matchOver(won) {
   const got = addCoins(coins), lv = addXp(xp);
   persist();
   sfx(won ? 'win' : 'lose');
-  const starHtml = won ? `<div class="res-stars">${[1, 2, 3].map((k) => `<span class="${k <= stars ? '' : 'off'}">★</span>`).join('')}</div>` : '';
+  const starHtml = won ? `<div class="res-stars">${[1, 2, 3].map((k) => `<span class="${k <= stars ? 'pop' : 'off'}" style="animation-delay:${0.25 + k * 0.28}s">★</span>`).join('')}</div>` : '';
   const unlocks = [];
   if (won && firstBeat) {
     if (r.boss) {
@@ -664,9 +729,9 @@ function matchOver(won) {
   }
   if (lv) unlocks.push(['★', t('lvUp', { n: save.plv })]);
   const nr = nextRival();
-  modal(`<div class="big-ic">${won ? '🏆' : '🌊'}</div><h2>${won ? t('youWon') : t('youLost')}</h2>${starHtml}
+  modal(`<div class="big-ic">${won ? '🏆' : '🌊'}</div><h2>${won ? t('youWon') : sc[1] - sc[0] <= 2 ? t('youLost') : t('youLostBig', { r: RIVAL_NAMES[r.id] })}</h2>${starHtml}
     <p><b>${sc[0]} – ${sc[1]}</b> ${t('vs')} ${esc(RIVAL_NAMES[r.id])}</p>
-    <p><i class="coin"></i> +${got} · ★ +${xp} xp${doubleCoins() ? ' · ×2' : ''}</p>
+    <p class="res-gain"><i class="coin fly"></i> +<b id="rCoins">0</b> · ★ +<b id="rXp">0</b> xp${doubleCoins() ? ' · ×2' : ''}</p>
     <p class="fine">${t('resStats', { p: M.stats.perfect, l: M.stats.longest })} · ${t('resSpecials', { s: M.stats.specials + M.stats.ultras, u: M.stats.ultras })}</p>
     ${unlocks.map(([i, s]) => `<div class="card hl"><span class="ic">${i}</span><span class="tx"><b>${esc(s)}</b></span></div>`).join('')}
     ${!won ? `<p class="fine">${t('loseTip' + (1 + (save.matches % 3)))}</p>` : ''}
@@ -674,11 +739,26 @@ function matchOver(won) {
       <button class="btn ghost" id="rMenu">${t('menu')}</button>
       ${won && nr && !c.quick ? `<button class="btn go" id="rNext">${t('nextMatch')} ▶</button>` : `<button class="btn go" id="rAgain">${t('again')}</button>`}
     </div>`, (b) => {
+    countUp(b, got, xp, won ? stars : 0);
     b.querySelector('#rMenu').addEventListener('click', () => { sfx('click'); closeModal(); afterMatch(won, firstBeat); });
     b.querySelector('#rNext')?.addEventListener('click', () => { sfx('click'); closeModal(); if (!afterMatch(won, firstBeat, true)) playRival(nextRival()); });
     b.querySelector('#rAgain')?.addEventListener('click', () => { sfx('click'); closeModal(); if (!afterMatch(won, firstBeat, true)) c.quick ? quickMatch() : playRival(r); });
   });
   if (won) cheerMoment(firstBeat ? 'rival' : 'vinst');
+}
+// stjärnorna ploppar in en i taget och mynt och xp räknas upp (rapporten 19 dec, a8)
+function countUp(b, coins, xp, stars) {
+  for (let k = 1; k <= stars; k++) setTimeout(() => sfx('star'), (0.25 + k * 0.28) * 1000 + 150);
+  const c = b.querySelector('#rCoins'), x = b.querySelector('#rXp'), t0 = performance.now() + 250 + stars * 280, dur = 900;
+  let ticks = 0;
+  const step = (now) => {
+    if (!c.isConnected) return;
+    const k = Math.max(0, Math.min(1, (now - t0) / dur)), e = 1 - (1 - k) ** 3;
+    c.textContent = Math.round(coins * e).toLocaleString(); x.textContent = Math.round(xp * e);
+    if (k > 0 && Math.floor(k * 8) > ticks) { ticks = Math.floor(k * 8); sfx('coin', 0.5); }
+    if (k < 1) requestAnimationFrame(step);
+  };
+  requestAnimationFrame(step);
 }
 // glada ögonblick: betygsfrågan (bara riktigt glada, aldrig ny spelare) och notisfrågan efter första vinsten
 function cheerMoment(why) { if (save.wins >= 2) happyMoment(why, save.days); }
@@ -729,16 +809,21 @@ const STEPS = [
   { id: 'play', n: 1, kind: 'click', sel: '#btnPlay', text: 'gPlay', where: 'menu' },
   { id: 'serve', n: 2, kind: 'event', ev: 'served', text: 'gServe', where: 'match', swipe: true, waitFor: 'myServe' },
   { id: 'return', n: 3, kind: 'event', ev: 'hit', text: 'gReturn', where: 'match', swipe: true },
-  { id: 'aim', n: 3, kind: 'event', ev: 'hit', text: 'gAim', where: 'match', swipe: true },
-  { id: 'power', n: 4, kind: 'click', sel: '#btnPower', text: 'gPower', where: 'match', ev: 'power', waitFor: 'powerFull' },
-  { id: 'locker', n: 5, kind: 'click', sel: '#tabLocker', text: 'gLocker', where: 'menu' },
-  { id: 'upgrade', n: 5, kind: 'click', sel: '#up_power', text: 'gUpgrade', where: 'sheet', ev: 'upgrade' },
-  { id: 'closeLocker', n: 5, kind: 'click', sel: '#sx', text: 'gClose', where: 'sheet' },
-  { id: 'daily', n: 6, kind: 'click', sel: '#btnDaily', text: 'gDaily', where: 'menu' },
+  { id: 'aim', n: 4, kind: 'event', ev: 'hit', text: 'gAim', where: 'match', swipe: true, aim: true },
+  { id: 'power', n: 5, kind: 'click', sel: '#btnPower', text: 'gPower', where: 'match', ev: 'power', waitFor: 'powerFull' },
+  { id: 'locker', n: 6, kind: 'click', sel: '#tabLocker', text: 'gLocker', where: 'menu' },
+  { id: 'upgrade', n: 6, kind: 'click', sel: '#up_power', text: 'gUpgrade', where: 'sheet', ev: 'upgrade' },
+  { id: 'closeLocker', n: 6, kind: 'click', sel: '#sx', text: 'gClose', where: 'sheet' },
+  { id: 'daily', n: 7, kind: 'click', sel: '#btnDaily', text: 'gDaily', where: 'menu' },
   { id: 'done', kind: 'next', text: 'gDone', where: 'menu' },   // först när gåvan och belöningen är stängda (rapporten 19 dec)
 ];
 let gCur = null, gWaiting = null;
+// coach: en pausad ruta mitt i matchen första gången något händer (rapporten 19 dec: kontring och ULTRA)
+let coach = null;
+function coachShow(step, onDone) { coach = onDone || (() => {}); setPause(true); showStep({ ...step, coach: true, where: 'match' }); $('#gSkip').hidden = true; $('#gNum').textContent = ''; }
+function coachEnd() { const f = coach; coach = null; gCur = null; $('#guide').hidden = true; setPause(false); f?.(); }
 function guideResume() {
+  if (coach) return;
   if (save.guide.done) { $('#guide').hidden = true; return; }
   const s = STEPS[save.guide.step];
   if (!s) return guideFinish();
@@ -752,11 +837,11 @@ function showStep(s) {
   const g = $('#guide'), hole = $('#gHole'), hand = $('#gHand'), box = $('#gBox');
   g.hidden = false;
   $('#gText').textContent = t(s.text);
-  $('#gNum').textContent = s.n ? s.n + '/6' : '';
+  $('#gNum').textContent = s.n ? s.n + '/7' : '';
   $('#gNext').hidden = s.kind !== 'next';
   $('#gNext').textContent = s.id === 'done' ? t('play') : t('gNext');
   $('#gSkip').hidden = s.id === 'done';
-  hand.classList.toggle('swipe', !!s.swipe);
+  hand.classList.toggle('swipe', !!s.swipe && !s.aim); hand.classList.toggle('aim', !!s.aim);
   g.classList.toggle('block', s.kind !== 'event');
   if (s.sel) {
     const el = $(s.sel);
@@ -800,12 +885,13 @@ $('#guide').addEventListener('pointerup', (e) => {
   const r = el.getBoundingClientRect();
   if (e.clientX >= r.left - 8 && e.clientX <= r.right + 8 && e.clientY >= r.top - 8 && e.clientY <= r.bottom + 8) {
     const s = gCur;
+    if (s.coach) { coachEnd(); el.click(); return; }
     if (s.ev) { el.click(); if (gCur === s) guideAdvance(); }
     else { guideAdvance(); el.click(); }
   }
 });
 $('#gSkip').addEventListener('click', (e) => { e.stopPropagation(); sfx('click'); guideFinish(); });
-$('#gNext').addEventListener('click', (e) => { e.stopPropagation(); sfx('click'); guideAdvance(); });
+$('#gNext').addEventListener('click', (e) => { e.stopPropagation(); sfx('click'); if (gCur?.coach) coachEnd(); else guideAdvance(); });
 window.addEventListener('resize', () => { if (gCur) showStep(gCur); });
 
 // ---------- notiser, vänner, start ----------

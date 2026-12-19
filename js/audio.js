@@ -104,6 +104,7 @@ function synth(name, vol) {
     case 'reward': case 'unlock': [523, 659, 784, 1047].forEach((f, i) => tone(f, t + i * 0.08, 0.3, 'triangle', 0.17 * v)); break;
     case 'levelup': [392, 523, 659, 784, 1047].forEach((f, i) => tone(f, t + i * 0.07, 0.28, 'square', 0.08 * v)); break;
     case 'target': tone(880, t, 0.12, 'triangle', 0.18 * v); break;
+    case 'star': [1047, 1568].forEach((f, i) => tone(f, t + i * 0.05, 0.14, 'triangle', 0.16 * v)); break;
     case 'target_bull': [880, 1175, 1568].forEach((f, i) => tone(f, t + i * 0.05, 0.2, 'triangle', 0.18 * v)); break;
     case 'crowd': noise(t, 1.2, 0.12 * v, 700); break;
     default: tone(600, t, 0.05, 'sine', 0.1 * v);
@@ -141,6 +142,13 @@ export function playMusic(name, force = false) {
     musTimer = setTimeout(sched, 400);
   };
   sched();
+}
+// musiken tystnar ett slag (matchboll) och kommer tillbaka
+export function duckMusic(sec = 1.2) {
+  if (!ctx || !musBus) return;
+  const g = musBus.gain, t0 = ctx.currentTime;
+  g.cancelScheduledValues(t0); g.setValueAtTime(0.16, t0); g.linearRampToValueAtTime(0.0001, t0 + 0.1);
+  g.setValueAtTime(0.0001, t0 + sec); g.linearRampToValueAtTime(0.16, t0 + sec + 0.5);
 }
 export function stopMusic() {
   if (musSrc) { try { musSrc.stop(); } catch { /* ok */ } musSrc = null; }

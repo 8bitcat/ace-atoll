@@ -30,3 +30,6 @@
 - **Ny ikon:** Kai med eldboll i stället för uttern. Butiksbilderna visar hjältarna och ULTRA. Texterna beskriver 9 hjältar, 27 designer och ULTRA på alla 15 språk.
 - **1.0 dras tillbaka och skickas in igen med bygge 3** (rekommenderat val): 1.0 hade inte börjat granskas (WAITING_FOR_REVIEW), så Turbo kan komma med från början i stället för som självuppdatering. Den nya ikonen kräver ändå ett nytt bygge.
 - **Inskickad igen 18 dec:** 1.0 bygge 3 (Turbo) med alla 6 köp, inskick 62ef4b80, AFTER_APPROVAL. Nya butiksbilder (180), texter på 15 språk och granskningsfilm med ULTRA och hjältarna.
+
+## 19 dec – apprapporten
+- **Apprapport klar** (rules/rapport.md, fem flikar, 39 förslag): https://kingensdator.taildec823.ts.net/rapport/gor-ett-spel-likande-racket-rivals/. Största fynden: kameran följer bara 0,3 × figurens sidled så figuren går ur bild vid breda bollar; Special/ULTRA ligger över banans hörn; guidens sista ruta ligger över gåvans belöning; Skåpets flik klipps på 390; dagens utmanings räknare står still på 0 och 0/20 (chalhit uppdaterar inte HUD:en); provet gav 12 kop_fel på 12 köpförsök (köpen ej godkända än – kolla första dagen efter släppet). Förslagen byggs i nästa version (1.0 bygge 3 ligger hos Apple). Verktygen: kontrolltorn/app/rapporter/_verktyg/polyracket/.

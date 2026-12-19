@@ -146,22 +146,23 @@ button { font: inherit; color: inherit; border: 0; background: none; cursor: poi
 #say small { display: block; font-size: 18px; }
 @keyframes pop { from { transform: scale(.6); } 60% { transform: scale(1.12); } }
 #hint { position: absolute; bottom: calc(var(--sb) + 168px); left: 0; right: 0; text-align: center; font-size: 17px; font-weight: 600; text-shadow: 0 2px 0 rgba(0,0,0,.4); padding: 0 20px; }
-.power { position: absolute; right: 14px; bottom: calc(var(--sb) + 22px); width: 94px; height: 94px; display: grid; place-items: center; }
+.power { position: absolute; right: 10px; bottom: calc(var(--sb) + 12px); width: 76px; height: 76px; display: grid; place-items: center; transition: opacity .15s; }
+.power.dim, .ultra.dim { opacity: .35; }
 .power svg { position: absolute; inset: 0; width: 100%; height: 100%; }
 .power .bg { fill: rgba(13,42,74,.75); stroke: rgba(255,255,255,.4); stroke-width: 3; }
 .power .fg { fill: var(--sun); clip-path: inset(100% 0 0 0); transition: clip-path .2s; }
-.power span { position: relative; font-size: 30px; }
-.power small { position: absolute; bottom: 10px; font-size: 11px; font-weight: 700; color: #fff; text-shadow: 0 1px 0 #000; }
+.power span { position: relative; font-size: 26px; }
+.power small { position: absolute; bottom: 7px; font-size: 10px; font-weight: 700; color: #fff; text-shadow: 0 1px 0 #000; }
 .power.ready { animation: pulse .7s infinite; }
 .power.armed .bg { stroke: #fff; stroke-width: 6; }
 .power .pips { position: absolute; top: -12px; left: 50%; transform: translateX(-50%); display: flex; gap: 4px; }
 .power .pips i { width: 18px; height: 8px; background: rgba(0,0,0,.45); border: 1px solid rgba(255,255,255,.5); }
 .power .pips i.on { background: var(--sun); box-shadow: 0 0 8px var(--sun); }
 .power .pips i.part { background: linear-gradient(90deg, var(--sun) var(--p), rgba(0,0,0,.45) var(--p)); }
-.ultra { position: absolute; right: 118px; bottom: calc(var(--sb) + 30px); width: 82px; height: 82px; border-radius: 50%; display: grid; place-items: center;
+.ultra { position: absolute; left: 10px; bottom: calc(var(--sb) + 14px); width: 72px; height: 72px; transition: opacity .15s; border-radius: 50%; display: grid; place-items: center;
   background: radial-gradient(circle at 50% 40%, #fff6a0, #ff7a20 55%, #b8222a); border: 3px solid #fff; box-shadow: 0 0 22px #ff9a30; animation: pulse .55s infinite; color: #fff; }
-.ultra span { font-size: 30px; line-height: 1; }
-.ultra small { position: absolute; bottom: 8px; font-size: 12px; font-weight: 800; letter-spacing: 1px; text-shadow: 0 1px 0 #000; }
+.ultra span { font-size: 26px; line-height: 1; }
+.ultra small { position: absolute; bottom: 6px; font-size: 11px; font-weight: 800; letter-spacing: 1px; text-shadow: 0 1px 0 #000; }
 .ultra.armed { animation: none; outline: 5px solid #fff; outline-offset: 3px; }
 .opow { display: flex; gap: 3px; background: none !important; }
 .opow i { flex: 1; height: 100%; background: rgba(0,0,0,.35) !important; width: auto !important; }

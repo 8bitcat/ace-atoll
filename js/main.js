@@ -66,9 +66,25 @@ function loop(now) {
   if (M.on) { if (!window.__stopp) tickMatch(dt); } else menuCam(dt);   // __stopp: fryser matchen för butiksbilderna
   tickWorld(dt);
   render();
+  if (M.on) dimButtons();
   requestAnimationFrame(loop);
 }
 requestAnimationFrame(loop);
+
+// knapparna blir genomskinliga när bollens ring eller figuren hamnar bakom dem (rapporten 19 dec)
+const _v = new THREE.Vector3();
+function behind(el, pts) {
+  if (el.hidden) return false;
+  const r = el.getBoundingClientRect();
+  return pts.some(([x, y]) => x > r.left - 14 && x < r.right + 14 && y > r.top - 14 && y < r.bottom + 14);
+}
+function dimButtons() {
+  const pts = [], c = M.pred?.contact, me = M.players?.[0];
+  const toScr = (x, y, z) => { _v.set(x, y, z).project(camera); pts.push([(_v.x + 1) / 2 * innerWidth, (1 - _v.y) / 2 * innerHeight]); };
+  if (c && M.state === 'rally') toScr(c.p.x, 0, c.p.z);
+  if (me) { toScr(me.x, 0.2, me.z); toScr(me.x, 1.6, me.z); }
+  for (const id of ['#btnPower', '#btnUltra']) { const el = $(id); el.classList.toggle('dim', behind(el, pts)); }
+}
 
 // ---------- inmatning i matchen ----------
 const cv = $('#c');
@@ -151,7 +167,7 @@ function modal(html, bind) { $('#modalBody').innerHTML = html; $('#modal').hidde
 const closeModal = () => { $('#modal').hidden = true; };
 function reward(icon, title, text, cb) {
   sfx('reward');
-  modal(`<div class="big-ic">${icon}</div><h2>${esc(title)}</h2><p>${esc(text)}</p><button class="btn go" id="rOk">${t('ok')}</button>`, (b) => b.querySelector('#rOk').addEventListener('click', () => { sfx('click'); closeModal(); cb?.(); }));
+  modal(`<div class="big-ic">${icon}</div><h2>${esc(title)}</h2><p>${esc(text)}</p><button class="btn go" id="rOk">${t('ok')}</button>`, (b) => b.querySelector('#rOk').addEventListener('click', () => { sfx('click'); closeModal(); cb?.(); guideEvent('close'); }));
 }
 
 // ---------- ökartan ----------
@@ -602,11 +618,14 @@ function onEvent(ev, d) {
       updPower();
       break;
     }
-    case 'chalhit': say(d.pts === 3 ? t('bull') : d.pts ? t('hitT') : t('miss'), d.pts ? '+' + d.pts : ''); break;
-    case 'chal': break;
+    case 'chalhit': say(d.pts === 3 ? t('bull') : d.pts ? t('hitT') : t('miss'), d.pts ? '+' + d.pts : ''); chalHud(); break;
+    case 'chal': chalHud(); break;
     case 'over': setTimeout(() => matchOver(d.won), 600); break;
   }
 }
+
+// räknaren i dagens utmaning: poäng och bollar (rapporten 19 dec: stod still på 0 och 0/20)
+function chalHud() { if (!cur?.chal || !M.chal) return; $('#scMe').textContent = M.chal.score; $('#scOp').textContent = ''; $('#scOpName').textContent = `${M.chal.balls}/${M.chal.max}`; }
 
 // ---------- efter matchen ----------
 function matchOver(won) {
@@ -716,14 +735,14 @@ const STEPS = [
   { id: 'upgrade', n: 5, kind: 'click', sel: '#up_power', text: 'gUpgrade', where: 'sheet', ev: 'upgrade' },
   { id: 'closeLocker', n: 5, kind: 'click', sel: '#sx', text: 'gClose', where: 'sheet' },
   { id: 'daily', n: 6, kind: 'click', sel: '#btnDaily', text: 'gDaily', where: 'menu' },
-  { id: 'done', kind: 'next', text: 'gDone', where: 'any' },
+  { id: 'done', kind: 'next', text: 'gDone', where: 'menu' },   // först när gåvan och belöningen är stängda (rapporten 19 dec)
 ];
 let gCur = null, gWaiting = null;
 function guideResume() {
   if (save.guide.done) { $('#guide').hidden = true; return; }
   const s = STEPS[save.guide.step];
   if (!s) return guideFinish();
-  const where = M.on ? 'match' : !$('#sheet').hidden ? 'sheet' : 'menu';
+  const where = M.on ? 'match' : !$('#modal').hidden ? 'modal' : !$('#sheet').hidden ? 'sheet' : 'menu';
   if (s.where !== 'any' && s.where !== where) { $('#guide').hidden = true; gCur = null; return; }
   if (s.waitFor && gWaiting !== s.waitFor) { $('#guide').hidden = true; gCur = null; return; }
   showStep(s);
@@ -735,6 +754,8 @@ function showStep(s) {
   $('#gText').textContent = t(s.text);
   $('#gNum').textContent = s.n ? s.n + '/6' : '';
   $('#gNext').hidden = s.kind !== 'next';
+  $('#gNext').textContent = s.id === 'done' ? t('play') : t('gNext');
+  $('#gSkip').hidden = s.id === 'done';
   hand.classList.toggle('swipe', !!s.swipe);
   g.classList.toggle('block', s.kind !== 'event');
   if (s.sel) {

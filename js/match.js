@@ -462,9 +462,10 @@ export function tickMatch(rdt) {
     camera.position.lerp(tmp.set(cx, 2.4 + k * 0.5, cz), Math.min(1, rdt * 7));
     camera.lookAt(P.x, 1.3, P.z);
   } else {
-    const cx = me.x * 0.3, cz = L + 11.5 + Math.max(0, me.z - L) * 0.7;
-    camera.position.lerp(tmp.set(cx, 12.5, cz), Math.min(1, rdt * 4));
-    camera.lookAt(me.x * 0.12, 0, 1.6 + Math.max(0, me.z - L) * 0.5);
+    // kameran följer figuren i sidled så att den alltid syns (rapporten 19 dec: 0,3 × tappade figuren vid breda bollar)
+    const cx = me.x * 0.78, cz = L + 11.5 + Math.max(0, me.z - L) * 0.7;
+    camera.position.lerp(tmp.set(cx, 12.5, cz), Math.min(1, rdt * 6));
+    camera.lookAt(camera.position.x * 0.7, 0, 1.6 + Math.max(0, me.z - L) * 0.5);
   }
   applyShake(camera, rdt);
   // fantombollen syns inte mitt i flygningen

@@ -95,7 +95,7 @@ async function skickaAlla(env, hub, lista) {
 }
 
 // ---------- Workern ----------
-const VAGAR = new Set(['/registrera', '/token', '/van/lagg-till', '/van/ta-bort', '/van/lista', '/inne', '/bjud', '/present', '/brevlada', '/forsta-vinst', '/spok/spara', '/spok/hamta', '/liga/spara', '/liga/hamta']);
+const VAGAR = new Set(['/registrera', '/token', '/van/lagg-till', '/van/ta-bort', '/van/lista', '/inne', '/bjud', '/present', '/brevlada', '/forsta-vinst', '/spok/spara', '/spok/hamta', '/liga/spara', '/liga/hamta', '/profil/spara']);
 
 export default {
   async fetch(req, env, ctx) {
@@ -179,6 +179,7 @@ export class Hub extends DurableObject {
       CREATE INDEX IF NOT EXISTS bjudlogg_kod ON bjudlogg (kod, t);
       CREATE TABLE IF NOT EXISTS spok (kod TEXT NOT NULL, bana TEXT NOT NULL, tid REAL NOT NULL, data TEXT NOT NULL, t INTEGER NOT NULL, PRIMARY KEY (kod, bana));
       CREATE TABLE IF NOT EXISTS liga (kod TEXT NOT NULL, vecka TEXT NOT NULL, poang INTEGER NOT NULL, div INTEGER NOT NULL, t INTEGER NOT NULL, PRIMARY KEY (kod, vecka));
+      CREATE TABLE IF NOT EXISTS profil (kod TEXT PRIMARY KEY, data TEXT NOT NULL, t INTEGER NOT NULL);
     `);
   }
 
@@ -254,13 +255,28 @@ export class Hub extends DurableObject {
       }
 
       case '/van/lista': {
-        const vanner = this.rader('SELECT s.kod, s.namn, s.inne_t, s.rum, s.bana FROM vanner v JOIN spelare s ON s.kod = v.b WHERE v.a = ?', mig)
+        const vanner = this.rader('SELECT s.kod, s.namn, s.inne_t, s.rum, s.bana, p.data AS profil FROM vanner v JOIN spelare s ON s.kod = v.b LEFT JOIN profil p ON p.kod = s.kod WHERE v.a = ?', mig)
           .map((s) => {
             const inne = !!s.inne_t && nu - s.inne_t < INNE_S * 1000;
-            return { kod: s.kod, namn: s.namn, inne, rum: inne ? s.rum || null : null, bana: inne ? s.bana || null : null };
+            let profil = null; try { profil = s.profil ? JSON.parse(s.profil) : null; } catch { /* trasig rad */ }
+            return { kod: s.kod, namn: s.namn, inne, rum: inne ? s.rum || null : null, bana: inne ? s.bana || null : null, profil };
           })
           .sort((a, b) => (b.inne - a.inne) || a.namn.localeCompare(b.namn, 'sv'));
         return ok({ vanner });
+      }
+
+      case '/profil/spara': {
+        // vänmatchen (rapportens s4): spelarens hjälte, design, racket och uppgraderingar, så att vänner kan möta den
+        // som ett datorstyrt spöke. Bara kända fält med korta värden sparas.
+        const p = d.profil && typeof d.profil === 'object' ? d.profil : null;
+        if (!p) return fel('ogiltig profil');
+        const id = (v) => String(v || '').toLowerCase().replace(/[^a-z0-9]/g, '').slice(0, 16);
+        const tal = (v, max) => Math.max(0, Math.min(max, Math.round(Number(v) || 0)));
+        const u = p.ups || {};
+        const ren2 = { hjalte: id(p.hjalte), design: tal(p.design, 9), racket: id(p.racket), ups: { power: tal(u.power, 10), control: tal(u.control, 10), speed: tal(u.speed, 10) }, niva: tal(p.niva, 99), vunna: tal(p.vunna, 999999) };
+        if (!ren2.hjalte) return fel('ogiltig profil');
+        this.sql.exec('INSERT OR REPLACE INTO profil (kod, data, t) VALUES (?, ?, ?)', mig, JSON.stringify(ren2), nu);
+        return ok({ profil: ren2 });
       }
 
       case '/inne': {
@@ -417,7 +433,7 @@ export class Hub extends DurableObject {
     if (!koder.length) return { borttagna: 0 };
     const q = koder.map(() => '?').join(', ');
     const n = this.rad(`SELECT COUNT(*) AS n FROM spelare WHERE kod IN (${q})`, ...koder).n;
-    for (const tab of ['tokens', 'brevlada', 'bjudlogg', 'spok', 'liga', 'spelare']) this.sql.exec(`DELETE FROM ${tab} WHERE kod IN (${q})`, ...koder);
+    for (const tab of ['tokens', 'brevlada', 'bjudlogg', 'spok', 'liga', 'profil', 'spelare']) this.sql.exec(`DELETE FROM ${tab} WHERE kod IN (${q})`, ...koder);
     this.sql.exec(`DELETE FROM brevlada WHERE fran IN (${q})`, ...koder);
     this.sql.exec(`DELETE FROM vanner WHERE a IN (${q}) OR b IN (${q})`, ...koder, ...koder);
     this.sql.exec(`DELETE FROM sparr WHERE fran IN (${q}) OR till IN (${q})`, ...koder, ...koder);

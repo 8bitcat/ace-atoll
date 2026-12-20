@@ -77,6 +77,13 @@ upp till 8 vänner med poäng den veckan och datortomtar. Servern sparar bara po
   `{vanner:[{kod, namn, poang, div}], jag:{poang, div} | null}`.
 - 400 vid ogiltig vecka, poäng eller division. Rader äldre än 60 dagar städas bort. `/test/stada` tar också bort testspelarnas rader.
 
+## Vänmatch (`/profil/spara`, Poly Rackets s4, 20 dec)
+
+- `POST /profil/spara {hemlig, profil:{hjalte, design, racket, ups:{power, control, speed}, niva, vunna}}` – spelarens
+  hjälte och utrustning, så att vänner kan möta den som ett datorstyrt spöke. Bara de fälten sparas (id: a–z 0–9, högst
+  16 tecken; tal kapas). Svar `{profil}`. 400 vid saknad profil eller hjälte.
+- `/van/lista` ger varje vän fältet `profil` (objektet ovan eller `null`).
+
 ## Relä för rummen (oförändrat, `js/net.js`)
 
 `wss://santasurfer.8bitcat.io/rum/ABCD?namn=Carl` (fyra versaler A–Z). En Durable Object per rumskod, högst 8 spelare

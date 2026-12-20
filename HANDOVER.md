@@ -1,72 +1,58 @@
-# Överlämning – Poly Racket: Island Tennis (17 dec 2026, uppdaterad 20 dec)
+# Överlämning – Poly Racket: Island Tennis (20 dec 2026)
 
-## Läget nu (20 dec)
-- **1.0 bygge 3 väntar fortfarande på App Review** (WAITING_FOR_REVIEW, AFTER_APPROVAL, inskick `62ef4b80`) med de 6 köpen.
-- **Rapportvalen är byggda och committade, men inget är publicerat** (37/39 klara, p1 och p6 väntar på Apple):
-  - Till självuppdatering efter 1.0: s3 hjältenivåer (`2a54f87`), s4 vänmatch (`e27c52c`), s5 Isfjorden (`89ce8bb`),
-    s6 väder (`6bc2521`), s7 träningsplanen (`8f17ba4`), s8 dubbel (`cf8e382`).
-  - Till bygge 1.1: s9 Game Center (`2fbb8d4`) och p7 Mästarpaketet (`fe93d56`).
-- **Inget är pushat.** `main` ligger 15+ commits före origin. App Store-läget: ingen självuppdatering medan 1.0 granskas.
-- **App-id:t:** Poly Racket är `6848499832`. 6846996020 är Hollowmere. asc-ny-version.mjs hade fel id, och det är rättat.
-- Ingen vakt eller loop körs. Bara den här sessionen arbetar med appen (inte curried-parasol eller toasty-marble).
-
-## När 1.0 är READY_FOR_SALE – i den här ordningen
-1. **Självuppdateringen (s3–s9 och p7 i JS):** `node tools/slapp.mjs 1.0.1 "Hjältenivåer, vänmatch, Isfjorden, väder, träningsplan och dubbel"`
-   (committar, taggar och pushar). Mästarpaketet och Game Center-knapparna syns inte i 1.0: köpet saknar pris tills det är
-   godkänt, och knapparna visas först när Game Center har loggat in, vilket kräver entitlementen i 1.1.
-2. **Version 1.1:** `node app/tools/asc-ny-version.mjs 1.1`.
-   - Butikstexterna ska nämna 5 öar och 21 rivaler, dubbel, träningsplanen och Game Center (15 språk, `app/store/sprak/`).
-   - Bygg: `wsl.exe -d Ubuntu -- bash /mnt/d/GamesProjects/mobilfabriken/ios-linux/bygg.sh ace 1.1`.
-     Entitlementen `com.apple.developer.game-center` är tillbaka, och App Store-profilen har den redan.
-   - När bygget är VALID: `asc-testflight.mjs --bundle io.eightbitcat.aceatoll`, och Carl ska stå som ACCEPTED/INSTALLED.
-   - Kör likhetskollen, APPLE-FEL.md och grundreglerna.
-   - **Game Center före inskick** (annars 409 BUILD_INDICATES_GAME_CENTER_ENABLED): `node app/tools/asc-gamecenter.mjs koppla 1.1`.
-   - Skicka in med Mästarpaketet (`masterpack`, 6849877130, READY_TO_SUBMIT) som inAppPurchaseVersion i samma reviewSubmission:
-     `node app/tools/asc-app.mjs skicka`.
-3. **p1:** köp Startpaketet i TestFlight-sandlådan och kolla `kop_fel` i stats första dagen efter släppet.
-   `framsteg.mjs --klar p1`.
-4. **p6:** PPO-test med ULTRA-bilden först och undertiteln «9 hjältar · superslag · 16 rivaler». `--klar p6`.
+## Läget nu
+- **1.0 bygge 3 väntar på App Review** (WAITING_FOR_REVIEW, AFTER_APPROVAL, inskick `62ef4b80`) med de 6 köpen.
+  Tornet väcker sessionen när Apples läge ändras.
+- **Inget arbete pågår.** Ingen vakt, loop eller bakgrundsjobb körs, och inget ligger i byggkön eller på grafikkortet.
+- **Rapportvalen: 37/39 klara**, men inget är publicerat. p1 och p6 väntar på att 1.0 släpps.
+- **Inget är pushat.** `main` ligger 21 commits före origin. App Store-läget: ingen självuppdatering medan 1.0 granskas.
+- Poly Racket har app-id `6848499832`. 6846996020 är Hollowmere: det id:t låg fel i asc-ny-version.mjs och är rättat 20 dec.
+- Bara den här appens session arbetar med appen (inte curried-parasol eller toasty-marble).
 
 ## Klart
-- Spelet: three.js low poly, 15 språk, guide i 6 steg, köp, notiser, liga och vänner via servern, stats8 och flerspel8.
-- App Store Connect:
-  - Texter och butiksbilder på 15 språk, 180 bilder, och granskningsfilm.
-  - 4+, gratis, 174 länder (utan Kina), kategori Sport och Casual.
-- App Privacy: 6 rader publicerade, statistik inräknad.
-- Köpen: 6 köp med status READY_TO_SUBMIT, var och en med granskningsbild och anteckning, och alla skickade med 1.0.
-  - allt $24.99
-  - starter $1.99
-  - coins_s $0.99
-  - coins_m $4.99
-  - coins_l $19.99
-  - double $3.99
-- Servern `aceatoll.8bitcat.io` (Cloudflare Worker) är deployad och svarar `{"tjanst":"Poly Racket"}`.
-- Självuppdatering via version.json på GitHub Pages (`8bitcat.github.io/ace-atoll`).
-- Namnbytet till «Poly Racket: Island Tennis» är gjort överallt. Bundle `io.eightbitcat.aceatoll` och servern har kvar sina gamla namn.
-- `kontrolltorn/sessioner.json` har nycklar för de gamla och nya namnen.
+- **Till självuppdatering efter 1.0** (committat, inte publicerat):
+  - s3 hjältenivåer 1–10 med jubel, bollspår och guldversion (`2a54f87`)
+  - s4 vänmatch mot en väns hjälte som spöke, 100 mynt per vän och dag (`e27c52c`)
+  - s5 Isfjorden, femte ön, fem rivaler och isbana (`89ce8bb`)
+  - s6 vind på Stormtoppen och regn på Korallrevet (`6bc2521`)
+  - s7 träningsplanen för serve, lobb och stoppboll med stjärnor (`8f17ba4`)
+  - s8 dubbel med datorpartner som har eget ULTRA (`cf8e382`)
+- **Till bygge 1.1:**
+  - s9 Game Center (`2fbb8d4`): topplistorna `aceatoll.lb.dailychallenge` och `aceatoll.lb.islandcup` är skapade i ASC
+    (15 språk). Entitlementen är tillbaka i App.entitlements, och App Store-profilen har game-center.
+  - p7 Mästarpaketet (`fe93d56`): `io.eightbitcat.aceatoll.masterpack` (6849877130), $4.99 (samma pris som spelets butik),
+    READY_TO_SUBMIT, 15 språk, 174 länder utan Kina, egen granskningsbild. Det syns i appen först när App Store gett ett pris.
+- Tidigare: spelet, 15 språk, guide, 6 köp, servern `aceatoll.8bitcat.io`, självuppdatering via GitHub Pages och butikssidan.
 
 ## Väntar på
-- **Apple (App Review)** för 1.0 och de 6 köpen. Tornet väcker sessionen när läget ändras. Se «När 1.0 är READY_FOR_SALE» ovan.
+- **Apple:** granskningen av 1.0 och de 6 köpen. Inget väntar på byggkön eller grafikkortet.
 
 ## Nästa steg när du väcks
-- **Godkänd:** releasen sker automatiskt (AFTER_APPROVAL). Följ sedan stegen under «När 1.0 är READY_FOR_SALE».
-  - Kontrollera att versionen står som READY_FOR_SALE och köpen som APPROVED.
-  - Skicka `klart.mjs --typ slappt`.
-- **Avvisad:** läs Apples meddelande i Resolution Center via ASC API.
-  - Rätta felet och lägg en rad i `D:\GamesProjects\APPLE-FEL.md`.
-  - Bygg nästa bygge: `bygg.sh ace 1.0`, eller `jobb.mjs` med `--utan-stoppvakt --bygge 4` (kör med `MSYS_NO_PATHCONV=1` från Git Bash, annars blir /mnt/d fel).
-  - Skicka in igen med `node app/tools/asc-app.mjs skicka`.
-  - Om Apple vill ha en film från en riktig iPhone (granskningsfilmen är inspelad i webbläsaren): be Carl spela in en kort film från TestFlight.
-- **Efter 1.0 (versionsuppdatering eller självuppdatering):**
-  - AI-ljud (musik och effekter) som ett jobb i grafikkortets kö, levererat via självuppdatering. Jobbskriptet är inte skrivet.
-  - Bonuspunkterna: In-App Events och notisen «vi saknar dig». Game Center ligger i 1.1 (s9), och PPO är p6.
+**1.0 godkänd (READY_FOR_SALE):**
+1. Självuppdateringen: `node tools/slapp.mjs 1.0.1 "Hjältenivåer, vänmatch, Isfjorden, väder, träningsplan och dubbel"`.
+   Kommandot committar, taggar och pushar. Skicka `klart.mjs --typ slappt`.
+2. Version 1.1: `node app/tools/asc-ny-version.mjs 1.1`.
+   - Butikstexterna ska nämna 5 öar och 21 rivaler, dubbel, träningsplanen och Game Center (15 språk, `app/store/sprak/`).
+   - Bygg: `wsl.exe -d Ubuntu -- bash /mnt/d/GamesProjects/mobilfabriken/ios-linux/bygg.sh ace 1.1`.
+   - När bygget är VALID: `node app/tools/asc-testflight.mjs --bundle io.eightbitcat.aceatoll`. Carl ska stå som ACCEPTED eller INSTALLED.
+   - Gå igenom likhetskollen, APPLE-FEL.md och grundreglerna.
+   - `node app/tools/asc-gamecenter.mjs koppla 1.1` FÖRE inskick (annars 409 BUILD_INDICATES_GAME_CENTER_ENABLED).
+   - `node app/tools/asc-app.mjs skicka` med masterpack som inAppPurchaseVersion i samma reviewSubmission.
+3. p1: köp Startpaketet i TestFlight-sandlådan och kolla `kop_fel` första dagen efter släppet, sedan `framsteg.mjs --klar p1`.
+4. p6: PPO-test med ULTRA-bilden först och undertiteln «9 hjältar · superslag · 16 rivaler», sedan `--klar p6`.
+
+**1.0 avvisad:**
+- Läs Apples meddelande via ASC API och rätta felet. Skriv en rad i `D:\GamesProjects\APPLE-FEL.md`.
+- Bygg på nytt med `bygg.sh ace 1.0` och skicka in med `asc-app.mjs skicka`.
+- Ett nytt 1.0-bygge får med Game Center-entitlementen. Koppla därför Game Center till 1.0 först
+  (`asc-gamecenter.mjs koppla 1.0`), eller ta bort entitlementen ur App.entitlements för det bygget.
 
 ## Öppna frågor
-- Inga till Carl. Alla val gjordes enligt rekommendationen, och de står i BESLUT.md.
+- Inga till Carl. Alla val följer rekommendationen och står i BESLUT.md.
 
 ## Bevis
-- `BESLUT.md`: alla beslut, inklusive raden om inskicket.
-- Granskningsfilm och granskningsbild: `app/store/granskningsfilm.mp4` och `app/store/iap/granskning.jpg`.
-- Butikstexter: `app/store/sprak/`, `app/appstore-en.md` och `app/appstore.md`.
-- Commits: `58c2817` (inskick) och `2c2aa68` (namnbyte). Allt är pushat till `github.com/8bitcat/ace-atoll`.
-- Verktygen: `app/tools/asc-app.mjs`, `asc-iap.mjs`, `apple-privacy.rb` och `ios-linux/` (varianten `ace`).
+- BESLUT.md har en rad per del (s3–s9, p7), plus raderna om app-id-felet och hjältesidans z-index.
+- Skärmbilder från proven ligger i `shots/` (s3–s9, p7). Alla prov gav «fel: inga».
+- Granskningsbilder: `app/store/iap/granskning.jpg` och `app/store/iap/granskning-masterpack.jpg`.
+- Verktyg i `app/tools/`: `asc-app.mjs`, `asc-iap.mjs`, `asc-gamecenter.mjs`, `asc-ny-version.mjs`, `asc-testflight.mjs`, och `ios-linux/` (varianten `ace`).
+- Commits `2a54f87` … `fe93d56` och den här överlämningen.

@@ -361,4 +361,10 @@ export default {
   hUp: "{h} osiąga poziom {n}!",
   sk_champ: "Złoty bohater",
   hNeed10: "Osiągnij poziom 10 z {h}",
+  fvPlay: "Mecz",
+  fvRec: "Ty {w}–{l}",
+  fvT: "Mecz z przyjacielem",
+  fvD: "⚔️ Graj przeciw bohaterom przyjaciół – z ich rakietą i ulepszeniami, sterowanym przez komputer.",
+  fvWon: "Pokonałeś: {n}! +{c} monet",
+  fvDaily: "Wygrana z przyjacielem daje {c} monet raz dziennie za każdego przyjaciela.",
 };

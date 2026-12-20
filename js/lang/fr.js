@@ -361,4 +361,10 @@ export default {
   hUp: "{h} atteint le niveau {n} !",
   sk_champ: "Or héros",
   hNeed10: "Atteins le niveau 10 avec {h}",
+  fvPlay: "Match",
+  fvRec: "Toi {w}–{l}",
+  fvT: "Match entre amis",
+  fvD: "⚔️ Affronte les héros de tes amis, avec leur raquette et leurs améliorations, joués par l'ordinateur.",
+  fvWon: "Tu as battu {n} ! +{c} pièces",
+  fvDaily: "Battre un ami rapporte {c} pièces une fois par jour et par ami.",
 };

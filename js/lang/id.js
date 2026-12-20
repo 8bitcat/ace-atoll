@@ -361,4 +361,10 @@ export default {
   hUp: "{h} mencapai level {n}!",
   sk_champ: "Emas pahlawan",
   hNeed10: "Capai level 10 dengan {h}",
+  fvPlay: "Tanding",
+  fvRec: "Kamu {w}–{l}",
+  fvT: "Tanding teman",
+  fvD: "⚔️ Lawan pahlawan temanmu – dengan raket dan peningkatan mereka, dikendalikan komputer.",
+  fvWon: "Kamu mengalahkan {n}! +{c} koin",
+  fvDaily: "Menang melawan teman memberi {c} koin sekali sehari per teman.",
 };

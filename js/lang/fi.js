@@ -361,4 +361,10 @@ export default {
   hUp: "{h} nousi tasolle {n}!",
   sk_champ: "Sankarikulta",
   hNeed10: "Nouse tasolle 10 hahmolla {h}",
+  fvPlay: "Ottelu",
+  fvRec: "Sinä {w}–{l}",
+  fvT: "Kaveriottelu",
+  fvD: "⚔️ Pelaa kavereidesi sankareita vastaan – heidän mailallaan ja päivityksillään, tietokoneen ohjaamina.",
+  fvWon: "Voitit pelaajan {n}! +{c} kolikkoa",
+  fvDaily: "Voitto kaverista antaa {c} kolikkoa kerran päivässä kaveria kohden.",
 };

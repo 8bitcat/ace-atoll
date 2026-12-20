@@ -361,4 +361,10 @@ export default {
   hUp: "{h} erreicht Stufe {n}!",
   sk_champ: "Heldengold",
   hNeed10: "Erreiche Stufe 10 mit {h}",
+  fvPlay: "Match",
+  fvRec: "Du {w}–{l}",
+  fvT: "Freundesmatch",
+  fvD: "⚔️ Spiel gegen die Helden deiner Freunde – mit ihrem Schläger und ihren Upgrades, gesteuert vom Computer.",
+  fvWon: "Du hast {n} besiegt! +{c} Münzen",
+  fvDaily: "Ein Sieg gegen einen Freund bringt einmal am Tag pro Freund {c} Münzen.",
 };

@@ -361,4 +361,10 @@ export default {
   hUp: "{h} {n}. seviyeye ulaştı!",
   sk_champ: "Kahraman altını",
   hNeed10: "{h} ile 10. seviyeye ulaş",
+  fvPlay: "Maç",
+  fvRec: "Sen {w}–{l}",
+  fvT: "Arkadaş maçı",
+  fvD: "⚔️ Arkadaşlarının kahramanlarına karşı oyna – raketleri ve geliştirmeleriyle, bilgisayar yönetir.",
+  fvWon: "{n} adlı arkadaşını yendin! +{c} altın",
+  fvDaily: "Bir arkadaşı yenmek, arkadaş başına günde bir kez {c} altın verir.",
 };

@@ -15,7 +15,7 @@ import { initAudio, sfx, playMusic, setSound, setMusic, duckMusic } from './audi
 import { t, LANG, LANGS, LANG_NAMES } from './i18n.js';
 import { buy, restore, canBuy, priceText, startShop, shopOpened } from './shop.js';
 import { startNotify, askOnce, shouldAsk, friendPush, schedule } from './notify.js';
-import { V as FR, startFriends, addFriend, removeFriend, gift, takeMail, mailbox, firstWin, rename, chalSave, chalFetch, list as friendList } from './friends.js';
+import { V as FR, startFriends, addFriend, removeFriend, gift, takeMail, mailbox, firstWin, rename, chalSave, chalFetch, profileSave, list as friendList } from './friends.js';
 import { happyMoment } from './rate.js';
 import { startaAppuppdatering } from './appupdate.js';
 import { VERSION, APP_STORE_ID, BUNDLE, STATS_APP } from './config.js';
@@ -119,6 +119,7 @@ const hint = (s) => { $('#hint').textContent = s || ''; };
 // ---------- startskärmen ----------
 function showMenu() {
   inMenu = true;
+  syncProfile();
   $('#hud').hidden = true; $('#menu').hidden = false;
   playMusic('menu');
   buildMenuScene();
@@ -492,11 +493,18 @@ function openMissions() {
 function openFriends() {
   const mail = takeMail();
   if (mail.length) { const c = mail.reduce((a, m) => a + (m.coins | 0), 0); if (c) { addCoins(c, true); sfx('coin'); toast(t('giftGot', { c })); } }
-  const list = FR.friends.map((f) => `<div class="card"><span class="ic">${f.inne ? '🟢' : '⚪'}</span><span class="tx"><b>${esc(f.namn)}</b><small>${f.inne ? t('playingNow') : t('offlineNow')} · ${esc(f.kod)}</small></span><button class="btn sun tiny" data-g="${esc(f.kod)}">🎁 100</button></div>`).join('');
+  const list = FR.friends.map((f) => {
+    // vänmatchen (s4): vännens hjälte som spöke, och ställningen mellan er
+    const p = ghostChar(f), vs = save.vs[f.kod], lead = vs && vs.w > vs.l;
+    const info = p ? `<small class="fvh">${esc(CHAR_NAMES[p.c.id])}${p.c.hero ? ' · ' + t('hLvl', { n: p.lvl }) : ''}${vs ? ` · ${lead ? '👑 ' : ''}${t('fvRec', { w: vs.w, l: vs.l })}` : ''}</small>` : '';
+    return `<div class="card"><span class="ic">${f.inne ? '🟢' : '⚪'}</span><span class="tx"><b>${esc(f.namn)}${lead ? ' 👑' : ''}</b><small>${f.inne ? t('playingNow') : t('offlineNow')} · ${esc(f.kod)}</small>${info}</span>`
+      + `${p ? `<button class="btn go tiny" data-v="${esc(f.kod)}">⚔️ ${t('fvPlay')}</button>` : ''}<button class="btn sun tiny" data-g="${esc(f.kod)}">🎁 100</button></div>`;
+  }).join('');
   const html = `<div class="card hl"><span class="ic">🎾</span><span class="tx"><b>${t('yourCode')}: ${esc(FR.code || '…')}</b><small>${t('yourName')}: ${esc(save.name)}</small></span><button class="btn sea tiny" id="share">${t('share')}</button></div>
     ${FR.online || FR.code ? '' : `<p class="fine">${t('noServer')}</p>`}
     <div style="display:flex;gap:8px;margin:10px 0"><input class="code" id="fcode" maxlength="6" placeholder="${t('friendCode')}"><button class="btn go" id="fadd">${t('add')}</button></div>
     <h3>${t('yourFriends')}</h3>${list || `<p class="fine">${t('noFriends')}</p>`}
+    ${list && FR.friends.some(ghostChar) ? `<p class="fine">${t('fvD')}</p>` : ''}
     <div style="text-align:center;margin-top:10px"><button class="btn ghost tiny" id="fname">✏️ ${t('changeName')}</button></div>`;
   sheet(t('tFriends'), html, (b) => {
     b.querySelector('#share').addEventListener('click', () => { sfx('click'); window.flerspel8?.dela({ id: APP_STORE_ID, text: t('shareText', { c: FR.code || '' }) }); });
@@ -506,6 +514,7 @@ function openFriends() {
       if (f) { toast(t('friendAdded', { n: f.namn })); openFriends(); } else toast(FR.error === 'DET ÄR DIN EGEN KOD' ? t('ownCode') : t('notFound'));
     });
     b.querySelectorAll('[data-g]').forEach((x) => x.addEventListener('click', async () => { sfx('click'); const ok = await gift(x.dataset.g); toast(ok ? t('giftSent') : t('giftLater')); }));
+    b.querySelectorAll('[data-v]').forEach((x) => x.addEventListener('click', () => { const f = FR.friends.find((v) => v.kod === x.dataset.v); if (!f) return; sfx('open'); $('#sheet').hidden = true; playFriend(f); }));
     b.querySelector('#fname').addEventListener('click', () => {
       const n = prompt(t('changeName'), save.name);
       if (n && n.trim()) { save.name = n.trim().slice(0, 16); persist(); rename(); openFriends(); }
@@ -650,6 +659,73 @@ function masterOver(c, won, streak) {
   if (won && gold?.edge >= 0) cheerMoment('mastare');
 }
 
+// ---------- vänmatchen: en väns hjälte som datorstyrt spöke (rapporten 19 dec, s4) ----------
+const FV_COINS = 100, FV_AGAIN = 20;                      // vinst: 100 mynt första gången per vän och dag, sedan 20
+// vännens profil från servern → { c (CHARS-post), lvl, p } eller null
+function ghostChar(f) {
+  const p = f?.profil, c = p && CHARS.find((x) => x.id === p.hjalte);
+  return c ? { c, lvl: Math.max(1, Math.min(10, p.niva | 0 || 1)), p } : null;
+}
+// rivalens värden ur vännens hjälte (1–5), racket (1–5), uppgraderingar (0–10) och hjältenivå (1–10)
+function ghostRival(f) {
+  const { c, lvl, p } = ghostChar(f), rk = RACKETS.find((x) => x.id === p.racket) || RACKETS[0], u = p.ups || {};
+  const v = (x) => Math.max(0.2, Math.min(0.92, x));
+  const id = 'v_' + f.kod;
+  RIVAL_NAMES[id] = f.namn;
+  // ön: vännens kod väljer en av de öppna öarna, så att olika vänner spelas på olika banor
+  const open = ISLANDS.map((_, i) => i).filter((i) => islandOpen(i));
+  const island = open[[...f.kod].reduce((a, ch) => a + ch.charCodeAt(0), 0) % open.length] || 0;
+  return {
+    id, ghost: true, kod: f.kod, island, to: 5, coins: FV_COINS,
+    hero: c.hero, sp: c.sp, gear: c.gear, gc: c.gc || rk.col, skin: c.hero ? p.design | 0 : 0, racketDef: rk,
+    spd: v(0.35 + (c.spd - 1) * 0.09 + (u.speed | 0) * 0.02), pow: v(0.3 + (c.pow - 1) * 0.06 + (rk.pow - 1) * 0.05 + (u.power | 0) * 0.02),
+    acc: v(0.45 + (c.ctl - 1) * 0.05 + (rk.ctl - 1) * 0.04 + (u.control | 0) * 0.02), smart: v(0.4 + lvl * 0.035), lob: 0.3, drop: 0.25,
+    special: rk.special, ultra: c.ultra,
+  };
+}
+function playFriend(f) {
+  if (!ghostChar(f)) return;
+  st8('vanmatch');
+  playRival(ghostRival(f), false, { friend: f.kod });
+}
+function friendOver(c, won, streak) {
+  const r = c.r, sc = M.score, kod = r.kod;
+  const vs = save.vs[kod] || (save.vs[kod] = { w: 0, l: 0, day: '' });
+  let coins;
+  if (won) {
+    save.wins++; missionEvent('win'); vs.w++;
+    coins = vs.day === today() ? FV_AGAIN : FV_COINS; vs.day = today();
+    st8('vanmatch_vunnen');
+  } else { vs.l++; coins = 10; st8('vanmatch_forlust'); }
+  coins += M.stats.perfect * 4;
+  const xp = 20 + sc[0] * 4 + (won ? 25 : 0);
+  const got = addCoins(coins), lv = addXp(xp), hg = heroGain(xp);
+  persist();
+  sfx(won ? 'win' : 'lose');
+  modal(`<div class="big-ic">${won ? '🏆' : '👻'}</div><h2>${won ? t('youWon') : t('youLost')}</h2>
+    <p class="res-cup">⚔️ ${esc(t('fvT'))}</p>
+    <p><b>${sc[0]} – ${sc[1]}</b> ${t('vs')} ${esc(RIVAL_NAMES[r.id])}</p>
+    <p class="res-gain"><i class="coin fly"></i> +<b id="rCoins">0</b> · ★ +<b id="rXp">0</b> xp${doubleCoins() ? ' · ×2' : ''}</p>
+    ${hg}<div class="card ${won ? 'hl' : ''}"><span class="ic">${vs.w > vs.l ? '👑' : '⚔️'}</span><span class="tx"><b>${esc(t('fvRec', { w: vs.w, l: vs.l }))}</b><small>${esc(won && coins >= FV_COINS ? t('fvWon', { n: RIVAL_NAMES[r.id], c: FV_COINS }) : t('fvDaily', { c: FV_COINS }))}</small></span></div>
+    ${lv ? `<div class="card hl"><span class="ic">★</span><span class="tx"><b>${esc(t('lvUp', { n: save.plv }))}</b></span></div>` : ''}
+    <div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap"><button class="btn ghost" id="rMenu">${t('menu')}</button>
+    <button class="btn sea" id="fvList">👥 ${t('tFriends')}</button><button class="btn go" id="rAgain">${t('again')}</button></div>`, (b) => {
+    countUp(b, got, xp, 0);
+    b.querySelector('#rMenu').addEventListener('click', () => { sfx('click'); closeModal(); afterMatch(won, false); });
+    b.querySelector('#fvList').addEventListener('click', () => { sfx('open'); closeModal(); if (!afterMatch(won, false, true)) { showMenu(); openFriends(); } });
+    b.querySelector('#rAgain').addEventListener('click', () => { sfx('click'); closeModal(); const f = FR.friends.find((v) => v.kod === kod); if (!afterMatch(won, false, true)) { if (f) playFriend(f); else showMenu(); } });
+  });
+}
+// spelarens egen profil upp till servern när hjälte, design, racket, uppgraderingar eller nivå ändrats
+function syncProfile() {
+  if (!FR.code) return;
+  const c = curChar();
+  const p = { hjalte: c.id, design: curSkin(c.id), racket: curRacket().id, ups: { ...save.ups }, niva: c.hero ? heroLevel(c.id).lvl : 1, vunna: save.wins };
+  const key = JSON.stringify({ ...p, vunna: 0 });
+  if (key === save.profSent && Date.now() - (save.profT || 0) < 864e5) return;
+  profileSave(p).then((j) => { if (j) { save.profSent = key; save.profT = Date.now(); persist(); } });
+}
+
 // ---------- inställningar ----------
 function renderToggles(el) {
   const items = [['sound', t('sound'), save.sound], ['music', t('music'), save.music]];
@@ -721,11 +797,11 @@ function playRival(r, quick = false, x = {}) {
   inMenu = false;
   for (const o of menuObjs) scene.remove(o); menuObjs = [];
   const tut = !save.guide.done && save.matches === 0 && r.idx === 0 && x.cup == null;
-  cur = { r, quick, chal: false, tut, cup: x.cup ?? null, island: x.island, master: !!x.master };
+  cur = { r, quick, chal: false, tut, cup: x.cup ?? null, island: x.island, master: !!x.master, friend: x.friend || null };
   hudFor(CHAR_NAMES[curChar().id], RIVAL_NAMES[r.id], t('firstToShort', { n: r.to }));
   $('#oppPower').hidden = !r.special;
   playMusic(r.boss || x.cup === 2 || x.master ? 'boss' : 'match');
-  startMatch({ rival: r, racket: curRacket(), ups: save.ups, char: curChar(), skin: curSkin(), mode: quick ? 'quick' : x.cup != null ? 'cup' : x.master ? 'master' : 'career', tutorial: tut, island: cur.island ?? r.island, edge: goldEdges() > 0, perks: matchPerks(), on: onEvent });
+  startMatch({ rival: r, racket: curRacket(), ups: save.ups, char: curChar(), skin: curSkin(), mode: quick ? 'quick' : x.cup != null ? 'cup' : x.master ? 'master' : x.friend ? 'friend' : 'career', tutorial: tut, island: cur.island ?? r.island, edge: goldEdges() > 0, perks: matchPerks(), on: onEvent });
   setPowerIcons();
   if (save.matches === 0) st8('forsta_match');
 }
@@ -881,6 +957,7 @@ function matchOver(won) {
   if (c.chal) return chalOver(streak);
   if (c.cup != null) return cupOver(c, won, streak);
   if (c.master) return masterOver(c, won, streak);
+  if (c.friend) return friendOver(c, won, streak);
   const r = c.r, sc = M.score;
   let stars = 0, coins = 0, xp = 20 + sc[0] * 4, firstBeat = false;
   if (won) {
@@ -1088,10 +1165,10 @@ startNotify((data) => {
   if (M.on) return;
   if (o === 'daily') openDaily(); else if (o === 'challenge') openChallenge(); else if (o === 'brevlada') openFriends();
 });
-startFriends({ name: () => save.name }).then(() => { mailbox().then(updateMenu); updateMenu(); }).catch(() => {});
+startFriends({ name: () => save.name }).then(() => { mailbox().then(updateMenu); updateMenu(); syncProfile(); }).catch(() => {});
 
 // testkrok för proven (Playwright)
-window.__aa = { save, M, playRival, openCup, playCup, cupDef, cupState, masterRival, heroLevel, openHeroes, RIVALS, showMenu, openShop, openLocker, openMap, openDaily, openMissions, openFriends, openSettings, openChallenge, openMore, guideFinish, matchOver, camera };
+window.__aa = { save, M, FR, playFriend, ghostRival, playRival, openCup, playCup, cupDef, cupState, masterRival, heroLevel, openHeroes, RIVALS, showMenu, openShop, openLocker, openMap, openDaily, openMissions, openFriends, openSettings, openChallenge, openMore, guideFinish, matchOver, camera };
 
 setTimeout(() => { $('#boot').classList.add('off'); setTimeout(() => $('#boot').remove(), 500); }, 350);
 showMenu();

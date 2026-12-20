@@ -105,3 +105,5 @@ export const friend = (code) => V.friends.find((v) => v.kod === code);
 // Dagens utmaning: resultatet upp (dagens datum som nyckel), vännernas resultat ner
 export const chalSave = (day, score) => (V.code ? api('/liga/spara', { vecka: day, poang: score, div: 0 }, 6000) : Promise.resolve(null));
 export const chalFetch = (day) => (V.code ? api('/liga/hamta', { vecka: day }, 5000) : Promise.resolve(null));
+// Vänmatchen (rapporten 19 dec, s4): spelarens hjälte, design, racket och uppgraderingar, så att vänner kan möta den som spöke
+export const profileSave = (profil) => (V.code ? api('/profil/spara', { profil }, 6000) : Promise.resolve(null));

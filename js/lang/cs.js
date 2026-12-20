@@ -361,4 +361,10 @@ export default {
   hUp: "{h} dosáhl úrovně {n}!",
   sk_champ: "Zlatý hrdina",
   hNeed10: "Dosáhni s {h} úrovně 10",
+  fvPlay: "Zápas",
+  fvRec: "Ty {w}–{l}",
+  fvT: "Zápas s přítelem",
+  fvD: "⚔️ Hraj proti hrdinům svých přátel – s jejich raketou a vylepšeními, ovládaným počítačem.",
+  fvWon: "Porazil jsi hráče {n}! +{c} mincí",
+  fvDaily: "Výhra nad přítelem dává {c} mincí jednou denně za každého přítele.",
 };

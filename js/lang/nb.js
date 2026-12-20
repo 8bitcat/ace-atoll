@@ -361,4 +361,10 @@ export default {
   hUp: "{h} nådde nivå {n}!",
   sk_champ: "Heltegull",
   hNeed10: "Nå nivå 10 med {h}",
+  fvPlay: "Kamp",
+  fvRec: "Du {w}–{l}",
+  fvT: "Vennekamp",
+  fvD: "⚔️ Spill mot vennenes helter – med deres racket og oppgraderinger, styrt av datamaskinen.",
+  fvWon: "Du slo {n}! +{c} mynter",
+  fvDaily: "En seier mot en venn gir {c} mynter én gang om dagen per venn.",
 };

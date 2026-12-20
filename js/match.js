@@ -47,9 +47,9 @@ export function startMatch(o) {
   me.rotation.y = Math.PI; me.scale.setScalar(ch.sp ? 1.45 : 1.3); scene.add(me);   // större figurer syns bättre på telefonen
   if (o.edge) addGoldEdge(me);                                                        // Mästarseriens guldkant
   const rivDef = o.mode === 'challenge' ? { sp: 'turtle' } : o.rival;
-  const rivRacket = { col: o.rival?.tint || o.rival?.gc || 0x888888, str: 0xffffff };
-  const op = makeFigure(rivDef, rivRacket);
-  op.scale.setScalar(o.rival?.boss ? 1.8 : 1.45); scene.add(op);
+  const rivRacket = o.rival?.racketDef || { col: o.rival?.tint || o.rival?.gc || 0x888888, str: 0xffffff };
+  const op = makeFigure(rivDef, rivRacket, o.rival?.skin || 0);       // vänmatchen: vännens hjälte med design och racket
+  op.scale.setScalar(o.rival?.boss ? 1.8 : o.rival?.hero ? 1.35 : 1.45); scene.add(op);
   const mk = (obj, side) => ({ obj, side, x: 0, z: side * (L + 0.6), tx: 0, tz: side * (L + 0.6), speed: 5, stun: 0, slow: 1, slowR: 1, swing: -1, swingSide: 1, cheer: 0, sad: 0, moved: 0, react: 0 });
   M.players = [mk(me, 1), mk(op, -1)];
   M.players[0].speed = 6.6 + (o.ups.speed || 0) * 0.3 + ((ch.spd || 3) - 3) * 0.45;

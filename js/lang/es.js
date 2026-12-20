@@ -361,4 +361,10 @@ export default {
   hUp: "¡{h} llegó al nivel {n}!",
   sk_champ: "Oro héroe",
   hNeed10: "Llega al nivel 10 con {h}",
+  fvPlay: "Partido",
+  fvRec: "Tú {w}–{l}",
+  fvT: "Partido con amigos",
+  fvD: "⚔️ Juega contra los héroes de tus amigos, con su raqueta y sus mejoras, controlados por la máquina.",
+  fvWon: "¡Has ganado a {n}! +{c} monedas",
+  fvDaily: "Ganar a un amigo da {c} monedas una vez al día por amigo.",
 };

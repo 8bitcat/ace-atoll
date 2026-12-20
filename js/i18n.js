@@ -168,6 +168,12 @@ export const EN = {
   hUp: "{h} reached level {n}!",
   sk_champ: "Hero gold",
   hNeed10: "Reach level 10 with {h}",
+  fvPlay: "Match",
+  fvRec: "You {w}–{l}",
+  fvT: "Friend match",
+  fvD: "⚔️ Play your friends' heroes – their racket and upgrades, played by the computer.",
+  fvWon: "You beat {n}! +{c} coins",
+  fvDaily: "Beating a friend gives {c} coins once a day per friend.",
 };
 
 export const SV = {
@@ -334,6 +340,12 @@ export const SV = {
   hUp: "{h} nådde nivå {n}!",
   sk_champ: "Hjälteguld",
   hNeed10: "Nå nivå 10 med {h}",
+  fvPlay: "Match",
+  fvRec: "Du {w}–{l}",
+  fvT: "Vänmatch",
+  fvD: "⚔️ Spela mot dina vänners hjältar – med deras racket och uppgraderingar, styrda av datorn.",
+  fvWon: "Du slog {n}! +{c} mynt",
+  fvDaily: "En vinst mot en vän ger {c} mynt en gång per dag och vän.",
 };
 
 const D = { en: EN, sv: SV, da, de, es, fi, fr, it, nb, nl, pl, pt, cs, tr, id };

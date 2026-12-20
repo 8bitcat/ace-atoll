@@ -361,4 +361,10 @@ export default {
   hUp: "{h} bereikt level {n}!",
   sk_champ: "Heldengoud",
   hNeed10: "Bereik level 10 met {h}",
+  fvPlay: "Wedstrijd",
+  fvRec: "Jij {w}–{l}",
+  fvT: "Vriendenwedstrijd",
+  fvD: "⚔️ Speel tegen de helden van je vrienden, met hun racket en upgrades, bestuurd door de computer.",
+  fvWon: "Je hebt {n} verslagen! +{c} munten",
+  fvDaily: "Winnen van een vriend geeft één keer per dag per vriend {c} munten.",
 };

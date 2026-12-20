@@ -377,4 +377,8 @@ export default {
   spc_walrus: "Morse",
   spc_arcticfox: "Renard polaire",
   spc_polarbear: "Ours polaire",
+  wxWind: "Vent",
+  wxRain: "Pluie · rebond bas",
+  wxWindD: "Du vent ! Le drapeau et la flèche montrent d'où il souffle. Il pousse un peu la balle : vise contre.",
+  wxRainD: "De la pluie ! La balle rebondit plus bas sur le court mouillé. Frappe un peu plus tôt.",
 };

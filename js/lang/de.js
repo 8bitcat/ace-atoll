@@ -377,4 +377,8 @@ export default {
   spc_walrus: "Walross",
   spc_arcticfox: "Polarfuchs",
   spc_polarbear: "Eisbär",
+  wxWind: "Wind",
+  wxRain: "Regen · flacher Absprung",
+  wxWindD: "Wind! Fahne und Pfeil zeigen, woher er weht. Er schiebt den Ball etwas – ziel dagegen.",
+  wxRainD: "Regen! Der Ball springt auf dem nassen Platz flacher ab. Schlag etwas früher.",
 };

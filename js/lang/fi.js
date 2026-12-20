@@ -377,4 +377,8 @@ export default {
   spc_walrus: "Mursu",
   spc_arcticfox: "Naali",
   spc_polarbear: "Jääkarhu",
+  wxWind: "Tuuli",
+  wxRain: "Sade · matala pomppu",
+  wxWindD: "Tuulee! Lippu ja nuoli näyttävät suunnan. Tuuli siirtää palloa vähän – tähtää tuulta vasten.",
+  wxRainD: "Sataa! Pallo pomppii märällä kentällä matalammalle. Lyö vähän aiemmin.",
 };

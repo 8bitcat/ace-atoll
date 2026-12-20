@@ -377,4 +377,8 @@ export default {
   spc_walrus: "Morsa",
   spc_arcticfox: "Raposa-do-ártico",
   spc_polarbear: "Urso-polar",
+  wxWind: "Vento",
+  wxRain: "Chuva · quique baixo",
+  wxWindD: "Vento! A bandeira e a seta mostram para onde sopra. Empurra um pouco a bola – mire contra ele.",
+  wxRainD: "Chuva! A bola quica mais baixo na quadra molhada. Bata um pouco antes.",
 };

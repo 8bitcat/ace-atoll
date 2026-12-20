@@ -184,6 +184,10 @@ export const EN = {
   spc_walrus: "Walrus",
   spc_arcticfox: "Arctic fox",
   spc_polarbear: "Polar bear",
+  wxWind: "Wind",
+  wxRain: "Rain · low bounce",
+  wxWindD: "Wind! The flag and arrow show where it blows. It pushes the ball a little – aim against it.",
+  wxRainD: "Rain! The ball bounces lower on the wet court. Swing a little earlier.",
 };
 
 export const SV = {
@@ -366,6 +370,10 @@ export const SV = {
   spc_walrus: "Valross",
   spc_arcticfox: "Fjällräv",
   spc_polarbear: "Isbjörn",
+  wxWind: "Vind",
+  wxRain: "Regn · låg studs",
+  wxWindD: "Vind! Flaggan och pilen visar hur det blåser. Bollen flyttas lite – sikta mot vinden.",
+  wxRainD: "Regn! Bollen studsar lägre på den blöta banan. Slå lite tidigare.",
 };
 
 const D = { en: EN, sv: SV, da, de, es, fi, fr, it, nb, nl, pl, pt, cs, tr, id };

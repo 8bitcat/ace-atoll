@@ -377,4 +377,8 @@ export default {
   spc_walrus: "Tricheco",
   spc_arcticfox: "Volpe artica",
   spc_polarbear: "Orso polare",
+  wxWind: "Vento",
+  wxRain: "Pioggia · rimbalzo basso",
+  wxWindD: "Vento! Bandiera e freccia mostrano dove soffia. Sposta un po' la palla: mira controvento.",
+  wxRainD: "Pioggia! La palla rimbalza più bassa sul campo bagnato. Colpisci un po' prima.",
 };

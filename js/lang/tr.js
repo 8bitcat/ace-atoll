@@ -377,4 +377,8 @@ export default {
   spc_walrus: "Mors",
   spc_arcticfox: "Kutup tilkisi",
   spc_polarbear: "Kutup ayısı",
+  wxWind: "Rüzgâr",
+  wxRain: "Yağmur · alçak sekme",
+  wxWindD: "Rüzgâr var! Bayrak ve ok yönünü gösterir. Topu biraz iter – rüzgâra karşı nişan al.",
+  wxRainD: "Yağmur! Top ıslak kortta daha alçak seker. Biraz daha erken vur.",
 };

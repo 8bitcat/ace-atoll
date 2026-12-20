@@ -377,4 +377,8 @@ export default {
   spc_walrus: "Walrus",
   spc_arcticfox: "Rubah kutub",
   spc_polarbear: "Beruang kutub",
+  wxWind: "Angin",
+  wxRain: "Hujan · pantulan rendah",
+  wxWindD: "Angin! Bendera dan panah menunjukkan arahnya. Bola terdorong sedikit – bidik melawan angin.",
+  wxRainD: "Hujan! Bola memantul lebih rendah di lapangan basah. Pukul sedikit lebih awal.",
 };

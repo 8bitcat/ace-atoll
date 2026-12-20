@@ -3,6 +3,7 @@
 import * as THREE from 'three';
 import { COURT, scene, camera, setBall, setTrail, burst, flash, cheer, buildIsland, ballStyle, shake, applyShake, bolt, shock, patch, clearPatches, setDecoys } from './world.js';
 import { makeFigure, animCritter, mat, addGoldEdge } from './models.js';
+import { setWeather } from './world.js';
 import { ISLANDS, RACKETS, SPECIALS, ULTRAS } from './data.js';
 import { sfx } from './audio.js';
 
@@ -28,13 +29,17 @@ export function startMatch(o) {
   const isl = o.island ?? o.rival?.island ?? 0;
   buildIsland(isl);
   cleanup();
-  const surf = SURF[ISLANDS[isl].surface];
   const r = rnd(o.seed || (Date.now() & 0xffffff));
+  // vädret (rapporten 19 dec, s6): vind på Stormtoppen (byter för varje poäng), regn på Korallrevet i varannan match
+  // som gör studsen lägre. Inte i guiden eller dagens utmaning.
+  const calm = o.tutorial || o.mode === 'challenge';
+  const wx = { wind: !calm && isl === 3, rain: !calm && isl === 2 && r() < 0.5 };
+  const s0 = SURF[ISLANDS[isl].surface], surf = wx.rain ? { e: s0.e * 0.8, f: s0.f * 0.96 } : s0;
   const ch = o.char || {};
   const ctl = (o.racket.ctl || 1) + (o.ups.control || 0) * 0.5 + ((ch.ctl || 3) - 3) * 0.6;      // ~0,3–11
   const pow = (o.racket.pow || 1) + (o.ups.power || 0) * 0.5 + ((ch.pow || 3) - 3) * 0.6;
   Object.assign(M, {
-    on: true, mode: o.mode, tut: !!o.tutorial, r, surf, t: 0, pause: false,
+    on: true, wx, wind: 0, mode: o.mode, tut: !!o.tutorial, r, surf, t: 0, pause: false,
     score: [0, 0], to: o.mode === 'challenge' ? 99 : (o.rival?.to || 5), server: 0, serveSide: 1, faults: 0,
     state: 'pre', stateT: 0, hits: 0, rallyHits: 0, lastHitter: -1, bounces: 0, netHit: false, serveBall: false,
     ball: { p: new THREE.Vector3(0, 1, L), v: new THREE.Vector3(), g: G, ax: 0, flip: 0, e: surf.e, f: surf.f, live: false, special: null, born: 0 },
@@ -62,8 +67,11 @@ export function startMatch(o) {
   target = new THREE.Mesh(new THREE.CircleGeometry(0.18, 12), new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.6, depthWrite: false })); target.rotation.x = -Math.PI / 2; target.visible = false; scene.add(target);
   setState('pre');
   emit('score');
+  setWeather({ rain: wx.rain, wind: wx.wind ? 0 : null });
+  if (wx.rain || wx.wind) emit('weather', { rain: wx.rain, wind: wx.wind });
 }
 function cleanup() {
+  setWeather({});
   for (const p of M.players || []) scene.remove(p.obj);
   if (ring) scene.remove(ring);
   if (target) scene.remove(target);
@@ -124,7 +132,7 @@ function predict(b, receiverSide, P = null, delay = 0) {
   const need = (pt, tt) => { if (!P) return -1; const d = Math.hypot(pt.x - 0.5 * receiverSide - P.x, pt.z + receiverSide * 0.15 - P.z); return Math.max(0, d - 0.9) / (P.speed * P.slow * P.slowR) + delay - tt; };
   for (let k = 0; k < 900; k++) {
     t += dt;
-    v.x += ax * axSign(b.flips, t) * dt; v.y -= g * dt;
+    v.x += (ax * axSign(b.flips, t) + (p.y > R ? M.wind : 0)) * dt; v.y -= g * dt;   // vinden flyttar bollen i luften
     const pz = p.z;
     p.addScaledVector(v, dt);
     if (!net && Math.sign(pz) !== Math.sign(p.z) && p.y < NET) { net = true; v.z *= -0.15; v.x *= 0.3; }
@@ -295,6 +303,7 @@ function beginServe() {
   b.p.set(srv.x - 0.35 * srv.side, 1.0, srv.z - srv.side * 0.3); b.v.set(0, 0, 0); b.live = false; b.special = null; b.ax = 0; b.flips = null; b.skid = false; b.phantom = null;
   M.tossT = -1; M.rallyHits = 0; M.serveBall = true; M.queued = null; M.swipe = null;
   clearFx();
+  if (M.wx?.wind) { M.wind = (M.r() < 0.5 ? -1 : 1) * (0.5 + M.r() * 0.8); setWeather({ wind: M.wind }); emit('wind', { w: M.wind }); }
   setState('serve');
   // matchboll: en av dem är en poäng från vinsten (rapporten 19 dec, a11)
   M.mp = !M.chal && !M.tut && M.faults === 0 && (M.score[0] === M.to - 1 || M.score[1] === M.to - 1);
@@ -563,7 +572,7 @@ function stepBall(dt, after = false) {
   const steps = 3, h = dt / steps;
   for (let k = 0; k < steps; k++) {
     const age = M.t - b.born;
-    b.v.x += b.ax * axSign(b.flips, age) * h; b.v.y -= b.g * h;
+    b.v.x += (b.ax * axSign(b.flips, age) + (b.p.y > R ? M.wind : 0)) * h; b.v.y -= b.g * h;
     const pz = b.p.z;
     b.p.addScaledVector(b.v, h);
     if (!M.netHit && Math.sign(pz) !== Math.sign(b.p.z) && b.p.y < NET && Math.abs(b.p.x) < W + 0.6) {

@@ -135,6 +135,32 @@ export function buildIsland(i) {
 }
 export const currentIsland = () => islandIdx;
 
+// ---------- vädret: regn på Korallrevet, vind på Stormtoppen (rapporten 19 dec, s6) ----------
+let rainMesh = null, flag = null, flagDir = 0, flagPow = 0;
+// w: { rain: bool, wind: m/s² i sidled (+ = åt höger sett från spelaren), 0 = ingen flagga }
+export function setWeather(w = {}) {
+  if (w.rain && !rainMesh) {
+    const n = 420, a = new Float32Array(n * 6);
+    for (let k = 0; k < n; k++) { const x = (Math.random() - 0.5) * 30, y = Math.random() * 14, z = (Math.random() - 0.5) * 40; a.set([x, y, z, x + 0.04, y + 0.45, z], k * 6); }
+    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(a, 3));
+    rainMesh = new THREE.LineSegments(g, new THREE.LineBasicMaterial({ color: 0xd8f0ff, transparent: true, opacity: 0.55 })); scene.add(rainMesh);
+  }
+  if (rainMesh) rainMesh.visible = !!w.rain;
+  if (w.wind != null && !flag) {
+    flag = new THREE.Group();
+    const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.06, 3.4, 6), mat(0xeeeeee)); pole.position.y = 1.7; flag.add(pole);
+    const cloth = new THREE.Group(); cloth.position.y = 3.15; flag.add(cloth); flag.userData.cloth = cloth;
+    const tri = new THREE.Shape(); tri.moveTo(0, 0.3); tri.lineTo(1.3, 0); tri.lineTo(0, -0.3); tri.lineTo(0, 0.3);
+    const cl = new THREE.Mesh(new THREE.ShapeGeometry(tri), mat(0xff5a4a, { side: THREE.DoubleSide, emissive: 0x401010 })); cloth.add(cl);
+    flag.position.set(-COURT.W - 1.3, 0, -3); scene.add(flag);
+  }
+  if (flag) {
+    flag.visible = !!w.wind;
+    // tyget pekar åt vinden: +x = höger; svagare vind = slakare flagga
+    if (w.wind) { flagDir = w.wind > 0 ? 0 : Math.PI; flagPow = Math.min(1, Math.abs(w.wind) / 1.3); }
+  }
+}
+
 // ---------- bollen ----------
 export function setBall(p, show = true, alpha = 1) {
   ballMesh.visible = show && alpha > 0.02; ballShadow.visible = show && alpha > 0.02;
@@ -262,6 +288,16 @@ export function tickWorld(dt) {
   }
   if (styleFx === 'rainbow' && trailOn) { hue = (hue + dt * 2.5) % 1; const c = new THREE.Color().setHSL(hue, 1, 0.6); aura.material.color.copy(c); trail.forEach((t, i) => t.material.color.setHSL((hue + i * 0.08) % 1, 1, 0.6)); trailCol = c.getHex(); }
   if (windMesh.visible) { windMesh.rotation.y += dt * 14; }
+  // vädret (rapporten 19 dec, s6): regnet faller och flaggan fladdrar åt vindens håll
+  if (rainMesh?.visible) {
+    const a = rainMesh.geometry.attributes.position.array;
+    for (let k = 0; k < a.length; k += 6) {
+      let y = a[k + 1] - dt * 16; if (y < 0) y += 14;
+      a[k + 1] = y; a[k + 4] = y + 0.45; a[k + 3] = a[k] + 0.04;
+    }
+    rainMesh.geometry.attributes.position.needsUpdate = true;
+  }
+  if (flag?.visible) { const c = flag.userData.cloth; c.rotation.y = flagDir + Math.sin(time * 9) * 0.12 * flagPow; c.scale.x = 0.7 + flagPow * 0.3 + Math.sin(time * 13) * 0.04; }
   updTrail(dt);
   ballMesh.rotation.x += dt * 10;
   if (aura.visible && ballMesh.visible) {

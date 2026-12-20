@@ -377,4 +377,8 @@ export default {
   spc_walrus: "Walrus",
   spc_arcticfox: "Poolvos",
   spc_polarbear: "IJsbeer",
+  wxWind: "Wind",
+  wxRain: "Regen · lage stuit",
+  wxWindD: "Wind! De vlag en de pijl tonen waar hij heen waait. Hij duwt de bal een beetje – mik ertegenin.",
+  wxRainD: "Regen! De bal stuit lager op de natte baan. Sla iets eerder.",
 };

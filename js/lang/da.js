@@ -377,4 +377,8 @@ export default {
   spc_walrus: "Hvalros",
   spc_arcticfox: "Polarræv",
   spc_polarbear: "Isbjørn",
+  wxWind: "Vind",
+  wxRain: "Regn · lavt hop",
+  wxWindD: "Vind! Flaget og pilen viser, hvor det blæser. Bolden flyttes lidt – sigt mod vinden.",
+  wxRainD: "Regn! Bolden hopper lavere på den våde bane. Slå lidt tidligere.",
 };

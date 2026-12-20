@@ -377,4 +377,8 @@ export default {
   spc_walrus: "Mors",
   spc_arcticfox: "Lis polarny",
   spc_polarbear: "Niedźwiedź polarny",
+  wxWind: "Wiatr",
+  wxRain: "Deszcz · niskie odbicie",
+  wxWindD: "Wiatr! Flaga i strzałka pokazują, skąd wieje. Lekko przesuwa piłkę – celuj pod wiatr.",
+  wxRainD: "Deszcz! Piłka odbija się niżej na mokrym korcie. Uderz trochę wcześniej.",
 };

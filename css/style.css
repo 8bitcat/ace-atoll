@@ -324,3 +324,10 @@ input.code { font: inherit; font-size: 20px; font-weight: 700; letter-spacing: 3
 .hskins button { min-width: 64px; padding: 6px 3px; font-size: 11px; }
 .hskins .sw { width: 36px; height: 36px; }
 .hskins button.gold .sw { box-shadow: 0 0 10px #ffd040; }
+/* vädret (rapporten 19 dec, s6): flagga och pil under pausknappen */
+.wx { position: absolute; top: calc(var(--st) + 66px); left: 10px; display: flex; align-items: center; gap: 4px; padding: 3px 9px 3px 7px; font-size: 13px; font-weight: 700; color: var(--cream); background: rgba(10,30,50,.55); clip-path: polygon(5px 0, 100% 0, calc(100% - 5px) 100%, 0 100%); }
+.wx .ar { display: inline-block; font-size: 17px; line-height: 1; color: #ffe58a; transition: transform .3s; }
+.wx .ar.l { transform: scaleX(-1); }
+.wx .pw { letter-spacing: -2px; color: #ffe58a; }
+.wx.pop { animation: wxpop .5s ease-out; }
+@keyframes wxpop { 0% { transform: scale(1.35); } 100% { transform: scale(1); } }

@@ -377,4 +377,8 @@ export default {
   spc_walrus: "Morsa",
   spc_arcticfox: "Zorro ártico",
   spc_polarbear: "Oso polar",
+  wxWind: "Viento",
+  wxRain: "Lluvia · bote bajo",
+  wxWindD: "¡Viento! La bandera y la flecha muestran hacia dónde sopla. Empuja un poco la bola: apunta en contra.",
+  wxRainD: "¡Lluvia! La bola bota más bajo en la pista mojada. Golpea un poco antes.",
 };

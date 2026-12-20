@@ -790,6 +790,7 @@ function hudFor(name, opName, to) {
   $('#menu').hidden = true; $('#hud').hidden = false; $('#sheet').hidden = true;
   $('#scMeName').textContent = name; $('#scOpName').textContent = opName; $('#scTo').textContent = to;
   $('#scMe').textContent = '0'; $('#scOp').textContent = '0';
+  $('#wx').hidden = true;
   updPower(); hint('');
 }
 // x: { cup: runda, island } för Ö-cupen, { master: true } för Mästarserien
@@ -875,6 +876,21 @@ let shotsShown = 0;
 function onEvent(ev, d) {
   if (window.__evlog) window.__evlog.push(ev + (d.q ? ':' + d.q : '') + (d.why ? ':' + d.why : ''));
   switch (ev) {
+    // vädret (rapporten 19 dec, s6): märket under pausknappen, och en förklaring första gången
+    case 'weather': {
+      const k = d.wind ? 'wind' : 'rain';
+      if (d.rain) { $('#wx').hidden = false; $('#wx').innerHTML = `🌧️ ${esc(t('wxRain'))}`; }
+      // första gången: coachen pausar och förklarar (bara förklaring, därför «Nästa»)
+      if (!save.wxSeen?.[k]) { save.wxSeen = { ...(save.wxSeen || {}), [k]: 1 }; persist(); setTimeout(() => { if (M.on && !coach && !M.tut) coachShow({ kind: 'next', text: d.wind ? 'wxWindD' : 'wxRainD' }); }, 700); }
+      st8(d.wind ? 'vader_vind' : 'vader_regn');
+      break;
+    }
+    case 'wind': {
+      const el = $('#wx'), n = Math.abs(d.w) > 1.05 ? 3 : Math.abs(d.w) > 0.75 ? 2 : 1;
+      el.hidden = false; el.innerHTML = `🚩 <span class="ar ${d.w < 0 ? 'l' : ''}">➜</span><span class="pw">${'›'.repeat(n)}</span> ${esc(t('wxWind'))}`;
+      el.classList.remove('pop'); void el.offsetWidth; el.classList.add('pop');
+      break;
+    }
     case 'score':
       if (cur?.chal) { $('#scMe').textContent = M.chal.score; $('#scOp').textContent = ''; $('#scOpName').textContent = `${M.chal.balls}/${M.chal.max}`; }
       else { $('#scMe').textContent = M.score[0]; $('#scOp').textContent = M.score[1]; }

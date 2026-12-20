@@ -377,4 +377,8 @@ export default {
   spc_walrus: "Mrož",
   spc_arcticfox: "Polární liška",
   spc_polarbear: "Lední medvěd",
+  wxWind: "Vítr",
+  wxRain: "Déšť · nízký odskok",
+  wxWindD: "Fouká! Vlajka a šipka ukazují směr. Vítr míček trochu posune – miř proti němu.",
+  wxRainD: "Prší! Míček na mokrém kurtu odskakuje níž. Odpal o něco dřív.",
 };

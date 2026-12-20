@@ -849,11 +849,12 @@ function showStep(s) {
     const r = el.getBoundingClientRect(), pad = 6;
     hole.className = '';
     hole.style.cssText = `left:${r.left - pad}px;top:${r.top - pad}px;width:${r.width + pad * 2}px;height:${r.height + pad * 2}px`;
-    hand.style.cssText = `left:${r.left + r.width / 2 - 14}px;top:${r.bottom - 6}px`;
+    const low = r.bottom > window.innerHeight - 60;            // knappar längst ner: handen ovanför, annars hamnar den utanför skärmen
+    hand.style.cssText = `left:${r.left + r.width / 2 - 14}px;top:${low ? r.top - 50 : r.bottom - 6}px`;
     hand.hidden = false;
     const below = r.top < window.innerHeight * 0.5;
     box.style.top = below ? `${Math.min(window.innerHeight - 170, r.bottom + 56)}px` : 'auto';
-    box.style.bottom = below ? 'auto' : `${window.innerHeight - r.top + 18}px`;
+    box.style.bottom = below ? 'auto' : `${window.innerHeight - r.top + (low ? 62 : 18)}px`;
   } else {
     hole.className = 'full'; hole.style.cssText = 'left:50%;top:50%;width:0;height:0';
     hand.hidden = !s.swipe;

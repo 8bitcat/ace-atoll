@@ -337,3 +337,14 @@ button.card { width: 100%; border: 0; color: inherit; font: inherit; text-align:
 .card.trc .ic { font-size: 26px; }
 .card .trs { color: var(--sun); font-size: 16px; white-space: nowrap; }
 .card.trd .stars span { color: var(--sun); font-size: 18px; } .card.trd .stars span.off { opacity: .25; }
+/* dubbel (rapporten 19 dec, s8) */
+.row2 { gap: 7px; }
+.btn.grape { --a: #9a6ad8; --b: #7a4ab8; }
+.mpow { position: absolute; top: calc(var(--st) + 94px); left: 10px; display: flex; align-items: center; gap: 3px; padding: 4px 8px 4px 6px; font-size: 12px; font-weight: 700; background: rgba(10,30,50,.55); clip-path: polygon(5px 0, 100% 0, calc(100% - 5px) 100%, 0 100%); }
+.mpow i { width: 16px; height: 7px; background: rgba(255,255,255,.18); }
+.mpow i.on { background: var(--sun); }
+.mpow #mateU { display: none; margin-left: 3px; color: var(--sun); }
+.mpow.full #mateU { display: inline; animation: wxpop .6s ease-out infinite alternate; }
+.card.dm .tx small.ul { color: var(--sun); }
+.score.dbl .sc span { font-size: 11px; max-width: 110px; white-space: normal; line-height: 1.05; text-align: center; }
+.score.dbl .sc b { font-size: 26px; min-width: 22px; }

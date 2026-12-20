@@ -206,6 +206,13 @@ export const EN = {
   trNext: "Next star at {n} hits.",
   trAll: "All stars! You have it down.",
   trCoins: "Each new star gives {c} coins.",
+  dblShort: "Doubles",
+  dblT: "Doubles",
+  dblD: "Two against two. You play your hero, and the partner you choose plays beside you with its own ULTRA.",
+  dblMate: "Choose partner",
+  dblPick: "Play",
+  dblTry: "Not yours yet – try it as a partner!",
+  dblLock: "Win your first match to unlock doubles.",
 };
 
 export const SV = {
@@ -410,6 +417,13 @@ export const SV = {
   trNext: "Nästa stjärna vid {n} träffar.",
   trAll: "Alla stjärnor! Du kan det här.",
   trCoins: "Varje ny stjärna ger {c} mynt.",
+  dblShort: "Dubbel",
+  dblT: "Dubbel",
+  dblD: "Två mot två. Du spelar din hjälte, och partnern du väljer spelar bredvid med eget ULTRA.",
+  dblMate: "Välj partner",
+  dblPick: "Spela",
+  dblTry: "Inte din än – prova den som partner!",
+  dblLock: "Vinn din första match för att låsa upp dubbel.",
 };
 
 const D = { en: EN, sv: SV, da, de, es, fi, fr, it, nb, nl, pl, pt, cs, tr, id };

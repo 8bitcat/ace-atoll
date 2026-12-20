@@ -58,6 +58,21 @@ export function startMatch(o) {
   op.scale.setScalar(o.rival?.boss ? 1.8 : o.rival?.hero ? 1.35 : 1.45); scene.add(op);
   const mk = (obj, side) => ({ obj, side, x: 0, z: side * (L + 0.6), tx: 0, tz: side * (L + 0.6), speed: 5, stun: 0, slow: 1, slowR: 1, swing: -1, swingSide: 1, cheer: 0, sad: 0, moved: 0, react: 0 });
   M.players = [mk(me, 1), mk(op, -1)];
+  M.hero = M.players[0]; M.players[1].bot = true; M.players[1].def = o.rival; M.players[1].name = o.rival?.name;
+  // dubbel (rapporten 19 dec, s8): två figurer per lag. Den som har bollen på sin halva (lane) tar den.
+  // M.players[lag] är den som är aktiv just nu, M.bench[lag] den andra. Partnern styrs som rivalerna och har eget ULTRA.
+  M.dbl = o.mode === 'double' && !!o.mate && !!o.rival2; M.bench = [];
+  if (M.dbl) {
+    const mt = makeFigure(o.mate.char, o.mate.racket, o.mate.skin || 0); mt.rotation.y = Math.PI; mt.scale.setScalar(o.mate.char.sp ? 1.45 : 1.3); scene.add(mt);
+    const r2 = makeFigure(o.rival2, { col: o.rival2.tint || o.rival2.gc || 0x888888, str: 0xffffff }); r2.scale.setScalar(1.45); scene.add(r2);
+    const pm = mk(mt, 1), pr = mk(r2, -1);
+    Object.assign(pm, { bot: true, def: o.mate.def, meter: 0, name: o.mate.name, lane: -1 });
+    Object.assign(pr, { bot: true, def: o.rival2, name: o.rival2.name, lane: -1 });
+    pm.speed = 5.6 + o.mate.def.spd * 4.2; pr.speed = 5.6 + o.rival2.spd * 4.2;
+    M.players[0].lane = 1; M.players[1].lane = 1;
+    M.bench = [pm, pr]; M.teams = [[M.players[0], pm], [M.players[1], pr]];
+    for (const P of [...M.players, ...M.bench]) { P.x = P.tx = P.lane * W * 0.55; }
+  }
   M.players[0].speed = 6.6 + (o.ups.speed || 0) * 0.3 + ((ch.spd || 3) - 3) * 0.45;
   if (o.rival) M.players[1].speed = 5.6 + o.rival.spd * 4.2;
   if (M.tut) M.players[1].speed = 4.2;
@@ -75,14 +90,14 @@ export function startMatch(o) {
 }
 function cleanup() {
   setWeather({});
-  for (const p of M.players || []) scene.remove(p.obj);
+  for (const p of [...(M.players || []), ...(M.bench || [])]) scene.remove(p.obj);
   if (ring) scene.remove(ring);
   if (target) scene.remove(target);
   for (const t of M.chal?.targets || []) scene.remove(t.mesh);
   clearFx();
 }
 // specialslagets effekter tas bort när poängen är slut
-function clearFx() { setTrail(false); ballStyle(null); clearPatches(); M.decoys = []; setDecoys([]); M.fx = null; M.fxKey = null; for (const P of M.players || []) { P.slowR = 1; } }
+function clearFx() { setTrail(false); ballStyle(null); clearPatches(); M.decoys = []; setDecoys([]); M.fx = null; M.fxKey = null; for (const P of [...(M.players || []), ...(M.bench || [])]) { P.slowR = 1; } }
 export function endMatch() { cleanup(); M.on = false; setBall(new THREE.Vector3(), false); }
 const emit = (ev, d) => { try { opts?.on?.(ev, d || {}); } catch (e) { console.warn(e); } };
 
@@ -202,9 +217,9 @@ function axDrift(ax, flips, T) { let v = 0, x = 0; const dt = 1 / 240; for (let 
 // ---------- slå bollen ----------
 // who 0 = spelaren, 1 = rivalen. shot: { type: drive|lob|drop|smash, tx (-1..1), power (0–1), quality, special, ultra, counter }
 function strike(who, shot) {
-  const b = M.ball, P = M.players[who], s = P.side, isMe = who === 0;
+  const b = M.ball, P = M.players[who], s = P.side, isMe = who === 0 && !P.bot;   // partnern i dubbel är who 0 men inte spelaren
   const from = b.p.clone();
-  const pw = isMe ? M.pow : 1 + (opts.rival?.pow || 0.3) * 6;
+  const pw = isMe ? M.pow : 1 + ((P.def || opts.rival)?.pow || 0.3) * 6;
   let err = 0, speedMul = 1;
   const q = shot.quality;
   if (q === 'perfect') { err = 0.05; speedMul = 1.12; }
@@ -261,6 +276,7 @@ function strike(who, shot) {
   P.swing = 0; P.swingSide = Math.sign(from.x - P.x) || 1; P.over = false;
   P.reach = clamp((Math.hypot(from.x - P.x, from.z - P.z) - 0.75) / 0.9, 0, 1);   // sträcker sig mot bollar långt bort (a10)
   // effekterna
+  if (M.dbl) pickRec(1 - who, tx);                  // dubbel: den som har bollens halva tar emot
   const rec = M.players[1 - who];
   clearPatches(); M.decoys = []; setDecoys([]);
   M.fx = D; M.fxKey = sp || ul;
@@ -283,8 +299,8 @@ function strike(who, shot) {
   if (shot.counter) sfx('counter');
   if (q === 'perfect') burst(from, 0xffffff, 10, 3, 0.07);
   // mottagaren planerar (reaktion, fart och stopp efter effekten)
-  let delay = isMe ? (0.16 - (opts.rival?.smart || 0) * 0.08) : 0;
-  if (D) delay += (D.delay || 0) + (D.quake || 0) * 0.6 + (isMe && (D.decoys || D.phantom) ? 0.15 : 0);
+  let delay = who === 0 ? (0.16 - ((rec.def || opts.rival)?.smart || 0) * 0.08) : 0;
+  if (D) delay += (D.delay || 0) + (D.quake || 0) * 0.6 + (who === 0 && (D.decoys || D.phantom) ? 0.15 : 0);
   rec.react = M.t + delay;
   rec.slow = D?.slow || 1;
   rec.stun = D?.stun || 0;
@@ -299,12 +315,18 @@ function strike(who, shot) {
     if (type === 'drop') M.stats.drops++;
     if (type === 'lob') M.stats.lobs++;
     emit('shot', { q, type, sp, ul, counter: !!shot.counter });
+  } else if (who === 0) {
+    // partnerns egen mätare: tre laddningar, ULTRA när den är full
+    P.meter = ul ? 0 : Math.min(MAXP, (P.meter || 0) + (q === 'perfect' ? 0.75 : 0.5));
+    emit('mpower', { v: P.meter });
+    if (D && !ul) emit('mateSpecial', { sp, name: P.name });
   } else {
-    if (opts.rival?.special && !M.tut) gain(1, opts.rival.boss || opts.rival.master ? 0.32 : 0.24);
-    if (D) emit('oppSpecial', { sp, ul, counter: !!shot.counter });
+    const rv = P.def || opts.rival;
+    if (rv?.special && !M.tut) gain(1, rv.boss || rv.master ? 0.32 : 0.24);
+    if (D) emit('oppSpecial', { sp, ul, counter: !!shot.counter, name: P.name });
   }
-  if (D && !isMe) gain(0, 0.25);    // ett specialslag mot dig laddar din mätare
-  if (ul) emit('ultra', { who, ul, col: D.col });
+  if (D && who === 1) gain(0, 0.25);    // ett specialslag mot dig laddar din mätare
+  if (ul) emit('ultra', { who, ul, col: D.col, name: P.name, mate: who === 0 && !isMe });
   else if (D) emit('fx', { col: D.col, who });
   if (M.rallyHits >= 4) emit('rally', { n: M.rallyHits });
   return true;
@@ -333,9 +355,19 @@ function stepDecoys(dt) {
 
 // ---------- serven ----------
 function beginServe() {
+  if (M.dbl) {
+    // spelaren servar alltid för sitt lag; rivalerna turas om (två poäng var)
+    setActive(0, M.server === 0 ? M.hero : M.players[0]);
+    if (M.server === 1) setActive(1, M.teams[1][Math.floor((M.score[0] + M.score[1]) / 4) % 2]);
+  }
   const srv = M.players[M.server], b = M.ball;
   M.serveSide = ((M.chal ? M.chal.balls + 1 : M.score[0] + M.score[1]) % 2 === 0) ? 1 : -1;
   srv.x = srv.side * M.serveSide * 1.0; srv.z = srv.side * (L + 0.5); srv.tx = srv.x; srv.tz = srv.z;
+  if (M.dbl) {
+    pickRec(1 - M.server, -M.serveSide * srv.side);   // den som står på serverutans sida tar emot
+    for (const P of M.bench) { P.x = P.tx = P.lane * W * 0.55; P.z = P.tz = P.side * (L + 0.4); }
+    const sp = M.bench[M.server]; sp.x = sp.tx = -srv.x * 0.2 + sp.lane * W * 0.5; sp.z = sp.tz = sp.side * 3.2;   // serverns partner vid nätet
+  }
   const rec = M.players[1 - M.server];
   rec.x = rec.tx = -srv.x * 1.6; rec.z = rec.tz = rec.side * (L + 0.8);
   b.p.set(srv.x - 0.35 * srv.side, 1.0, srv.z - srv.side * 0.3); b.v.set(0, 0, 0); b.live = false; b.special = null; b.ax = 0; b.flips = null; b.skid = false; b.phantom = null;
@@ -355,10 +387,11 @@ function serve(who, aim, power, quality) {
   const boxX = -M.serveSide * s;   // diagonalt
   let tx = boxX * (W / 2) + clamp(aim, -1, 1) * (W / 2 - 0.45);
   let tz = -s * (SL - 0.9 - (1 - power) * 1.6);
-  const pw = who === 0 ? M.pow : 1 + (opts.rival?.pow || 0.3) * 6;
+  const rv = P.def || opts.rival;
+  const pw = who === 0 ? M.pow : 1 + (rv?.pow || 0.3) * 6;
   let err = quality === 'perfect' ? 0.08 : quality === 'good' ? 0.4 : 1.0;
   if (who === 0) err *= 1 - Math.min(0.45, M.ctl * 0.045);
-  else err = (1 - (opts.rival?.acc || 0.5)) * 0.9;
+  else err = (1 - (rv?.acc || 0.5)) * 0.9;
   if (M.tut && who === 1) { err = 0; tx = boxX * W / 2; power = 0.1; }
   tx += gauss(M.r) * err; tz += gauss(M.r) * err * 0.8;
   const hs = (19 + power * 10 + pw * 1.4) * (quality === 'perfect' ? 1.12 : quality === 'weak' ? 0.8 : 1);
@@ -369,12 +402,25 @@ function serve(who, aim, power, quality) {
   M.lastHitter = who; M.bounces = 0; M.netHit = false; b.live = true; b.born = M.t; M.rallyHits = 1;
   P.swing = 0; P.swingSide = 1; P.over = true; P.reach = 0;   // serven slås ovanifrån (a6)
   sfx(quality === 'perfect' ? 'serve_perfect' : 'serve');
-  const rec = M.players[1 - who], dl = who === 0 ? 0.2 : 0;
+  const rec = M.players[1 - who], dl = who === 0 ? 0.2 : 0;   // dubbel: mottagaren valdes i beginServe
   if (quality === 'perfect') { M.hs = 0.05; shake(0.2); }
   rec.react = M.t + dl;
   M.pred = predict(b, rec.side, rec, dl);
   setState('rally');
   if (who === 0) emit('shot', { q: quality, type: 'serve' });
+}
+
+// ---------- dubbel: vem i laget är aktiv ----------
+function setActive(k, P) { if (!M.dbl || !P || M.players[k] === P) return; M.bench[k] = M.players[k]; M.players[k] = P; }
+// bollen landar vid x: den i laget vars halva (lane) det är tar emot
+function pickRec(k, x) { if (!M.dbl) return; const want = x >= 0 ? 1 : -1; setActive(k, M.teams[k].find((P) => P.lane === want)); }
+// den som inte har bollen går tillbaka till sin halva
+function moveBench(P, dt) {
+  if (M.state === 'serve' || M.state === 'pre' || M.state === 'faultwait') { P.runV = 0; return; }
+  const tx = P.lane * W * 0.55, tz = P.side * (Math.abs(P.z) < 4 ? 3.2 : L + 0.4);
+  const dx = tx - P.x, dz = tz - P.z, d = Math.hypot(dx, dz), sp = P.speed * 0.8, step = Math.min(d, sp * dt);
+  if (d > 0.01) { P.x += dx / d * step; P.z += dz / d * step; }
+  P.runV = d > 0.05 ? sp : 0; P.vx = d > 0.05 ? dx / d * sp : 0;
 }
 
 // ---------- poängen ----------
@@ -386,8 +432,9 @@ function point(winner, why) {
   M.stats.longest = Math.max(M.stats.longest, M.rallyHits);
   if (winner === 0) { M.stats.points++; if (why === 'ace') M.stats.aces++; if (why === 'out' || why === 'net') M.stats.oppErrors++; }
   M.players[winner].cheer = 1.2; M.players[1 - winner].sad = 1.2;
+  if (M.dbl) { M.bench[winner].cheer = 1.2; M.bench[1 - winner].sad = 1.2; }
   if (winner === 0 && opts.perks?.cheer) {                 // hjältenivå 3: jubel med snurrhopp och gnistor i hjältens färg
-    const P = M.players[0]; P.flair = 1;
+    const P = M.hero; P.flair = 1;
     burst(tmp2.set(P.x, 2.2, P.z), opts.perks.col || 0xffd040, 22, 4, 0.1); sfx('star');
   }
   cheer(winner === 0 ? 1 : 0.4);
@@ -421,6 +468,7 @@ export function inputEnd(x, y) {
 }
 function swing(s) {
   const me = M.players[0];
+  if (me.bot && !(M.state === 'serve' && M.server === 0)) return;   // dubbel: partnern har bollen
   if (M.state === 'serve' && M.server === 0) {
     if (M.tossT < 0) { toss(); M.pendingServe = null; return; }
     const tt = M.t - M.tossT, apex = 6 / G;
@@ -470,17 +518,16 @@ export function pressPower(kind = 'sp') {
 export function setPause(p) { M.pause = p; }
 
 // ---------- AI ----------
-function aiShot() {
-  const rv = opts.rival, me = M.players[0], b = M.ball;
+function aiShot(k = 1) {
+  const P = M.players[k], rv = P.def || opts.rival, me = M.players[1 - k], b = M.ball;   // me = den som ska ta emot
   const r = M.r;
   if (M.mode === 'challenge') return null;
   let type = 'drive';
-  const deep = me.z > L - 0.5;
+  const deep = Math.abs(me.z) > L - 0.5;
   if (r() < rv.drop * (deep ? 0.35 : 0.12)) type = 'drop';
   else if (r() < rv.lob * 0.25) type = 'lob';
   let tx = (r() * 2 - 1) * 0.8;
   if (r() < rv.smart) tx = -Math.sign(me.x || (r() - 0.5)) * (0.55 + r() * 0.45);
-  const P = M.players[1];
   const pressure = clamp(P.moved / 6, 0, 1) * 0.5 + clamp(b.v.length() / 30, 0, 1) * 0.4 + (b.special ? 0.6 : 0);
   let err = (1 - rv.acc) * 1.4 + pressure * (1.2 - rv.acc);
   let quality = 'good';
@@ -489,8 +536,10 @@ function aiShot() {
   if (M.tut) { type = 'drive'; tx = (me.x / W) * 0.6 + (r() - 0.5) * 0.3; err = 0.15; quality = 'good'; }
   let special = null, ultra = null, counter = false;
   if (!M.tut) {
-    if (rv.ultra && M.power[1] >= MAXP && r() < 0.7) { ultra = rv.ultra; M.power[1] = 0; err *= 0.4; }
-    else if (rv.special && M.power[1] >= 1 && r() < 0.45) { special = rv.special; M.power[1] -= 1; err *= 0.5; }
+    const pw = k === 1 ? M.power[1] : P.meter || 0;                // partnern har egen mätare
+    const use = (n) => { if (k === 1) M.power[1] = n; else P.meter = n; };
+    if (rv.ultra && pw >= MAXP && r() < 0.7) { ultra = rv.ultra; use(0); err *= 0.4; }
+    else if (k === 1 && rv.special && pw >= 1 && r() < 0.45) { special = rv.special; use(pw - 1); err *= 0.5; }   // partnern sparar till ULTRA
     else if (M.fx && rv.special && r() < rv.smart * 0.3) { special = rv.special; counter = true; err *= 0.6; }
   }
   const power = clamp(rv.pow * 0.8 + r() * 0.3, 0, 1) * (M.tut ? 0.2 : 1);
@@ -509,7 +558,7 @@ export function tickMatch(rdt) {
   if (M.hs > 0) { M.hs -= rdt; ts = 0; }
   else if (M.cine) { M.cine.t += rdt; ts = M.cine.t < 0.75 ? 0.12 : 0.5; if (M.cine.t > M.cine.dur) { if (M.cine.who === 1) M.camArc = { t: 0, from: camera.position.clone() }; M.cine = null; } }
   const dt = rdt * ts;
-  const b = M.ball, [me, op] = M.players;
+  const b = M.ball, me = M.hero || M.players[0];
   if (dt > 0) simStep(dt);
   // kameran bakom spelaren (eller nära den som slår superslaget)
   if (M.finale) {
@@ -533,7 +582,7 @@ export function tickMatch(rdt) {
     camera.lookAt(P.x, 1.3, P.z);
   } else {
     // kameran följer figuren i sidled så att den alltid syns (rapporten 19 dec: 0,3 × tappade figuren vid breda bollar)
-    const cx = me.x * 0.78, cz = L + 11.5 + Math.max(0, me.z - L) * 0.7 - (M.mp ? 1.6 : 0);
+    const cx = me.x * (M.dbl ? 0.4 : 0.78), cz = L + 11.5 + Math.max(0, me.z - L) * 0.7 - (M.mp ? 1.6 : 0);
     if (M.camArc) {
       // tillbaka från rivalens sida i en båge högt över nätet, aldrig genom banan (rapporten 19 dec, a2)
       const A = M.camArc; A.t += rdt;
@@ -547,7 +596,7 @@ export function tickMatch(rdt) {
   // fantombollen syns inte mitt i flygningen
   const age = M.t - b.born, ph = b.live && b.phantom && age > b.phantom[0] && age < b.phantom[1];
   setBall(b.p, true, ph ? (Math.sin(M.t * 40) > 0.85 ? 0.25 : 0) : 1);
-  for (const P of M.players) {
+  for (const P of M.dbl ? [...M.players, ...M.bench] : M.players) {
     if (dt > 0) { if (P.swing >= 0) { P.swing += dt / 0.3; if (P.swing >= 1) P.swing = -1; } P.cheer = Math.max(0, P.cheer - dt); P.sad = Math.max(0, P.sad - dt); if (P.flair > 0) P.flair = Math.max(0, P.flair - dt / 0.9); }
     P.obj.position.set(P.x, 0, P.z);
     const srv = M.state === 'serve' && M.players[M.server] === P && M.tossT >= 0 ? (M.t - M.tossT) / (6 / G) : -1;
@@ -570,7 +619,7 @@ function simStep(dt) {
     if (M.server === 1) {
       if (M.tossT < 0 && M.stateT > 0.55) toss();
       else if (M.tossT >= 0 && M.t - M.tossT > 6 / G - 0.02) {
-        const rv = opts.rival;
+        const rv = M.players[1].def || opts.rival;
         const q = M.tut ? 'good' : M.r() < (1 - rv.acc) * 0.22 ? 'weak' : M.r() < rv.acc * 0.4 ? 'perfect' : 'good';
         serve(1, (M.r() * 2 - 1), clamp(rv.pow + (M.r() - 0.5) * 0.3, 0, 1), q);
       }
@@ -590,16 +639,19 @@ function simStep(dt) {
   // kön: ett tidigt svep slår när bollen kommer fram
   if (M.queued && M.pred?.contact && (M.t - b.born) >= M.pred.contact.t - 0.005) { const s = M.queued; M.queued = null; tryHit(0, s); }
   // rivalen slår
-  if (M.state === 'rally' && M.lastHitter === 0 && b.live && M.pred?.contact && !M.chal) {
+  // rivalen (och partnern i dubbel) slår
+  const k = M.lastHitter >= 0 ? 1 - M.lastHitter : -1, R = k >= 0 ? M.players[k] : null;
+  if (M.state === 'rally' && R?.bot && b.live && M.pred?.contact && !M.chal) {
     if ((M.t - b.born) >= M.pred.contact.t - 0.005 && !M.aiSwung) {
       M.aiSwung = true;
-      const shot = aiShot();
-      const d = Math.hypot(op.x - b.p.x, op.z - b.p.z);
-      if (shot && d < 1.9) strike(1, shot); else { op.swing = 0; op.over = false; op.reach = 1; }
+      const shot = aiShot(k);
+      const d = Math.hypot(R.x - b.p.x, R.z - b.p.z);
+      if (shot && d < 1.9) strike(k, shot); else { R.swing = 0; R.over = false; R.reach = 1; }
     }
   }
-  if (M.lastHitter !== 0) M.aiSwung = false;
-  moveP(me, 0, dt); moveP(op, 1, dt);
+  if (M.aiHitter !== M.lastHitter || M.aiBorn !== b.born) { M.aiSwung = false; M.aiHitter = M.lastHitter; M.aiBorn = b.born; }
+  moveP(M.players[0], 0, dt); moveP(M.players[1], 1, dt);
+  for (const P of M.bench) moveBench(P, dt);
   // ringen: krymper mot bollens kontaktpunkt
   updRing();
 }
@@ -712,7 +764,7 @@ function moveP(P, who, dt) {
     if (c) { tx = c.p.x - 0.5 * P.side; tz = c.p.z + P.side * 0.15; }
     else { tx = b.p.x * 0.3; tz = P.side * (L + 0.6); }   // bollen går ut: stanna kvar
   } else if (M.state === 'rally' && M.lastHitter === who) {
-    tx = P.x * 0.5; tz = P.side * (L + 0.6);              // tillbaka mot mitten efter slaget
+    tx = M.dbl ? P.lane * W * 0.55 : P.x * 0.5; tz = P.side * (L + 0.6);   // tillbaka mot mitten (dubbel: till sin halva) efter slaget
     if (M.lastHitter === who && M.t - b.born < 0.25) { tx = P.x; tz = P.z; }
   } else if (M.state === 'point' || M.state === 'over') { tx = P.x; tz = P.z; }
   else if (M.state === 'serve' || M.state === 'pre' || M.state === 'faultwait' || M.state === 'chalfeed') { tx = P.tx; tz = P.tz; }
@@ -730,7 +782,7 @@ function moveP(P, who, dt) {
 
 function updRing() {
   const me = M.players[0], b = M.ball;
-  const c = M.state === 'rally' && M.lastHitter === 1 && b.live ? M.pred?.contact : null;
+  const c = M.state === 'rally' && M.lastHitter === 1 && b.live && !me.bot ? M.pred?.contact : null;
   if (!c || M.t < me.react) {
     // serven: ringen runt bollen visar tajmingen
     if (M.state === 'serve' && M.server === 0 && M.tossT >= 0) {

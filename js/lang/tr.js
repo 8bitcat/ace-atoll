@@ -399,4 +399,11 @@ export default {
   trNext: "Sonraki yıldız {n} isabette.",
   trAll: "Tüm yıldızlar! Bunu öğrendin.",
   trCoins: "Her yeni yıldız {c} altın verir.",
+  dblShort: "Çiftler",
+  dblT: "Çiftler",
+  dblD: "İkiye iki. Kendi kahramanınla oynarsın, seçtiğin partner kendi ULTRA'sıyla yanında oynar.",
+  dblMate: "Partner seç",
+  dblPick: "Oyna",
+  dblTry: "Henüz senin değil – partner olarak dene!",
+  dblLock: "Çiftleri açmak için ilk maçını kazan.",
 };

@@ -399,4 +399,11 @@ export default {
   trNext: "Næste stjerne ved {n} træffere.",
   trAll: "Alle stjerner! Du kan det.",
   trCoins: "Hver ny stjerne giver {c} mønter.",
+  dblShort: "Double",
+  dblT: "Double",
+  dblD: "To mod to. Du spiller din helt, og den partner du vælger spiller ved siden af med sin egen ULTRA.",
+  dblMate: "Vælg partner",
+  dblPick: "Spil",
+  dblTry: "Ikke din endnu – prøv den som partner!",
+  dblLock: "Vind din første kamp for at låse op for double.",
 };

@@ -399,4 +399,11 @@ export default {
   trNext: "Bintang berikutnya di {n} pukulan masuk.",
   trAll: "Semua bintang! Kamu menguasainya.",
   trCoins: "Setiap bintang baru memberi {c} koin.",
+  dblShort: "Ganda",
+  dblT: "Ganda",
+  dblD: "Dua lawan dua. Kamu memainkan pahlawanmu, dan partner pilihanmu bermain di sampingmu dengan ULTRA sendiri.",
+  dblMate: "Pilih partner",
+  dblPick: "Main",
+  dblTry: "Belum milikmu – coba sebagai partner!",
+  dblLock: "Menangkan pertandingan pertamamu untuk membuka ganda.",
 };

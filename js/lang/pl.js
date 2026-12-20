@@ -399,4 +399,11 @@ export default {
   trNext: "Następna gwiazdka przy {n} trafieniach.",
   trAll: "Wszystkie gwiazdki! Umiesz to.",
   trCoins: "Każda nowa gwiazdka daje {c} monet.",
+  dblShort: "Debel",
+  dblT: "Debel",
+  dblD: "Dwóch na dwóch. Grasz swoim bohaterem, a wybrany partner gra obok z własnym ULTRA.",
+  dblMate: "Wybierz partnera",
+  dblPick: "Graj",
+  dblTry: "Jeszcze nie twój – wypróbuj go jako partnera!",
+  dblLock: "Wygraj pierwszy mecz, aby odblokować debla.",
 };

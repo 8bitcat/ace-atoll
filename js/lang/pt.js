@@ -399,4 +399,11 @@ export default {
   trNext: "Próxima estrela com {n} acertos.",
   trAll: "Todas as estrelas! Você domina.",
   trCoins: "Cada estrela nova dá {c} moedas.",
+  dblShort: "Duplas",
+  dblT: "Duplas",
+  dblD: "Dois contra dois. Você joga com seu herói, e o parceiro escolhido joga ao lado com o próprio ULTRA.",
+  dblMate: "Escolher parceiro",
+  dblPick: "Jogar",
+  dblTry: "Ainda não é seu – teste como parceiro!",
+  dblLock: "Vença sua primeira partida para liberar as duplas.",
 };

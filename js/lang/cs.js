@@ -399,4 +399,11 @@ export default {
   trNext: "Další hvězda při {n} zásazích.",
   trAll: "Všechny hvězdy! Umíš to.",
   trCoins: "Každá nová hvězda dává {c} mincí.",
+  dblShort: "Čtyřhra",
+  dblT: "Čtyřhra",
+  dblD: "Dva proti dvěma. Hraješ za svého hrdinu a zvolený partner hraje vedle tebe s vlastním ULTRA.",
+  dblMate: "Vyber partnera",
+  dblPick: "Hrát",
+  dblTry: "Ještě není tvůj – vyzkoušej ho jako partnera!",
+  dblLock: "Vyhraj první zápas a odemkni čtyřhru.",
 };

@@ -399,4 +399,11 @@ export default {
   trNext: "Volgende ster bij {n} treffers.",
   trAll: "Alle sterren! Je kunt het.",
   trCoins: "Elke nieuwe ster geeft {c} munten.",
+  dblShort: "Dubbel",
+  dblT: "Dubbel",
+  dblD: "Twee tegen twee. Jij speelt je held, en de partner die je kiest speelt naast je met een eigen ULTRA.",
+  dblMate: "Kies partner",
+  dblPick: "Spelen",
+  dblTry: "Nog niet van jou – probeer hem als partner!",
+  dblLock: "Win je eerste wedstrijd om dubbel te ontgrendelen.",
 };

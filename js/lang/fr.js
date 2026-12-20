@@ -399,4 +399,11 @@ export default {
   trNext: "Étoile suivante à {n} réussites.",
   trAll: "Toutes les étoiles ! Tu maîtrises.",
   trCoins: "Chaque nouvelle étoile rapporte {c} pièces.",
+  dblShort: "Double",
+  dblT: "Double",
+  dblD: "Deux contre deux. Tu joues ton héros, et le partenaire choisi joue à tes côtés avec son propre ULTRA.",
+  dblMate: "Choisir un partenaire",
+  dblPick: "Jouer",
+  dblTry: "Pas encore à toi : essaie-le en partenaire !",
+  dblLock: "Gagne ton premier match pour débloquer le double.",
 };

@@ -399,4 +399,11 @@ export default {
   trNext: "Prossima stella a {n} centri.",
   trAll: "Tutte le stelle! Ce l'hai fatta.",
   trCoins: "Ogni nuova stella dà {c} monete.",
+  dblShort: "Doppio",
+  dblT: "Doppio",
+  dblD: "Due contro due. Giochi con il tuo eroe e il compagno che scegli gioca accanto a te con il suo ULTRA.",
+  dblMate: "Scegli il compagno",
+  dblPick: "Gioca",
+  dblTry: "Non è ancora tuo: provalo come compagno!",
+  dblLock: "Vinci la prima partita per sbloccare il doppio.",
 };

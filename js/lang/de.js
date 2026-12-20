@@ -399,4 +399,11 @@ export default {
   trNext: "Nächster Stern bei {n} Treffern.",
   trAll: "Alle Sterne! Du hast es drauf.",
   trCoins: "Jeder neue Stern bringt {c} Münzen.",
+  dblShort: "Doppel",
+  dblT: "Doppel",
+  dblD: "Zwei gegen zwei. Du spielst deinen Helden, und dein gewählter Partner spielt mit eigenem ULTRA neben dir.",
+  dblMate: "Partner wählen",
+  dblPick: "Spielen",
+  dblTry: "Noch nicht deiner – probier ihn als Partner!",
+  dblLock: "Gewinne dein erstes Match, um das Doppel freizuschalten.",
 };

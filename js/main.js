@@ -164,6 +164,7 @@ function updateMenu() {
 $('#nextHero').addEventListener('click', () => { sfx('open'); openHeroes($('#nextHero').dataset.id); });
 $('#btnPlay').addEventListener('click', () => { sfx('click'); const nr = nextRival(); if (nr) playRival(nr); else openMap(); });
 $('#btnQuick').addEventListener('click', () => { sfx('click'); quickMatch(); });
+$('#btnDouble').addEventListener('click', () => { sfx('open'); openDouble(); });
 $('#btnChallenge').addEventListener('click', () => { sfx('open'); openChallenge(); });
 $('#btnCup').addEventListener('click', () => { sfx('open'); openCup(); });
 $('#btnDaily').addEventListener('click', () => { sfx('open'); openDaily(); });
@@ -729,6 +730,69 @@ function syncProfile() {
   profileSave(p).then((j) => { if (j) { save.profSent = key; save.profT = Date.now(); persist(); } });
 }
 
+// ---------- dubbel med datorpartner (rapporten 19 dec, s8) ----------
+// partnerns värden ur hjältens 1–5, spelarens racket och uppgraderingar och partnerns hjältenivå
+function mateDef(c) {
+  const rk = curRacket(), u = save.ups, lvl = c.hero ? heroLevel(c.id).lvl : 5, v = (x) => Math.max(0.2, Math.min(0.92, x));
+  return { spd: v(0.35 + (c.spd - 1) * 0.09 + u.speed * 0.02), pow: v(0.3 + (c.pow - 1) * 0.06 + (rk.pow - 1) * 0.05 + u.power * 0.02),
+    acc: v(0.45 + (c.ctl - 1) * 0.05 + (rk.ctl - 1) * 0.04 + u.control * 0.02), smart: v(0.4 + lvl * 0.035), lob: 0.3, drop: 0.25, special: rk.special, ultra: c.ultra };
+}
+// alla nio hjältar kan vara partner (även de som inte är köpta: ett sätt att prova dem), bossar när de är spelbara
+const mateList = () => CHARS.filter((c) => c.id !== curChar().id && (c.hero || charOwned(c)));
+function openDouble() {
+  if (save.wins < 1) { toast(t('dblLock')); return; }
+  const cards = mateList().map((c) => {
+    const own = charOwned(c);
+    return `<button class="card dm" data-m="${c.id}"><span class="ic">${c.hero ? '🦸' : SP_EMOJI[c.sp]}</span><span class="tx"><b>${esc(CHAR_NAMES[c.id])}${c.hero ? ' · ' + t('hLvl', { n: heroLevel(c.id).lvl }) : ''}</b><small class="ul">ULTRA ${UL_ICON[c.ultra] || '💥'} ${esc(t('ul_' + c.ultra))}</small>${own ? '' : `<small>${t('dblTry')}</small>`}</span><b class="tag g">${t('dblPick')}</b></button>`;
+  }).join('');
+  sheet('👥 ' + t('dblT'), `<p style="text-align:center">${t('dblD')}</p><h3>${t('dblMate')}</h3>${cards}`, (b) => {
+    b.querySelectorAll('[data-m]').forEach((x) => x.addEventListener('click', () => { sfx('click'); $('#sheet').hidden = true; save.mate = x.dataset.m; persist(); playDouble(x.dataset.m); }));
+  });
+}
+function playDouble(mateId) {
+  const mc = CHARS.find((c) => c.id === mateId); if (!mc) return;
+  // två rivaler som spelaren redan mött (eller kan möta), helst inte bossar
+  const open = RIVALS.filter((r) => isBeaten(r.id) || (rivalOpen(r) && islandOpen(r.island)));
+  let pool = open.filter((r) => !r.boss); if (pool.length < 2) pool = open.length >= 2 ? open : RIVALS.slice(0, 2);
+  const a = pool[Math.floor(Math.random() * pool.length)], rest = pool.filter((r) => r.id !== a.id), b2 = rest[Math.floor(Math.random() * rest.length)];
+  const r = { ...a, to: 5, name: RIVAL_NAMES[a.id] }, r2 = { ...b2, name: RIVAL_NAMES[b2.id] };
+  inMenu = false;
+  for (const o of menuObjs) scene.remove(o); menuObjs = [];
+  cur = { r, quick: true, dbl: { mate: mateId, r2 } };
+  hudFor(`${CHAR_NAMES[curChar().id]} & ${CHAR_NAMES[mateId]}`, `${RIVAL_NAMES[a.id]} & ${RIVAL_NAMES[b2.id]}`, t('firstToShort', { n: 5 }));
+  $('#oppPower').hidden = false;
+  $('#mateP').hidden = false; $('#mateN').textContent = CHAR_NAMES[mateId]; $('#mateP').classList.remove('full'); $('#mateP').querySelectorAll('i').forEach((x) => x.classList.remove('on'));
+  playMusic('match');
+  st8('dubbel'); st8('dubbel_partner:' + mateId);
+  const mate = { char: mc, def: mateDef(mc), racket: curRacket(), skin: mc.hero ? curSkin(mc.id) : 0, name: CHAR_NAMES[mateId] };
+  startMatch({ rival: r, rival2: r2, mate, racket: curRacket(), ups: save.ups, char: curChar(), skin: curSkin(), mode: 'double', island: r.island, edge: goldEdges() > 0, perks: matchPerks(), on: onEvent });
+  setPowerIcons();
+}
+function dblOver(c, won, streak) {
+  const r = c.r, r2 = c.dbl.r2, sc = M.score;
+  let coins;
+  if (won) { save.wins++; missionEvent('win'); coins = Math.round((r.coins + r2.coins) * 0.4); st8('dubbel_vunnen'); }
+  else { coins = Math.round((r.coins + r2.coins) * 0.12); st8('dubbel_forlust'); }
+  coins += M.stats.perfect * 4;
+  const xp = 20 + sc[0] * 4 + (won ? 25 : 0);
+  const got = addCoins(coins), lv = addXp(xp), hg = heroGain(xp);
+  persist();
+  sfx(won ? 'win' : 'lose');
+  modal(`<div class="big-ic">${won ? '🏆' : '🌊'}</div><h2>${won ? t('youWon') : t('youLost')}</h2>
+    <p class="res-cup">👥 ${esc(t('dblT'))} · ${esc(CHAR_NAMES[curChar().id])} & ${esc(CHAR_NAMES[c.dbl.mate])}</p>
+    <p><b>${sc[0]} – ${sc[1]}</b> ${t('vs')} ${esc(RIVAL_NAMES[r.id])} & ${esc(RIVAL_NAMES[r2.id])}</p>
+    <p class="res-gain"><i class="coin fly"></i> +<b id="rCoins">0</b> · ★ +<b id="rXp">0</b> xp${doubleCoins() ? ' · ×2' : ''}</p>
+    ${hg}${lv ? `<div class="card hl"><span class="ic">★</span><span class="tx"><b>${esc(t('lvUp', { n: save.plv }))}</b></span></div>` : ''}
+    ${!won ? `<p class="fine">${t('loseTip' + (1 + (save.matches % 3)))}</p>` : ''}
+    <div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap"><button class="btn ghost" id="rMenu">${t('menu')}</button>
+    <button class="btn grape" id="dMate">👥 ${t('dblMate')}</button><button class="btn go" id="rAgain">${t('again')}</button></div>`, (b) => {
+    countUp(b, got, xp, 0);
+    b.querySelector('#rMenu').addEventListener('click', () => { sfx('click'); closeModal(); afterMatch(won, false); });
+    b.querySelector('#dMate').addEventListener('click', () => { sfx('open'); closeModal(); if (!afterMatch(won, false, true)) { showMenu(); openDouble(); } });
+    b.querySelector('#rAgain').addEventListener('click', () => { sfx('click'); closeModal(); if (!afterMatch(won, false, true)) playDouble(c.dbl.mate); });
+  });
+}
+
 // ---------- inställningar ----------
 function renderToggles(el) {
   const items = [['sound', t('sound'), save.sound], ['music', t('music'), save.music]];
@@ -792,8 +856,9 @@ let cur = null;
 function hudFor(name, opName, to) {
   $('#menu').hidden = true; $('#hud').hidden = false; $('#sheet').hidden = true;
   $('#scMeName').textContent = name; $('#scOpName').textContent = opName; $('#scTo').textContent = to;
+  document.querySelector('.score').classList.toggle('dbl', name.includes('&'));   // dubbel: två namn per lag
   $('#scMe').textContent = '0'; $('#scOp').textContent = '0';
-  $('#wx').hidden = true;
+  $('#wx').hidden = true; $('#mateP').hidden = true;
   updPower(); hint('');
 }
 // x: { cup: runda, island } för Ö-cupen, { master: true } för Mästarserien
@@ -922,14 +987,17 @@ function onEvent(ev, d) {
     case 'early': hint(t('hEarly')); break;
     case 'ultra': {
       if (d.who === 0) st8('ultra');
-      const name = d.who === 0 ? CHAR_NAMES[curChar().id] : RIVAL_NAMES[cur?.r?.id] || '';
+      const name = d.name || (d.who === 0 ? CHAR_NAMES[curChar().id] : RIVAL_NAMES[cur?.r?.id] || '');
+      if (d.mate) { $('#mateP').classList.remove('full'); st8('dubbel_partner_ultra'); }
       ultraBanner(name, d.ul, d.col); fxFlash(d.col); hint('');
       break;
     }
     case 'fx': fxFlash(d.col); break;
     case 'counter': break;
+    case 'mpower': { const n = Math.floor(d.v); $('#mateP').querySelectorAll('i').forEach((x, i) => x.classList.toggle('on', i < n)); $('#mateP').classList.toggle('full', n >= MAXP); break; }
+    case 'mateSpecial': say(t('sp_' + d.sp + '_n'), d.name || ''); break;
     case 'oppSpecial': {
-      const who = RIVAL_NAMES[cur?.r?.id] || '';
+      const who = d.name || RIVAL_NAMES[cur?.r?.id] || '';
       if (d.counter) say(t('counter'), who, 'opp');
       else if (d.sp) {
         say(t('sp_' + d.sp + '_n'), who, 'opp');
@@ -981,6 +1049,7 @@ function matchOver(won) {
   if (c.cup != null) return cupOver(c, won, streak);
   if (c.master) return masterOver(c, won, streak);
   if (c.friend) return friendOver(c, won, streak);
+  if (c.dbl) return dblOver(c, won, streak);
   const r = c.r, sc = M.score;
   let stars = 0, coins = 0, xp = 20 + sc[0] * 4, firstBeat = false;
   if (won) {
@@ -1237,7 +1306,7 @@ startNotify((data) => {
 startFriends({ name: () => save.name }).then(() => { mailbox().then(updateMenu); updateMenu(); syncProfile(); }).catch(() => {});
 
 // testkrok för proven (Playwright)
-window.__aa = { save, M, FR, playFriend, ghostRival, playRival, openCup, playCup, cupDef, cupState, masterRival, heroLevel, openHeroes, RIVALS, showMenu, openShop, openLocker, openMap, openDaily, openMissions, openFriends, openSettings, openChallenge, openMore, guideFinish, matchOver, camera };
+window.__aa = { save, M, FR, playDouble, openDouble, playFriend, ghostRival, playRival, openCup, playCup, cupDef, cupState, masterRival, heroLevel, openHeroes, RIVALS, showMenu, openShop, openLocker, openMap, openDaily, openMissions, openFriends, openSettings, openChallenge, openMore, guideFinish, matchOver, camera };
 
 setTimeout(() => { $('#boot').classList.add('off'); setTimeout(() => $('#boot').remove(), 500); }, 350);
 showMenu();

@@ -399,4 +399,11 @@ export default {
   trNext: "Seuraava tähti {n} osumasta.",
   trAll: "Kaikki tähdet! Osaat tämän.",
   trCoins: "Jokainen uusi tähti antaa {c} kolikkoa.",
+  dblShort: "Nelinpeli",
+  dblT: "Nelinpeli",
+  dblD: "Kaksi kahta vastaan. Pelaat sankarillasi, ja valitsemasi pari pelaa vieressä omalla ULTRAllaan.",
+  dblMate: "Valitse pari",
+  dblPick: "Pelaa",
+  dblTry: "Ei vielä sinun – kokeile parina!",
+  dblLock: "Voita ensimmäinen ottelusi avataksesi nelinpelin.",
 };

@@ -341,4 +341,13 @@ export default {
   cupDays: "{d} gün kaldı",
   cupTrophies: "Kupalar: {n}",
   sk_cup: "Kupa",
+  mCareer: "Kariyer",
+  mMode: "Usta",
+  mD: "Rakiplerle yeniden karşılaş: 7 sayıya, daha hızlı ve kendi ULTRA'larıyla. Altın yıldız kazan.",
+  mEdgeD: "Dört rakipte de altın yıldız, kahramanına altın kenar kazandırır.",
+  mLock: "Usta'yı açmak için {b} rakibini yen",
+  mGold: "Altın yıldız!",
+  mEdge: "Kahramanına altın kenar! {i} Usta'da tamamen yenildi.",
+  mEdgeN: "Usta ×{n}",
+  mGoldN: "Altın yıldızlar: {n}/{m}",
 };

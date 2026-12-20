@@ -341,4 +341,13 @@ export default {
   cupDays: "eindigt over {d} d",
   cupTrophies: "Bekers: {n}",
   sk_cup: "Cup",
+  mCareer: "Carrière",
+  mMode: "Meester",
+  mD: "Speel opnieuw tegen de rivalen: tot 7, sneller en met hun eigen ULTRA. Win een gouden ster.",
+  mEdgeD: "Gouden sterren bij alle vier rivalen geven je held een gouden rand.",
+  mLock: "Versla {b} om Meester te openen",
+  mGold: "Gouden ster!",
+  mEdge: "Gouden rand voor je held! Heel {i} verslagen op Meester.",
+  mEdgeN: "Meester ×{n}",
+  mGoldN: "Gouden sterren: {n}/{m}",
 };

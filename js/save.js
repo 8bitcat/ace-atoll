@@ -22,6 +22,7 @@ const DEF = () => ({
   name: '', seenIsland: 0, happy: 0,
   cup: { week: '', round: 0, tries: 0, lost: false },   // Ö-cupen: veckan, nästa runda (0 kvart, 1 semi, 2 final, 3 vunnen), försök
   cupWins: 0, cupSkins: [],                             // pokaler och vunna cupdesigner (ö-index)
+  gold: {},                                             // Mästarserien: rivalId → guldstjärna
 });
 export let save = DEF();
 try {
@@ -29,7 +30,7 @@ try {
   if (raw && typeof raw === 'object') {
     const d = DEF();
     save = { ...d, ...raw };
-    for (const k of ['ups', 'daily', 'streak', 'missions', 'notis', 'guide', 'offer', 'challenge', 'skins', 'skin', 'cup']) save[k] = { ...d[k], ...(raw[k] || {}) };
+    for (const k of ['ups', 'daily', 'streak', 'missions', 'notis', 'guide', 'offer', 'challenge', 'skins', 'skin', 'cup', 'gold']) save[k] = { ...d[k], ...(raw[k] || {}) };
     // 1.0 hade djurfigurer: köpta djur blir hjältarna med samma plats i listan
     const MAP = { otto: 'kai', kiki: 'lani', pingo: 'yuki', hops: 'jet' };
     save.chars = [...new Set(['kai', ...(save.chars || []).map((c) => MAP[c] || c)])];

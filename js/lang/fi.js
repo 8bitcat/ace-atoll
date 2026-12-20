@@ -341,4 +341,13 @@ export default {
   cupDays: "päättyy {d} pv päästä",
   cupTrophies: "Pokaalit: {n}",
   sk_cup: "Cup",
+  mCareer: "Ura",
+  mMode: "Mestari",
+  mD: "Kohtaa kilpailijat uudelleen: seitsemään, nopeampina ja omalla ULTRAlla. Voita kultatähti.",
+  mEdgeD: "Kultatähdet kaikilta neljältä antavat sankarillesi kultareunan.",
+  mLock: "Voita {b} avataksesi Mestarin",
+  mGold: "Kultatähti!",
+  mEdge: "Kultareuna sankarille! Koko {i} voitettu Mestarilla.",
+  mEdgeN: "Mestari ×{n}",
+  mGoldN: "Kultatähdet: {n}/{m}",
 };

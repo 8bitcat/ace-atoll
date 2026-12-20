@@ -341,4 +341,13 @@ export default {
   cupDays: "končí za {d} d",
   cupTrophies: "Poháry: {n}",
   sk_cup: "Pohár",
+  mCareer: "Kariéra",
+  mMode: "Mistr",
+  mD: "Utkej se se soupeři znovu: do 7, rychlejší a s vlastním ULTRA. Vyhraj zlatou hvězdu.",
+  mEdgeD: "Zlaté hvězdy u všech čtyř soupeřů dají tvému hrdinovi zlatý lem.",
+  mLock: "Poraz {b} a odemkni Mistra",
+  mGold: "Zlatá hvězda!",
+  mEdge: "Zlatý lem pro hrdinu! Celý {i} poražen na Mistra.",
+  mEdgeN: "Mistr ×{n}",
+  mGoldN: "Zlaté hvězdy: {n}/{m}",
 };

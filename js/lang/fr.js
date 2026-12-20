@@ -341,4 +341,13 @@ export default {
   cupDays: "finit dans {d} j",
   cupTrophies: "Trophées : {n}",
   sk_cup: "Coupe",
+  mCareer: "Carrière",
+  mMode: "Maître",
+  mD: "Affronte à nouveau les rivaux : en 7 points, plus rapides et avec leur propre ULTRA. Gagne une étoile d'or.",
+  mEdgeD: "Des étoiles d'or sur les quatre rivaux donnent à ton héros un contour doré.",
+  mLock: "Bats {b} pour débloquer Maître",
+  mGold: "Étoile d'or !",
+  mEdge: "Contour doré pour ton héros ! Tout {i} battu en Maître.",
+  mEdgeN: "Maître ×{n}",
+  mGoldN: "Étoiles d'or : {n}/{m}",
 };

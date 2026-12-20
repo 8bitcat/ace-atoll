@@ -341,4 +341,13 @@ export default {
   cupDays: "endet in {d} T.",
   cupTrophies: "Pokale: {n}",
   sk_cup: "Cup",
+  mCareer: "Karriere",
+  mMode: "Meister",
+  mD: "Triff die Rivalen erneut: bis 7, schneller und mit eigenem ULTRA. Gewinne einen Goldstern.",
+  mEdgeD: "Goldsterne bei allen vier Rivalen geben deinem Helden einen Goldrand.",
+  mLock: "Besiege {b}, um Meister freizuschalten",
+  mGold: "Goldstern!",
+  mEdge: "Goldrand für deinen Helden! Ganz {i} auf Meister besiegt.",
+  mEdgeN: "Meister ×{n}",
+  mGoldN: "Goldsterne: {n}/{m}",
 };

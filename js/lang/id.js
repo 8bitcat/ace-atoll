@@ -341,4 +341,13 @@ export default {
   cupDays: "berakhir {d} hari lagi",
   cupTrophies: "Trofi: {n}",
   sk_cup: "Piala",
+  mCareer: "Karier",
+  mMode: "Master",
+  mD: "Lawan lagi para rival: sampai 7, lebih cepat dan dengan ULTRA sendiri. Menangkan bintang emas.",
+  mEdgeD: "Bintang emas di keempat rival memberi pahlawanmu bingkai emas.",
+  mLock: "Kalahkan {b} untuk membuka Master",
+  mGold: "Bintang emas!",
+  mEdge: "Bingkai emas untuk pahlawanmu! Seluruh {i} dikalahkan di Master.",
+  mEdgeN: "Master ×{n}",
+  mGoldN: "Bintang emas: {n}/{m}",
 };

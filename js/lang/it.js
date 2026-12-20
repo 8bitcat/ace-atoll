@@ -341,4 +341,13 @@ export default {
   cupDays: "finisce tra {d} g",
   cupTrophies: "Trofei: {n}",
   sk_cup: "Coppa",
+  mCareer: "Carriera",
+  mMode: "Maestro",
+  mD: "Affronta di nuovo i rivali: ai 7, più veloci e con la loro ULTRA. Vinci una stella d'oro.",
+  mEdgeD: "Stelle d'oro su tutti e quattro i rivali danno al tuo eroe un bordo d'oro.",
+  mLock: "Batti {b} per sbloccare Maestro",
+  mGold: "Stella d'oro!",
+  mEdge: "Bordo d'oro per il tuo eroe! Tutta {i} battuta in Maestro.",
+  mEdgeN: "Maestro ×{n}",
+  mGoldN: "Stelle d'oro: {n}/{m}",
 };

@@ -341,4 +341,13 @@ export default {
   cupDays: "slutter om {d} d",
   cupTrophies: "Pokaler: {n}",
   sk_cup: "Cup",
+  mCareer: "Karriere",
+  mMode: "Mester",
+  mD: "Mød rivalerne igen: først til 7, hurtigere og med eget ULTRA. Vind en guldstjerne.",
+  mEdgeD: "Guldstjerner på alle fire rivaler giver din helt en guldkant.",
+  mLock: "Slå {b} for at låse Mester op",
+  mGold: "Guldstjerne!",
+  mEdge: "Guldkant til helten! Hele {i} slået på Mester.",
+  mEdgeN: "Mester ×{n}",
+  mGoldN: "Guldstjerner: {n}/{m}",
 };

@@ -2,7 +2,7 @@
 // Spelaren står på z > 0 (närmast kameran), rivalen på z < 0. Nätet ligger vid z = 0. Enheter ≈ meter, sekunder.
 import * as THREE from 'three';
 import { COURT, scene, camera, setBall, setTrail, burst, flash, cheer, buildIsland, ballStyle, shake, applyShake, bolt, shock, patch, clearPatches, setDecoys } from './world.js';
-import { makeFigure, animCritter, mat } from './models.js';
+import { makeFigure, animCritter, mat, addGoldEdge } from './models.js';
 import { ISLANDS, RACKETS, SPECIALS, ULTRAS } from './data.js';
 import { sfx } from './audio.js';
 
@@ -44,6 +44,7 @@ export function startMatch(o) {
   // figurerna
   const me = makeFigure(ch.hero || ch.sp ? ch : { hero: 'kai' }, o.racket, o.skin || 0);
   me.rotation.y = Math.PI; me.scale.setScalar(ch.sp ? 1.45 : 1.3); scene.add(me);   // större figurer syns bättre på telefonen
+  if (o.edge) addGoldEdge(me);                                                        // Mästarseriens guldkant
   const rivDef = o.mode === 'challenge' ? { sp: 'turtle' } : o.rival;
   const rivRacket = { col: o.rival?.tint || o.rival?.gc || 0x888888, str: 0xffffff };
   const op = makeFigure(rivDef, rivRacket);
@@ -251,7 +252,7 @@ function strike(who, shot) {
     if (type === 'lob') M.stats.lobs++;
     emit('shot', { q, type, sp, ul, counter: !!shot.counter });
   } else {
-    if (opts.rival?.special && !M.tut) gain(1, opts.rival.boss ? 0.32 : 0.24);
+    if (opts.rival?.special && !M.tut) gain(1, opts.rival.boss || opts.rival.master ? 0.32 : 0.24);
     if (D) emit('oppSpecial', { sp, ul, counter: !!shot.counter });
   }
   if (D && !isMe) gain(0, 0.25);    // ett specialslag mot dig laddar din mätare

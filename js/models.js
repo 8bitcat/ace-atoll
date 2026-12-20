@@ -284,6 +284,14 @@ export function makeHero(id, skinIdx = 0, racketDef) {
   return root;
 }
 // en figur ur en CHARS-post (hjälte eller monster) eller en rival
+// Mästarseriens guldkant: en guldring runt figurens fötter (n = antal öar med guld, fler ringar)
+export function addGoldEdge(fig, n = 1) {
+  for (let i = 0; i < Math.min(2, n); i++) {
+    const r = new THREE.Mesh(new THREE.TorusGeometry(0.62 + i * 0.13, 0.045, 5, 28), new THREE.MeshBasicMaterial({ color: i ? 0xfff0a0 : 0xffc830 }));
+    r.rotation.x = -Math.PI / 2; r.position.y = 0.04; r.name = 'goldedge'; fig.add(r);
+  }
+  return fig;
+}
 export function makeFigure(def, racketDef, skinIdx = 0) {
   if (def.hero) return makeHero(def.hero, skinIdx, racketDef);
   return makeCritter(def.sp, racketDef, def.boss ? (def.tint || def.gc) : null, def.gear, def.gc);

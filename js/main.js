@@ -2,9 +2,10 @@
 import * as THREE from 'three';
 import { initWorld, buildIsland, tickWorld, render, camera, scene, resize, renderer, currentIsland } from './world.js';
 import { startMatch, tickMatch, endMatch, M, MAXP, inputStart, inputMove, inputEnd, pressPower, setPause } from './match.js';
-import { makeFigure, animCritter } from './models.js';
+import { makeFigure, animCritter, addGoldEdge } from './models.js';
 import { ISLANDS, RIVALS, RIVAL_NAMES, RACKETS, CHARS, CHAR_NAMES, UPS, MAXUP, upCost, PRODUCTS, DAILY, SPECIES, HEROES, ULTRAS, SPECIALS, CUP_SKINS, CUP_SKIN0, heroSkin } from './data.js';
 import { cupDef, cupRival, cupState, cupResult, cupStartTry, CUP_TRIES } from './cup.js';
+import { masterOpen, hasGold, islandMastered, goldEdges, goldCount, masterRival, masterWin } from './master.js';
 import {
   save, persist, hadSave, addCoins, spend, addXp, xpNeed, isBeaten, nextRival, rivalOpen, islandOpen, totalStars, racketOwned, charOwned,
   curRacket, curChar, curSkin, skinOwned, dailyState, dailyValue, claimDaily, streakState, touchDay, missions, missionEvent, missionReady, claimMission,
@@ -46,6 +47,7 @@ function buildMenuScene() {
   const nr = nextRival() || RIVALS[RIVALS.length - 1];
   buildIsland(nr.island);
   const me = makeFigure(curChar(), curRacket(), curSkin());
+  if (goldEdges()) addGoldEdge(me, goldEdges());
   me.position.set(-1.3, 0, 3.2); me.rotation.y = 0.4;
   const op = makeFigure(nr, { col: nr.tint || nr.gc || 0x888888, str: 0xffffff });
   op.position.set(1.4, 0, 1.6); op.rotation.y = -0.5; if (nr.boss) op.scale.setScalar(1.25);
@@ -193,7 +195,7 @@ function reward(icon, title, text, cb) {
 }
 
 // ---------- ökartan ----------
-let mapIsle = null;
+let mapIsle = null, mapMode = 'career';
 // små bilder av öarna, ritade en gång med spelets egen 3D-scen (rapporten 19 dec, m19)
 let isleShots = null;
 function islandShots() {
@@ -231,12 +233,27 @@ function openMap() {
       <span class="stars">${stars}</span></button>`;
   }).join('');
   const lockTxt = islandOpen(mapIsle) ? '' : `<p class="fine">${t('isleLock', { b: RIVAL_NAMES[ISLANDS[mapIsle - 1].rivals[3].id] })}</p>`;
+  const mOpen = masterOpen(mapIsle), master = mapMode === 'master' && mOpen;
+  const mseg = islandOpen(mapIsle) ? `<div class="seg mseg"><button data-m="career" class="${master ? '' : 'on'}">🗺️ ${t('mCareer')}</button><button data-m="master" class="${master ? 'on' : ''} ${mOpen ? '' : 'lk'}">${mOpen ? '👑' : '🔒'} ${t('mMode')}</button></div>` : '';
+  const mNodes = master ? is.rivals.map((r0) => {
+    const r = RIVALS.find((x) => x.id === r0.id), m = masterRival(r), g = hasGold(r.id);
+    return `<button class="node master ${r.boss ? 'boss' : ''}" data-mr="${r.id}"><span class="face">${SP_EMOJI[r.sp]}</span>
+      <span class="tx" style="text-align:left;flex:1"><b>${esc(RIVAL_NAMES[r.id])}${r.boss ? ' 👑' : ''}</b><br><small>${t('firstTo', { n: m.to })} · <i class="coin"></i> ${m.coins}</small><br><small>ULTRA ${UL_ICON[m.ultra] || '💥'} ${esc(t('ul_' + m.ultra))}</small></span>
+      <span class="gstar ${g ? '' : 'off'}">★</span></button>`;
+  }).join('') : '';
+  const mInfo = master ? `<p class="mdesc">${t('mD')}</p><p class="fine" style="margin-top:0">${t('mGoldN', { n: is.rivals.filter((r) => hasGold(r.id)).length, m: 4 })} · ${islandMastered(mapIsle) ? '👑 ' + t('mEdgeN', { n: goldEdges() }) : t('mEdgeD')}</p>` : '';
   const shot = islandShots()[mapIsle];
   const pic = shot ? `<div class="islepic ${islandOpen(mapIsle) ? '' : 'lock'}"><img src="${shot}" alt=""><b>${ISLE_ICON[mapIsle]} ${esc(t('isl_' + is.id))}</b></div>` : '';
-  sheet(t('tMap'), `<div class="isles">${tabs}</div>${pic}<p style="text-align:center">${esc(t('isd_' + is.id))} · ⭐ ${totalStars()}/48</p>${lockTxt}<div class="path">${nodes}</div>`, (b) => {
+  sheet(t('tMap'), `<div class="isles">${tabs}</div>${pic}${master ? '' : `<p style="text-align:center">${esc(t('isd_' + is.id))} · ⭐ ${totalStars()}/48</p>`}${lockTxt}${mseg}${mInfo}<div class="path">${master ? mNodes : nodes}</div>`, (b) => {
+    b.querySelectorAll('.mseg button').forEach((x) => x.addEventListener('click', () => {
+      sfx('click');
+      if (x.dataset.m === 'master' && !mOpen) { toast(t('mLock', { b: RIVAL_NAMES[ISLANDS[mapIsle].rivals[3].id] })); return; }
+      mapMode = x.dataset.m; openMap();
+    }));
+    b.querySelectorAll('[data-mr]').forEach((x) => x.addEventListener('click', () => { sfx('click'); $('#sheet').hidden = true; playRival(masterRival(RIVALS.find((y) => y.id === x.dataset.mr)), false, { master: true }); }));
     b.querySelectorAll('.isles button').forEach((x) => x.addEventListener('click', () => { sfx('click'); mapIsle = +x.dataset.i; openMap(); }));
     b.querySelectorAll('.isles .nm').forEach((n) => { let f = 12; while (n.scrollWidth > n.clientWidth + 1 && f > 8) n.style.fontSize = (--f) + 'px'; });
-    b.querySelectorAll('.node').forEach((x) => x.addEventListener('click', () => {
+    b.querySelectorAll('.node[data-r]').forEach((x) => x.addEventListener('click', () => {
       const r = RIVALS.find((y) => y.id === x.dataset.r);
       if (!(rivalOpen(r) && islandOpen(r.island))) { sfx('click'); toast(islandOpen(r.island) ? t('beatPrev') : t('isleLock', { b: RIVAL_NAMES[ISLANDS[r.island - 1].rivals[3].id] })); return; }
       sfx('click'); $('#sheet').hidden = true; playRival(r);
@@ -320,6 +337,7 @@ function heroFig() {
   const c = CHARS[heroView.i];
   for (const o of menuObjs) scene.remove(o);
   const f = makeFigure(c, curRacket(), heroView.skin);
+  if (goldEdges()) addGoldEdge(f, goldEdges());
   f.position.set(0, 0, 2); f.rotation.y = 0.35; if (c.sp) f.scale.setScalar(0.85);
   scene.add(f); menuObjs = [f]; heroView.fig = f; heroView.swingT = 0;
 }
@@ -328,6 +346,9 @@ function showHero() {
   heroFig();
   $('#hName').textContent = CHAR_NAMES[c.id];
   $('#hNum').textContent = `${heroView.i + 1}/${CHARS.length}`;
+  const ge = goldEdges();                                    // Mästarseriens guldkant
+  $('#hEdge').hidden = !ge; $('#hEdge').textContent = '👑 ' + t('mEdgeN', { n: ge });
+  document.querySelector('.hpanel').classList.toggle('goldedge', ge > 0);
   $('#hUltIc').textContent = UL_ICON[c.ultra] || '💥';
   $('#hUlt').textContent = 'ULTRA · ' + t('ul_' + c.ultra);
   $('#hUltD').textContent = t('uld_' + c.ultra);
@@ -583,6 +604,43 @@ function cupOver(c, won, streak) {
   if (res.champion) cheerMoment('cup');
 }
 
+// ---------- Mästarserien (rapporten 19 dec, s2) ----------
+function masterOver(c, won, streak) {
+  const r = c.r, sc = M.score;
+  let coins = 0, gold = null;
+  const xp = 20 + sc[0] * 4 + (won ? 30 : 0);
+  if (won) {
+    save.wins++; missionEvent('win');
+    gold = masterWin(r);
+    coins = gold.first ? r.coins : Math.round(r.coins * 0.4);
+    st8('mastare_vunnen'); if (gold.first) st8('mastare_guld:' + r.id);
+    if (gold.edge >= 0) st8('mastare_o' + (gold.edge + 1));
+  } else coins = Math.round(r.coins * 0.2);
+  coins += M.stats.perfect * 4;
+  const got = addCoins(coins), lv = addXp(xp);
+  persist();
+  sfx(won ? 'win' : 'lose');
+  const cards = [];
+  if (gold?.first) cards.push(['⭐', t('mGold')]);
+  if (gold && gold.edge >= 0) cards.push(['👑', t('mEdge', { i: t('isl_' + ISLANDS[gold.edge].id) })]);
+  if (lv) cards.push(['★', t('lvUp', { n: save.plv })]);
+  modal(`<div class="big-ic">${won ? '👑' : '🌊'}</div><h2>${won ? t('youWon') : t('youLost')}</h2>
+    ${won ? `<div class="res-stars gold"><span class="pop" style="animation-delay:.5s">★</span></div>` : ''}
+    <p class="res-cup">👑 ${esc(t('mMode'))} · ${ISLE_ICON[r.island]} ${esc(t('isl_' + ISLANDS[r.island].id))}</p>
+    <p><b>${sc[0]} – ${sc[1]}</b> ${t('vs')} ${esc(RIVAL_NAMES[r.id])}</p>
+    <p class="res-gain"><i class="coin fly"></i> +<b id="rCoins">0</b> · ★ +<b id="rXp">0</b> xp${doubleCoins() ? ' · ×2' : ''}</p>
+    ${cards.map(([i, s]) => `<div class="card hl"><span class="ic">${i}</span><span class="tx"><b>${esc(s)}</b></span></div>`).join('')}
+    ${!won ? `<p class="fine">${t('loseTip' + (1 + (save.matches % 3)))}</p>` : ''}
+    <div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap"><button class="btn ghost" id="rMenu">${t('menu')}</button>
+    ${won ? `<button class="btn go" id="mMap">🗺️ ${t('mMode')}</button>` : `<button class="btn go" id="rAgain">${t('again')}</button>`}</div>`, (b) => {
+    countUp(b, got, xp, 0);
+    b.querySelector('#rMenu').addEventListener('click', () => { sfx('click'); closeModal(); afterMatch(won, false); });
+    b.querySelector('#mMap')?.addEventListener('click', () => { sfx('open'); closeModal(); if (!afterMatch(won, false, true)) { showMenu(); mapIsle = r.island; mapMode = 'master'; openMap(); } });
+    b.querySelector('#rAgain')?.addEventListener('click', () => { sfx('click'); closeModal(); if (!afterMatch(won, false, true)) playRival(masterRival(RIVALS[r.idx]), false, { master: true }); });
+  });
+  if (won && gold?.edge >= 0) cheerMoment('mastare');
+}
+
 // ---------- inställningar ----------
 function renderToggles(el) {
   const items = [['sound', t('sound'), save.sound], ['music', t('music'), save.music]];
@@ -649,16 +707,16 @@ function hudFor(name, opName, to) {
   $('#scMe').textContent = '0'; $('#scOp').textContent = '0';
   updPower(); hint('');
 }
-// x: { cup: runda, island } för Ö-cupen
+// x: { cup: runda, island } för Ö-cupen, { master: true } för Mästarserien
 function playRival(r, quick = false, x = {}) {
   inMenu = false;
   for (const o of menuObjs) scene.remove(o); menuObjs = [];
   const tut = !save.guide.done && save.matches === 0 && r.idx === 0 && x.cup == null;
-  cur = { r, quick, chal: false, tut, cup: x.cup ?? null, island: x.island };
+  cur = { r, quick, chal: false, tut, cup: x.cup ?? null, island: x.island, master: !!x.master };
   hudFor(CHAR_NAMES[curChar().id], RIVAL_NAMES[r.id], t('firstToShort', { n: r.to }));
   $('#oppPower').hidden = !r.special;
-  playMusic(r.boss || x.cup === 2 ? 'boss' : 'match');
-  startMatch({ rival: r, racket: curRacket(), ups: save.ups, char: curChar(), skin: curSkin(), mode: quick ? 'quick' : x.cup != null ? 'cup' : 'career', tutorial: tut, island: cur.island ?? r.island, on: onEvent });
+  playMusic(r.boss || x.cup === 2 || x.master ? 'boss' : 'match');
+  startMatch({ rival: r, racket: curRacket(), ups: save.ups, char: curChar(), skin: curSkin(), mode: quick ? 'quick' : x.cup != null ? 'cup' : x.master ? 'master' : 'career', tutorial: tut, island: cur.island ?? r.island, edge: goldEdges() > 0, on: onEvent });
   setPowerIcons();
   if (save.matches === 0) st8('forsta_match');
 }
@@ -797,6 +855,7 @@ function matchOver(won) {
   const streak = touchDay();
   if (c.chal) return chalOver(streak);
   if (c.cup != null) return cupOver(c, won, streak);
+  if (c.master) return masterOver(c, won, streak);
   const r = c.r, sc = M.score;
   let stars = 0, coins = 0, xp = 20 + sc[0] * 4, firstBeat = false;
   if (won) {
@@ -1007,7 +1066,7 @@ startNotify((data) => {
 startFriends({ name: () => save.name }).then(() => { mailbox().then(updateMenu); updateMenu(); }).catch(() => {});
 
 // testkrok för proven (Playwright)
-window.__aa = { save, M, playRival, openCup, playCup, cupDef, cupState, openHeroes, RIVALS, showMenu, openShop, openLocker, openMap, openDaily, openMissions, openFriends, openSettings, openChallenge, openMore, guideFinish, matchOver, camera };
+window.__aa = { save, M, playRival, openCup, playCup, cupDef, cupState, masterRival, openHeroes, RIVALS, showMenu, openShop, openLocker, openMap, openDaily, openMissions, openFriends, openSettings, openChallenge, openMore, guideFinish, matchOver, camera };
 
 setTimeout(() => { $('#boot').classList.add('off'); setTimeout(() => $('#boot').remove(), 500); }, 350);
 showMenu();

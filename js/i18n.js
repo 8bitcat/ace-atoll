@@ -148,6 +148,15 @@ export const EN = {
   cupDays: "ends in {d} d",
   cupTrophies: "Trophies: {n}",
   sk_cup: "Cup",
+  mCareer: "Career",
+  mMode: "Master",
+  mD: "Meet the rivals again: first to 7, faster and with their own ULTRA. Win for a gold star.",
+  mEdgeD: "Gold stars on all four rivals give your hero a gold edge.",
+  mLock: "Beat {b} to unlock Master",
+  mGold: "Gold star!",
+  mEdge: "Gold edge for your hero! All of {i} beaten on Master.",
+  mEdgeN: "Master ×{n}",
+  mGoldN: "Gold stars: {n}/{m}",
 };
 
 export const SV = {
@@ -294,6 +303,15 @@ export const SV = {
   cupDays: "slutar om {d} d",
   cupTrophies: "Pokaler: {n}",
   sk_cup: "Cup",
+  mCareer: "Karriär",
+  mMode: "Mästare",
+  mD: "Möt rivalerna igen: först till 7, snabbare och med eget ULTRA. Vinn och få en guldstjärna.",
+  mEdgeD: "Guldstjärnor på alla fyra rivaler ger din hjälte en guldkant.",
+  mLock: "Slå {b} för att låsa upp Mästare",
+  mGold: "Guldstjärna!",
+  mEdge: "Guldkant på hjälten! Hela {i} slagen på Mästare.",
+  mEdgeN: "Mästare ×{n}",
+  mGoldN: "Guldstjärnor: {n}/{m}",
 };
 
 const D = { en: EN, sv: SV, da, de, es, fi, fr, it, nb, nl, pl, pt, cs, tr, id };

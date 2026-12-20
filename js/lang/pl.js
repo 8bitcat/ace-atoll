@@ -341,4 +341,13 @@ export default {
   cupDays: "koniec za {d} dni",
   cupTrophies: "Puchary: {n}",
   sk_cup: "Puchar",
+  mCareer: "Kariera",
+  mMode: "Mistrz",
+  mD: "Zmierz się znów z rywalami: do 7, szybszymi i z własnym ULTRA. Wygraj złotą gwiazdę.",
+  mEdgeD: "Złote gwiazdy u wszystkich czterech rywali dają bohaterowi złotą obwódkę.",
+  mLock: "Pokonaj {b}, by odblokować Mistrza",
+  mGold: "Złota gwiazda!",
+  mEdge: "Złota obwódka dla bohatera! Cała {i} pokonana na Mistrzu.",
+  mEdgeN: "Mistrz ×{n}",
+  mGoldN: "Złote gwiazdy: {n}/{m}",
 };

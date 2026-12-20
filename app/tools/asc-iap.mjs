@@ -54,6 +54,9 @@ const PRODUKTER = [
     'en-US': ['40,000 Coins', 'A treasure: upgrade everything.'], sv: ['40 000 mynt', 'En skatt – uppgradera allt.'] } },
   { sku: PFX + 'double', typ: 'NON_CONSUMABLE', usd: 3.99, loc: {
     'en-US': ['Double Coins', 'All coins from matches ×2, forever'], sv: ['Dubbla mynt', 'Alla mynt från matcher ×2, för alltid'] } },
+  // p7 (1.1): Mästarpaketet – Rex, hans tre designer och 3 000 mynt. Skickas som inAppPurchaseVersion i samma inskick som 1.1.
+  { sku: PFX + 'masterpack', typ: 'NON_CONSUMABLE', usd: 4.99, loc: {
+    'en-US': ['Master Pack', 'Rex, his 3 designs + 3,000 coins'], sv: ['Mästarpaketet', 'Rex, hans 3 designer + 3 000 mynt'] } },
 ];
 // de övriga 13 språken: app/store/sprak/data/<locale>.json { kop: { <sku-slut>: [namn, beskrivning] } } (översatt 2026-12-15)
 {

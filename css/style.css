@@ -179,7 +179,7 @@ button { font: inherit; color: inherit; border: 0; background: none; cursor: poi
 #ultraBan span { display: block; font-size: 38px; font-weight: 900; color: #fff; text-shadow: 0 3px 0 rgba(0,0,0,.45); letter-spacing: 1px; }
 @keyframes ban { 0% { transform: skewY(-6deg) translateX(110%); } 18% { transform: skewY(-6deg) translateX(0); } 82% { transform: skewY(-6deg) translateX(0); opacity: 1; } 100% { transform: skewY(-6deg) translateX(-110%); opacity: 0; } }
 /* hjältarna */
-#heroes { position: fixed; inset: 0; z-index: 40; display: flex; flex-direction: column; pointer-events: none; }
+#heroes { position: fixed; inset: 0; z-index: 18; display: flex; flex-direction: column; pointer-events: none; }
 #heroes > * { pointer-events: auto; }
 .hhead { display: flex; align-items: center; justify-content: space-between; padding: calc(var(--st) + 10px) 14px 0; }
 .hhead h2 { margin: 0; font-size: 26px; color: #fff; text-shadow: 0 2px 0 rgba(0,0,0,.4); }
@@ -203,7 +203,9 @@ button { font: inherit; color: inherit; border: 0; background: none; cursor: poi
 .hskins button.on { border-color: var(--sun); }
 .hskins .sw { width: 40px; height: 40px; border-radius: 50%; border: 2px solid #fff; }
 .hskins em { font-style: normal; font-size: 11px; opacity: .85; }
-.hact { display: flex; justify-content: center; }
+.hact { display: flex; justify-content: center; flex-wrap: wrap; }
+.hpack { flex-basis: 100%; text-align: center; margin: 6px 0 0; font-size: 15px; }
+.hpack a { color: var(--sun); font-weight: 700; text-decoration: none; }
 .hact .btn { min-width: 200px; }
 
 /* guiden */

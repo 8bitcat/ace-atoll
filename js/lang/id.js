@@ -408,4 +408,6 @@ export default {
   dblLock: "Menangkan pertandingan pertamamu untuk membuka ganda.",
   gcBoard: "Papan peringkat",
   gcLogin: "Masuk ke Game Center di Pengaturan iPhone kamu.",
+  p_masterpack: "Paket Master",
+  pd_masterpack: "Rex, ketiga desainnya + 3.000 koin. Hanya sekali!",
 };

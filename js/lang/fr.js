@@ -408,4 +408,6 @@ export default {
   dblLock: "Gagne ton premier match pour débloquer le double.",
   gcBoard: "Classement",
   gcLogin: "Connecte-toi à Game Center dans les Réglages de ton iPhone.",
+  p_masterpack: "Pack Maître",
+  pd_masterpack: "Rex, ses trois styles + 3 000 pièces. Une seule fois !",
 };

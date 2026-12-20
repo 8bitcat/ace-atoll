@@ -223,6 +223,8 @@ export const PRODUCTS = {
   coins_m: { usd: '$4.99', coins: 7500, tag: 'popular' },
   coins_l: { usd: '$19.99', coins: 40000, tag: 'best' },
   double:  { usd: '$3.99', once: true },
+  // Mästarpaketet (rapportval p7, 1.1): Rex, hans tre designer och 3 000 mynt. fresh = syns i appen först när App Store gett ett pris
+  masterpack: { usd: '$4.99', once: true, coins: 3000, hero: 'rex', fresh: true },
 };
 
 // ---------- dagens gåva (sju kort) ----------

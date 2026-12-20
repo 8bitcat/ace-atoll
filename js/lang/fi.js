@@ -408,4 +408,6 @@ export default {
   dblLock: "Voita ensimmäinen ottelusi avataksesi nelinpelin.",
   gcBoard: "Tulostaulu",
   gcLogin: "Kirjaudu Game Centeriin iPhonen Asetuksissa.",
+  p_masterpack: "Mestaripaketti",
+  pd_masterpack: "Rex, kaikki hänen kolme asuaan + 3 000 kolikkoa. Vain kerran!",
 };

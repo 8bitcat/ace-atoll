@@ -408,4 +408,6 @@ export default {
   dblLock: "Vyhraj první zápas a odemkni čtyřhru.",
   gcBoard: "Žebříček",
   gcLogin: "Přihlas se do Game Center v Nastavení iPhonu.",
+  p_masterpack: "Mistrovský balíček",
+  pd_masterpack: "Rex, všechny tři jeho vzhledy + 3 000 mincí. Jen jednou!",
 };

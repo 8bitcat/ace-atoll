@@ -215,6 +215,8 @@ export const EN = {
   dblLock: "Win your first match to unlock doubles.",
   gcBoard: "Leaderboard",
   gcLogin: "Sign in to Game Center in your iPhone Settings.",
+  p_masterpack: "Master Pack",
+  pd_masterpack: "Rex, all three of his designs + 3,000 coins. Only once!",
 };
 
 export const SV = {
@@ -428,6 +430,8 @@ export const SV = {
   dblLock: "Vinn din första match för att låsa upp dubbel.",
   gcBoard: "Topplista",
   gcLogin: "Logga in i Game Center under Inställningar på din iPhone.",
+  p_masterpack: "Mästarpaketet",
+  pd_masterpack: "Rex, alla hans tre designer + 3 000 mynt. Bara en gång!",
 };
 
 const D = { en: EN, sv: SV, da, de, es, fi, fr, it, nb, nl, pl, pt, cs, tr, id };

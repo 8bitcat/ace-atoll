@@ -408,4 +408,6 @@ export default {
   dblLock: "Wygraj pierwszy mecz, aby odblokować debla.",
   gcBoard: "Ranking",
   gcLogin: "Zaloguj się do Game Center w Ustawieniach iPhone'a.",
+  p_masterpack: "Pakiet Mistrza",
+  pd_masterpack: "Rex, jego trzy stroje + 3000 monet. Tylko raz!",
 };

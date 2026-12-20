@@ -408,4 +408,6 @@ export default {
   dblLock: "Vinn din første kamp for å låse opp double.",
   gcBoard: "Toppliste",
   gcLogin: "Logg inn i Game Center under Innstillinger på iPhonen.",
+  p_masterpack: "Mesterpakken",
+  pd_masterpack: "Rex, alle tre designene hans + 3 000 mynter. Bare én gang!",
 };

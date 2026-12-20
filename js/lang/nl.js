@@ -408,4 +408,6 @@ export default {
   dblLock: "Win je eerste wedstrijd om dubbel te ontgrendelen.",
   gcBoard: "Ranglijst",
   gcLogin: "Log in bij Game Center via Instellingen op je iPhone.",
+  p_masterpack: "Meesterpakket",
+  pd_masterpack: "Rex, al zijn drie ontwerpen + 3.000 munten. Maar één keer!",
 };

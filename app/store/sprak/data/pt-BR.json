@@ -23,6 +23,10 @@
   "double": [
    "Moedas em dobro",
    "Todas as moedas das partidas ×2, sempre"
+  ],
+  "masterpack": [
+   "Pacote Mestre",
+   "Rex, os 3 visuais dele + 3.000 moedas"
   ]
  },
  "gc": {

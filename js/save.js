@@ -107,6 +107,11 @@ export function grantProduct(k) {
   if (p.once) save.kop[k] = true; else save.kop[k] = (save.kop[k] | 0) + 1;
   if (p.coins) save.coins += p.coins;
   if (k === 'starter' && !save.rackets.includes('sunflare')) { save.rackets.push('sunflare'); save.racket = 'sunflare'; }
+  if (p.hero) {                                           // Mästarpaketet: hjälten + alla hans designer, och han väljs
+    if (!save.chars.includes(p.hero)) save.chars.push(p.hero);
+    save.skins[p.hero] = [...new Set([...(save.skins[p.hero] || []), 1, 2])];
+    save.char = p.hero; save.skin[p.hero] = 2;
+  }
   if (k === 'allt') { for (const r of RACKETS) if (r.id !== 'goldace' && !save.rackets.includes(r.id)) save.rackets.push(r.id); }
   persist(); return true;
 }

@@ -23,6 +23,10 @@
   "double": [
    "Monedas dobles",
    "Todas las monedas de partidos ×2, siempre"
+  ],
+  "masterpack": [
+   "Pack Maestro",
+   "Rex, sus 3 diseños + 3.000 monedas"
   ]
  },
  "gc": {

@@ -13,7 +13,7 @@ import {
 } from './save.js';
 import { initAudio, sfx, playMusic, setSound, setMusic, duckMusic } from './audio.js';
 import { t, LANG, LANGS, LANG_NAMES } from './i18n.js';
-import { buy, restore, canBuy, priceText, startShop, shopOpened } from './shop.js';
+import { buy, restore, canBuy, priceText, startShop, shopOpened, showProduct } from './shop.js';
 import { startNotify, askOnce, shouldAsk, friendPush, schedule } from './notify.js';
 import { V as FR, startFriends, addFriend, removeFriend, gift, takeMail, mailbox, firstWin, rename, chalSave, chalFetch, profileSave, list as friendList } from './friends.js';
 import { happyMoment } from './rate.js';
@@ -384,9 +384,13 @@ function showHero() {
   else if (H && !skinOwned(c.id, heroView.skin)) act = `<button class="btn ${save.coins >= sk.price ? 'go' : 'ghost'}" id="hSkinBuy">${esc(t('sk_' + sk.key))} · <i class="coin"></i> ${sk.price.toLocaleString()}</button>`;
   else if (sel && curSkin(c.id) === heroView.skin) act = `<b class="tag g">✓ ${t('chosen')}</b>`;
   else act = `<button class="btn go" id="hSel">${t('choose')}</button>`;
+  // Mästarpaketet på Rex sida (p7): Rex, tre designer och 3 000 mynt för riktiga pengar
+  if (c.id === PRODUCTS.masterpack.hero && !save.kop.masterpack && !save.kop.allt && showProduct('masterpack'))
+    act += `<p class="fine hpack"><a href="#" id="hPack">👑 ${t('p_masterpack')} · ${esc(canBuy() ? priceText('masterpack') : t('inApp'))}</a></p>`;
   $('#hAct').innerHTML = act;
   $('#hSkins').querySelectorAll('[data-s]').forEach((x) => x.addEventListener('click', () => { sfx('click'); heroView.skin = +x.dataset.s; showHero(); }));
   $('#hGet')?.addEventListener('click', (e) => { e.preventDefault(); sfx('open'); openShop(null, 'hjalte'); });
+  $('#hPack')?.addEventListener('click', (e) => { e.preventDefault(); sfx('open'); st8('mastarpaket_visat'); openShop('masterpack', 'rex'); });
   $('#hBuy')?.addEventListener('click', () => {
     if (!spend(c.price)) { sfx('click'); needCoins(c.price, 'hjalte'); return; }
     st8('hjalte_kopt'); st8('hjalte_kopt:' + c.id);
@@ -431,7 +435,8 @@ function openShop(focus, plats) {
   const big = `<div class="shopbig"><b>🏝️ ${t('p_allt')}</b>${parts}<p>${t('pd_allt')}</p>${allOwn ? `<b>✓ ${t('owned')}</b>` : `<button class="btn coral" data-p="allt">${web ? t('inApp') : esc(priceText('allt'))}</button>`}</div>`;
   const starter = row('starter', '🎁', t('p_starter') + (of.active ? ` <span class="tag">⏱ ${Math.ceil(of.left / 3600e3)} h</span>` : ''), t('pd_starter'));
   const first = of.active && !save.kop.starter;            // erbjudandet först när det gäller, annars Allt överst (rapporten 19 dec)
-  const html = (first ? starter + big : big + starter)
+  const pack = showProduct('masterpack') && !allOwn ? row('masterpack', '👑', t('p_masterpack'), t('pd_masterpack')) : '';   // p7
+  const html = (first ? starter + big : big + starter) + pack
     + `<h3>${t('foreverH')}</h3>` + row('double', '✖️2', t('p_double'), t('pd_double'))
     + `<h3>${t('coinsH')}</h3>` + row('coins_s', '🪙', t('p_coins', { c: PRODUCTS.coins_s.coins.toLocaleString() }), t('pd_coins_s'))
     + row('coins_m', '💰', t('p_coins', { c: PRODUCTS.coins_m.coins.toLocaleString() }), t('pd_coins_m'))
@@ -455,6 +460,7 @@ function openShop(focus, plats) {
 function afterBuy(k) {
   updateMenu();
   const p = PRODUCTS[k];
+  if (k === 'masterpack') { reward('👑', CHAR_NAMES.rex, t('pd_masterpack'), () => { if (!$('#sheet').hidden) openShop(); }); buildMenuScene(); return; }
   reward(k === 'allt' ? '🏝️' : k === 'double' ? '✖️2' : '🪙', t('bought'), p.coins ? t('gotCoins', { c: p.coins.toLocaleString() }) : t('pd_' + k), () => { if (!$('#sheet').hidden) openShop(); });
   buildMenuScene();
 }

@@ -408,4 +408,6 @@ export default {
   dblLock: "Çiftleri açmak için ilk maçını kazan.",
   gcBoard: "Liderlik tablosu",
   gcLogin: "iPhone Ayarlar'dan Game Center'a giriş yap.",
+  p_masterpack: "Usta Paketi",
+  pd_masterpack: "Rex, üç tasarımı + 3.000 altın. Sadece bir kez!",
 };

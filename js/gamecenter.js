@@ -9,7 +9,7 @@
  *       aceatoll.lb.islandcup   = save.cupWins, antalet vunna Ö-cuper (pokaler).
  *     En topplista skickas bara när värdet blivit bättre (minnet: 'aceatoll.gc').
  *   • window.AAGC = { available(), show() } – knapparna 🏆 Game Center (inställningar, utmaningen, cupen) anropar show().
- *     På webben och i app 1.0 (utan pluginet) är available() false och knapparna syns inte.
+ *     available() är true först när inloggningen lyckats någon gång: på webben och i app 1.0 (utan entitlement) syns inga knappar.
  */
 (function () {
   'use strict';
@@ -45,7 +45,7 @@
     var g = gc();
     if (!g) return Promise.resolve(false);
     return Promise.resolve().then(function () { return g.signIn(); })
-      .then(function (r) { inloggad = !!(r && r.inloggad); return inloggad; }, function () { inloggad = false; return false; });
+      .then(function (r) { inloggad = !!(r && r.inloggad); if (inloggad && !M.ok) { M.ok = true; spara(); } return inloggad; }, function () { inloggad = false; return false; });
   }
 
   function vakt() {
@@ -74,7 +74,9 @@
       });
   }
 
-  window.AAGC = { available: function () { return !!gc(); }, show: show, lage: lage, vakt: vakt };
+  // knapparna syns först när Game Center har loggat in på enheten någon gång (M.ok). App 1.0 har pluginet men inte
+  // entitlementen, så där lyckas inloggningen aldrig och knapparna syns inte efter en självuppdatering.
+  window.AAGC = { available: function () { return !!gc() && (inloggad || !!M.ok); }, show: show, lage: lage, vakt: vakt };
 
   function starta() {
     if (!gc()) return;   // webben och app 1.0: ingen Game Center

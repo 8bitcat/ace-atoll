@@ -316,4 +316,5 @@ export default {
   getCoins: "Obtenir des pièces",
   matchWon: "MATCH !",
   matchPoint: "BALLE DE MATCH",
+  dblMore: "Avec Pièces doublées : +{c} de plus", dblBtn: "Pièces doublées",
 };

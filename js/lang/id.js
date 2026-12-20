@@ -316,4 +316,5 @@ export default {
   getCoins: "Dapatkan koin",
   matchWon: "MENANG!",
   matchPoint: "MATCH POINT",
+  dblMore: "Dengan Koin Ganda: +{c} lagi", dblBtn: "Koin Ganda",
 };

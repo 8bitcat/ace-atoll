@@ -316,4 +316,5 @@ export default {
   getCoins: "Conseguir monedas",
   matchWon: "¡PARTIDO!",
   matchPoint: "PUNTO DE PARTIDO",
+  dblMore: "Con Monedas dobles: +{c} más", dblBtn: "Monedas dobles",
 };

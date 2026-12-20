@@ -316,4 +316,5 @@ export default {
   getCoins: "Få mønter",
   matchWon: "KAMPEN!",
   matchPoint: "MATCHBOLD",
+  dblMore: "Med Dobbelte mønter: +{c} mere", dblBtn: "Dobbelte mønter",
 };

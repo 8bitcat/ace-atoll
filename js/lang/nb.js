@@ -316,4 +316,5 @@ export default {
   getCoins: "Skaff mynter",
   matchWon: "KAMPEN!",
   matchPoint: "MATCHBALL",
+  dblMore: "Med Doble mynter: +{c} til", dblBtn: "Doble mynter",
 };

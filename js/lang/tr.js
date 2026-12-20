@@ -316,4 +316,5 @@ export default {
   getCoins: "Jeton al",
   matchWon: "MAÇ!",
   matchPoint: "MAÇ SAYISI",
+  dblMore: "Çift Altın ile: +{c} daha", dblBtn: "Çift Altın",
 };

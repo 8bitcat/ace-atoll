@@ -316,4 +316,5 @@ export default {
   getCoins: "Získat mince",
   matchWon: "ZÁPAS!",
   matchPoint: "MEČBOL",
+  dblMore: "S dvojitými mincemi: +{c} navíc", dblBtn: "Dvojité mince",
 };

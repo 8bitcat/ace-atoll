@@ -316,4 +316,5 @@ export default {
   getCoins: "Hanki kolikoita",
   matchWon: "OTTELU!",
   matchPoint: "OTTELUPALLO",
+  dblMore: "Tuplakolikoilla: +{c} lisää", dblBtn: "Tuplakolikot",
 };

@@ -130,8 +130,23 @@ export function makeCritter(spName, racketDef, tint, gear = [], gc = 0xff4a3a) {
   let cape = null;
   if (G.has('cape')) { cape = new THREE.Group(); at(cape, 0, 1.08, -0.3); const cl = m(new THREE.BoxGeometry(0.62 * W, 0.85, 0.03), gc); at(cl, 0, -0.42, 0); cape.add(cl); rig.add(cape); }
   if (G.has('glow')) head.traverse((o) => { if (o.isMesh && o.geometry.type === 'IcosahedronGeometry' && o.material.color.getHex() === 0x1a1418) o.material = mat(0xff3020, { emissive: tint || 0xff3020 }); });
-  root.userData = { rig, body, head, armL, armR, legL, legR, tail, racket, S, cape };
+  root.userData = { rig, body, head, armL, armR, legL, legR, tail, racket, S, cape, sp: spName };
   return root;
+}
+// arternas egna reaktioner efter poäng (rapporten 19 dec, a12)
+const REACT = { crab: 'clap', gorilla: 'slam', yak: 'slam', goat: 'slam', eagle: 'flap', sandpiper: 'flap', parrot: 'flap', toucan: 'flap', penguin: 'flap', seal: 'flap', dolphin: 'flap', octopus: 'spin', puffer: 'puff', monkey: 'hop' };
+// stjärnor och blixtar runt huvudet när figuren är bedövad (a9)
+function stunRing(u) {
+  if (u.stars) return u.stars;
+  const g = new THREE.Group();
+  for (let i = 0; i < 5; i++) {
+    const star = i % 2 === 0;
+    const o = new THREE.Mesh(star ? new THREE.OctahedronGeometry(0.075, 0) : new THREE.BoxGeometry(0.035, 0.16, 0.035), mat(star ? 0xffe040 : 0x8ae0ff, { emissive: star ? 0xaa8800 : 0x2a7aaa }));
+    const a = (i / 5) * Math.PI * 2; o.position.set(Math.cos(a) * 0.34, 0, Math.sin(a) * 0.34); if (!star) o.rotation.z = 0.5;
+    g.add(o);
+  }
+  g.position.y = u.head.position.y + 0.42; g.visible = false;
+  u.rig.add(g); u.stars = g; return g;
 }
 
 // ---------- hjältarna (människolika, low poly) ----------
@@ -288,19 +303,82 @@ export function animCritter(o, st) {
   u.armL.rotation.z = st.cheer ? -2.6 + Math.sin(t * 9) * 0.3 : -0.15;
   if (u.tail) u.tail.rotation.y = Math.sin(t * 5) * 0.4;
   if (u.cape) u.cape.rotation.x = 0.15 + run * 0.7 + Math.sin(t * 6) * 0.06;
-  // slaget: armen dras bakåt och sveper fram över kroppen
-  if (st.swing >= 0) {
+  u.rig.rotation.z = 0; u.rig.scale.setScalar(u.S || 1);
+  // serven: vänstra armen kastar upp bollen och racketen går upp bakom huvudet (a6)
+  if (st.toss >= 0 && st.swing < 0) {
+    const k = Math.min(1, st.toss * 2.2);
+    u.armL.rotation.x = -2.9 * Math.min(1, st.toss * 3.5) + (st.toss > 0.5 ? (st.toss - 0.5) * 2.4 : 0);
+    u.armL.rotation.z = -0.15;
+    u.armR.rotation.x = -3.3 * k; u.armR.rotation.y = 0.2; u.armR.rotation.z = 0.35 + 0.35 * k;
+    u.rig.rotation.y = 0.35 * k;
+    u.legL.rotation.x = -0.25 * k;
+  } else if (st.swing >= 0 && st.over) {
+    // slaget ovanifrån: racketen kommer ner framför kroppen
+    const s = st.swing, e = 1 - (1 - s) * (1 - s);
+    u.armR.rotation.x = -3.3 + 3.0 * e; u.armR.rotation.y = 0.2 - 0.6 * e; u.armR.rotation.z = 0.7 - 0.5 * e;
+    u.armL.rotation.x = -1.2 * (1 - e); u.armL.rotation.z = -0.15;
+    u.rig.rotation.y = 0.35 - 0.7 * e;
+    u.rig.position.y += Math.sin(Math.PI * Math.min(1, s * 1.6)) * 0.12;
+  } else if (st.swing >= 0) {
+    // slaget: armen dras bakåt och sveper fram över kroppen
     const s = st.swing, side = st.side || 1;
     const back = s < 0.35 ? s / 0.35 : 1 - (s - 0.35) / 0.65;
     u.armR.rotation.x = -1.4 * (s < 0.35 ? back : 1) + (s >= 0.35 ? 1.4 * (1 - back) * 0.4 : 0);
     u.armR.rotation.y = side * (s < 0.35 ? 1.2 * back : 1.2 - 2.8 * ((s - 0.35) / 0.65));
     u.armR.rotation.z = side > 0 ? 0.5 + back * 0.6 : -0.2;
     u.rig.rotation.y = side * (s < 0.35 ? 0.5 * back : 0.5 - 1.1 * ((s - 0.35) / 0.65));
+    // sträckning mot en boll långt bort, med ett litet hopp (a10)
+    const r = st.reach || 0;
+    if (r > 0) {
+      const h = Math.sin(Math.PI * Math.min(1, s * 1.3));
+      u.rig.position.y += h * 0.32 * r;
+      u.rig.rotation.z = side * 0.42 * r * h;
+      u.armR.rotation.z += side * 0.5 * r;
+      u.legL.rotation.x = -0.6 * r * h; u.legR.rotation.x = 0.5 * r * h;
+    }
   } else {
     u.armR.rotation.x = st.cheer ? -2.8 : -0.5 + Math.sin(t * 1.5) * 0.05;
     u.armR.rotation.y = 0.2; u.armR.rotation.z = st.cheer ? 0.3 : 0.35;
-    u.rig.rotation.y *= 0.85;
+    // sidosteg: kroppen vänds åt det håll figuren springer (a10)
+    u.rig.rotation.y += ((st.turn || 0) - u.rig.rotation.y) * 0.2;
   }
+  // bedövad: stjärnor och blixtar runt huvudet och en vinglande figur (a9)
+  if (st.stun > 0 || u.stars) {
+    const g = stunRing(u); g.visible = st.stun > 0;
+    if (g.visible) {
+      g.rotation.y = t * 7;
+      u.rig.rotation.z = Math.sin(t * 11) * 0.2;
+      u.head.rotation.z = Math.sin(t * 11 + 1) * 0.25;
+      u.armL.rotation.z = -0.5 + Math.sin(t * 9) * 0.3;
+    } else u.head.rotation.z = 0;
+  }
+  // arternas egna reaktioner efter poängen (a12)
+  const re = (st.cheer || st.sad) && st.swing < 0 && REACT[u.sp];
+  if (re) {
+    const c = !!st.cheer, w = Math.sin(t * 14);
+    if (re === 'clap') {
+      // krabban klickar med klorna ovanför huvudet, eller hänger med dem
+      u.armL.rotation.x = u.armR.rotation.x = c ? -2.5 : -0.2;
+      u.armL.rotation.z = c ? -0.5 - w * 0.45 : -0.05; u.armR.rotation.z = c ? 0.5 + w * 0.45 : 0.05;
+      if (!c) u.rig.rotation.y = Math.sin(t * 3) * 0.3;
+    } else if (re === 'slam') {
+      // gorillan slår i marken med båda armarna (jubel) eller sjunker ihop
+      const p = Math.max(0, Math.sin(t * 7));
+      if (c) { u.armL.rotation.x = u.armR.rotation.x = -2.6 + p * 2.9; u.rig.position.y = Math.abs(Math.sin(t * 7)) * 0.2; u.body.rotation.x = p * 0.3; }
+      else { u.armL.rotation.x = u.armR.rotation.x = 0.25; u.body.rotation.x = 0.35; u.rig.position.y = 0; }
+    } else if (re === 'flap') {
+      // fåglarna flaxar med vingarna, eller låter dem hänga
+      u.armL.rotation.x = u.armR.rotation.x = 0;
+      u.armL.rotation.z = c ? -1.3 - w * 0.9 : -0.1; u.armR.rotation.z = c ? 1.3 + w * 0.9 : 0.1;
+      if (c) u.rig.position.y = Math.abs(w) * 0.18;
+    } else if (re === 'spin') {
+      u.rig.rotation.y = c ? t * 9 : Math.sin(t * 2) * 0.2;
+    } else if (re === 'puff') {
+      u.rig.scale.setScalar((u.S || 1) * (c ? 1 + Math.abs(Math.sin(t * 6)) * 0.3 : 0.85));
+    } else if (re === 'hop') {
+      if (c) { u.rig.position.y = Math.abs(Math.sin(t * 10)) * 0.4; u.armL.rotation.z = -2.4 + w * 0.5; u.armR.rotation.x = -2.6; }
+    }
+  } else if (u.sp) u.body.rotation.x = 0;
 }
 
 // ---------- miljön ----------

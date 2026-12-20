@@ -37,7 +37,7 @@ export function startMatch(o) {
     score: [0, 0], to: o.mode === 'challenge' ? 99 : (o.rival?.to || 5), server: 0, serveSide: 1, faults: 0,
     state: 'pre', stateT: 0, hits: 0, rallyHits: 0, lastHitter: -1, bounces: 0, netHit: false, serveBall: false,
     ball: { p: new THREE.Vector3(0, 1, L), v: new THREE.Vector3(), g: G, ax: 0, flip: 0, e: surf.e, f: surf.f, live: false, special: null, born: 0 },
-    pred: null, power: [0, 0], armed: null, ctl, pow, fx: null, fxKey: null, cine: null, finale: null, mp: false, hs: 0, decoys: [], ultraKey: ch.ultra || 'inferno',
+    pred: null, power: [0, 0], armed: null, ctl, pow, fx: null, fxKey: null, cine: null, camArc: null, finale: null, mp: false, hs: 0, decoys: [], ultraKey: ch.ultra || 'inferno',
     stats: { perfect: 0, aces: 0, specials: 0, ultras: 0, counters: 0, drops: 0, lobs: 0, points: 0, longest: 0, oppErrors: 0 },
     players: [], swipe: null, queued: null, hint: '', chal: o.mode === 'challenge' ? { balls: 0, max: 20, score: 0, targets: [], seed: o.seed } : null,
   });
@@ -210,7 +210,8 @@ function strike(who, shot) {
   if (shot.ue === 'wide') b.v.x += (b.v.x >= 0 ? 1 : -1) * 3.2;
   M.lastHitter = who; M.bounces = 0; M.netHit = false; M.hits++; M.rallyHits++;
   b.live = true; b.born = M.t;
-  P.swing = 0; P.swingSide = Math.sign(from.x - P.x) || 1;
+  P.swing = 0; P.swingSide = Math.sign(from.x - P.x) || 1; P.over = false;
+  P.reach = clamp((Math.hypot(from.x - P.x, from.z - P.z) - 0.75) / 0.9, 0, 1);   // sträcker sig mot bollar långt bort (a10)
   // effekterna
   const rec = M.players[1 - who];
   clearPatches(); M.decoys = []; setDecoys([]);
@@ -288,7 +289,7 @@ function beginServe() {
   srv.x = srv.side * M.serveSide * 1.0; srv.z = srv.side * (L + 0.5); srv.tx = srv.x; srv.tz = srv.z;
   const rec = M.players[1 - M.server];
   rec.x = rec.tx = -srv.x * 1.6; rec.z = rec.tz = rec.side * (L + 0.8);
-  b.p.set(srv.x + 0.35 * srv.side, 1.0, srv.z - srv.side * 0.3); b.v.set(0, 0, 0); b.live = false; b.special = null; b.ax = 0; b.flips = null; b.skid = false; b.phantom = null;
+  b.p.set(srv.x - 0.35 * srv.side, 1.0, srv.z - srv.side * 0.3); b.v.set(0, 0, 0); b.live = false; b.special = null; b.ax = 0; b.flips = null; b.skid = false; b.phantom = null;
   M.tossT = -1; M.rallyHits = 0; M.serveBall = true; M.queued = null; M.swipe = null;
   clearFx();
   setState('serve');
@@ -316,7 +317,7 @@ function serve(who, aim, power, quality) {
   b.g = G * 1.35; b.ax = 0; b.flips = null; b.special = null; b.skid = false; b.phantom = null; b.e = M.surf.e; b.f = M.surf.f;
   b.v.copy(safeShot(from, tx, tz, T, b.g, quality === 'weak' ? -0.1 : 0.12));
   M.lastHitter = who; M.bounces = 0; M.netHit = false; b.live = true; b.born = M.t; M.rallyHits = 1;
-  P.swing = 0; P.swingSide = 1;
+  P.swing = 0; P.swingSide = 1; P.over = true; P.reach = 0;   // serven slås ovanifrån (a6)
   sfx(quality === 'perfect' ? 'serve_perfect' : 'serve');
   const rec = M.players[1 - who], dl = who === 0 ? 0.2 : 0;
   if (quality === 'perfect') { M.hs = 0.05; shake(0.2); }
@@ -452,7 +453,7 @@ export function tickMatch(rdt) {
   // träffstopp (hit-stop) och superslagets slowmotion
   let ts = 1;
   if (M.hs > 0) { M.hs -= rdt; ts = 0; }
-  else if (M.cine) { M.cine.t += rdt; ts = M.cine.t < 0.75 ? 0.12 : 0.5; if (M.cine.t > M.cine.dur) M.cine = null; }
+  else if (M.cine) { M.cine.t += rdt; ts = M.cine.t < 0.75 ? 0.12 : 0.5; if (M.cine.t > M.cine.dur) { if (M.cine.who === 1) M.camArc = { t: 0, from: camera.position.clone() }; M.cine = null; } }
   const dt = rdt * ts;
   const b = M.ball, [me, op] = M.players;
   if (dt > 0) simStep(dt);
@@ -479,7 +480,13 @@ export function tickMatch(rdt) {
   } else {
     // kameran följer figuren i sidled så att den alltid syns (rapporten 19 dec: 0,3 × tappade figuren vid breda bollar)
     const cx = me.x * 0.78, cz = L + 11.5 + Math.max(0, me.z - L) * 0.7 - (M.mp ? 1.6 : 0);
-    camera.position.lerp(tmp.set(cx, 12.5, cz), Math.min(1, rdt * 6));
+    if (M.camArc) {
+      // tillbaka från rivalens sida i en båge högt över nätet, aldrig genom banan (rapporten 19 dec, a2)
+      const A = M.camArc; A.t += rdt;
+      const k = Math.min(1, A.t / 0.45), e = k * k * (3 - 2 * k);
+      camera.position.lerpVectors(A.from, tmp.set(cx, 12.5, cz), e); camera.position.y += Math.sin(Math.PI * e) * 9;
+      if (k >= 1) M.camArc = null;
+    } else camera.position.lerp(tmp.set(cx, 12.5, cz), Math.min(1, rdt * 6));
     camera.lookAt(camera.position.x * 0.7, 0, 1.6 + Math.max(0, me.z - L) * 0.5);
   }
   applyShake(camera, rdt);
@@ -489,7 +496,9 @@ export function tickMatch(rdt) {
   for (const P of M.players) {
     if (dt > 0) { if (P.swing >= 0) { P.swing += dt / 0.3; if (P.swing >= 1) P.swing = -1; } P.cheer = Math.max(0, P.cheer - dt); P.sad = Math.max(0, P.sad - dt); }
     P.obj.position.set(P.x, 0, P.z);
-    animCritter(P.obj, { t: M.t + P.side, run: P.runV / P.speed, swing: P.swing, side: P.swingSide * P.side, cheer: P.cheer > 0 && M.state !== 'rally', sad: P.sad > 0 && M.state !== 'rally' });
+    const srv = M.state === 'serve' && M.players[M.server] === P && M.tossT >= 0 ? (M.t - M.tossT) / (6 / G) : -1;
+    const turn = M.state === 'rally' && P.runV > 0 ? clamp((P.vx || 0) * -P.side / P.speed, -1, 1) * 0.9 : 0;
+    animCritter(P.obj, { t: M.t + P.side, run: P.runV / P.speed, swing: P.swing, side: P.swingSide * P.side, cheer: P.cheer > 0 && M.state !== 'rally', sad: P.sad > 0 && M.state !== 'rally', toss: srv, over: !!P.over, reach: P.reach || 0, turn, stun: P.stun });
   }
 }
 function simStep(dt) {
@@ -502,7 +511,7 @@ function simStep(dt) {
     const srv = M.players[M.server];
     if (M.tossT >= 0) {
       b.v.y -= G * dt; b.p.addScaledVector(b.v, dt);
-      if (b.p.y < 0.9 && b.v.y < 0) { M.tossT = -1; b.p.set(srv.x + 0.35 * srv.side, 1.0, srv.z - srv.side * 0.3); b.v.set(0, 0, 0); }
+      if (b.p.y < 0.9 && b.v.y < 0) { M.tossT = -1; b.p.set(srv.x - 0.35 * srv.side, 1.0, srv.z - srv.side * 0.3); b.v.set(0, 0, 0); }
     }
     if (M.server === 1) {
       if (M.tossT < 0 && M.stateT > 0.55) toss();
@@ -532,7 +541,7 @@ function simStep(dt) {
       M.aiSwung = true;
       const shot = aiShot();
       const d = Math.hypot(op.x - b.p.x, op.z - b.p.z);
-      if (shot && d < 1.9) strike(1, shot); else op.swing = 0;
+      if (shot && d < 1.9) strike(1, shot); else { op.swing = 0; op.over = false; op.reach = 1; }
     }
   }
   if (M.lastHitter !== 0) M.aiSwung = false;
@@ -658,6 +667,7 @@ function moveP(P, who, dt) {
   const step = Math.min(d, sp * dt);
   if (d > 0.01) { P.x += dx / d * step; P.z += dz / d * step; }
   P.runV = d > 0.05 ? sp : 0;
+  P.vx = d > 0.05 ? dx / d * sp : 0;
   P.moved = isRec ? P.moved + step : 0;
   P.x = clamp(P.x, -W - 3.5, W + 3.5);
   P.z = P.side > 0 ? clamp(P.z, 1.5, L + 6) : clamp(P.z, -L - 6, -1.5);

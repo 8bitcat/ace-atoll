@@ -163,12 +163,12 @@ $('#btnChallenge').addEventListener('click', () => { sfx('open'); openChallenge(
 $('#btnDaily').addEventListener('click', () => { sfx('open'); openDaily(); });
 $('#btnMissions').addEventListener('click', () => { sfx('open'); openMissions(); });
 $('#btnSettings').addEventListener('click', () => { sfx('open'); openSettings(); });
-$('#btnCoins').addEventListener('click', () => { sfx('open'); openShop(); });
+$('#btnCoins').addEventListener('click', () => { sfx('open'); openShop(null, 'meny'); });
 $('#btnLvl').addEventListener('click', () => { sfx('open'); openMap(); });
 $('#tabMap').addEventListener('click', () => { sfx('open'); openMap(); });
 $('#tabLocker').addEventListener('click', () => { sfx('open'); openLocker(); });
 $('#tabHeroes').addEventListener('click', () => { sfx('open'); openHeroes(); });
-$('#tabShop').addEventListener('click', () => { sfx('open'); openShop(); });
+$('#tabShop').addEventListener('click', () => { sfx('open'); openShop(null, 'meny'); });
 $('#tabFriends').addEventListener('click', () => { sfx('open'); openFriends(); });
 
 // ---------- skivor ----------
@@ -290,6 +290,7 @@ function openLocker(tab) {
     b.querySelectorAll('[data-buy]').forEach((x) => x.addEventListener('click', () => {
       const r = RACKETS.find((y) => y.id === x.dataset.buy);
       if (!spend(r.price)) { sfx('click'); needCoins(r.price); return; }
+      st8('racket_kopt'); st8('racket_kopt:' + r.id);
       save.rackets.push(r.id); save.racket = r.id; persist(); sfx('unlock'); buildMenuScene(); openLocker();
       reward(SP_ICON[r.special], t('rk_' + r.id), t('sp_' + r.special));
     }));
@@ -301,7 +302,7 @@ function openLocker(tab) {
     }));
   });
 }
-function needCoins(c) { toast(t('needCoins', { c: c - save.coins })); setTimeout(() => openShop(), 700); }
+function needCoins(c, plats = 'skap') { toast(t('needCoins', { c: c - save.coins })); setTimeout(() => openShop(null, plats), 700); }
 
 // ---------- hjältarna: välj figur och design ----------
 let heroView = null;   // { i: index i CHARS, skin, fig }
@@ -344,14 +345,16 @@ function showHero() {
   else act = `<button class="btn go" id="hSel">${t('choose')}</button>`;
   $('#hAct').innerHTML = act;
   $('#hSkins').querySelectorAll('[data-s]').forEach((x) => x.addEventListener('click', () => { sfx('click'); heroView.skin = +x.dataset.s; showHero(); }));
-  $('#hGet')?.addEventListener('click', (e) => { e.preventDefault(); sfx('open'); openShop(); });
+  $('#hGet')?.addEventListener('click', (e) => { e.preventDefault(); sfx('open'); openShop(null, 'hjalte'); });
   $('#hBuy')?.addEventListener('click', () => {
-    if (!spend(c.price)) { sfx('click'); needCoins(c.price); return; }
+    if (!spend(c.price)) { sfx('click'); needCoins(c.price, 'hjalte'); return; }
+    st8('hjalte_kopt'); st8('hjalte_kopt:' + c.id);
     save.chars.push(c.id); save.char = c.id; save.skin[c.id] = 0; heroView.skin = 0; persist(); sfx('unlock'); showHero();
     reward(UL_ICON[c.ultra] || '🦸', CHAR_NAMES[c.id], 'ULTRA · ' + t('ul_' + c.ultra));
   });
   $('#hSkinBuy')?.addEventListener('click', () => {
-    if (!spend(sk.price)) { sfx('click'); needCoins(sk.price); return; }
+    if (!spend(sk.price)) { sfx('click'); needCoins(sk.price, 'hjalte'); return; }
+    st8('design_kopt');
     (save.skins[c.id] ||= []).push(heroView.skin); save.skin[c.id] = heroView.skin; save.char = c.id; persist(); sfx('unlock'); showHero();
   });
   $('#hSel')?.addEventListener('click', () => { sfx('buy'); save.char = c.id; save.skin[c.id] = heroView.skin; persist(); showHero(); });
@@ -372,8 +375,9 @@ $('#hPrev').addEventListener('click', () => { sfx('click'); heroView.i = (heroVi
 $('#hNext').addEventListener('click', () => { sfx('click'); heroView.i = (heroView.i + 1) % CHARS.length; heroView.skin = curSkin(CHARS[heroView.i].id); showHero(); });
 
 // ---------- butiken ----------
-function openShop(focus) {
+function openShop(focus, plats) {
   shopOpened();
+  if (plats) st8('butik_oppnad:' + plats);   // varifrån butiken öppnas (rapporten 19 dec, p2)
   const web = !canBuy();
   const of = offerState();
   const row = (k, ic, name, desc) => {
@@ -581,6 +585,7 @@ function playChallenge() {
   $('#scOpName').textContent = '0/20'; $('#scTo').textContent = '🎯';
   $('#oppPower').hidden = true;
   playMusic('match');
+  st8('utmaning');
   startMatch({ rival: null, racket: curRacket(), ups: save.ups, char: curChar(), skin: curSkin(), mode: 'challenge', island: isl, seed: daySeed(), on: onEvent });
   setPowerIcons();
   hint(t('chalHint'));
@@ -647,6 +652,7 @@ function onEvent(ev, d) {
       break;
     case 'early': hint(t('hEarly')); break;
     case 'ultra': {
+      if (d.who === 0) st8('ultra');
       const name = d.who === 0 ? CHAR_NAMES[curChar().id] : RIVAL_NAMES[cur?.r?.id] || '';
       ultraBanner(name, d.ul, d.col); fxFlash(d.col); hint('');
       break;
@@ -693,6 +699,7 @@ function onEvent(ev, d) {
 function chalHud() { if (!cur?.chal || !M.chal) return; $('#scMe').textContent = M.chal.score; $('#scOp').textContent = ''; $('#scOpName').textContent = `${M.chal.balls}/${M.chal.max}`; }
 
 // ---------- efter matchen ----------
+let dblShown = false;   // Dubbla mynt-raden visas högst en gång per speltillfälle
 function matchOver(won) {
   const c = cur; endMatch();
   save.matches++;
@@ -710,7 +717,7 @@ function matchOver(won) {
     if (save.wins === 1) { st8('forsta_vinst'); firstWin(); }
     if (firstBeat && !c.quick) st8(`rival${r.idx + 1}_klar`);
     xp += 25;
-  } else coins = Math.round(r.coins * 0.25);
+  } else { coins = Math.round(r.coins * 0.25); st8('forlust'); }
   coins += M.stats.perfect * 4;
   const got = addCoins(coins), lv = addXp(xp);
   persist();
@@ -729,11 +736,14 @@ function matchOver(won) {
   }
   if (lv) unlocks.push(['★', t('lvUp', { n: save.plv })]);
   const nr = nextRival();
+  const dbl = won && !doubleCoins() && !dblShown && got > 0;
+  if (dbl) { dblShown = true; st8('dubbla_visat'); }
   modal(`<div class="big-ic">${won ? '🏆' : '🌊'}</div><h2>${won ? t('youWon') : sc[1] - sc[0] <= 2 ? t('youLost') : t('youLostBig', { r: RIVAL_NAMES[r.id] })}</h2>${starHtml}
     <p><b>${sc[0]} – ${sc[1]}</b> ${t('vs')} ${esc(RIVAL_NAMES[r.id])}</p>
     <p class="res-gain"><i class="coin fly"></i> +<b id="rCoins">0</b> · ★ +<b id="rXp">0</b> xp${doubleCoins() ? ' · ×2' : ''}</p>
     <p class="fine">${t('resStats', { p: M.stats.perfect, l: M.stats.longest })} · ${t('resSpecials', { s: M.stats.specials + M.stats.ultras, u: M.stats.ultras })}</p>
     ${unlocks.map(([i, s]) => `<div class="card hl"><span class="ic">${i}</span><span class="tx"><b>${esc(s)}</b></span></div>`).join('')}
+    ${dbl ? `<div class="res-dbl"><span>✖️2 ${t('dblMore', { c: got.toLocaleString() })}</span><button class="btn buy tiny" id="rDbl">${t('dblBtn')}</button></div>` : ''}
     ${!won ? `<p class="fine">${t('loseTip' + (1 + (save.matches % 3)))}</p>` : ''}
     <div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap">
       <button class="btn ghost" id="rMenu">${t('menu')}</button>
@@ -741,6 +751,7 @@ function matchOver(won) {
     </div>`, (b) => {
     countUp(b, got, xp, won ? stars : 0);
     b.querySelector('#rMenu').addEventListener('click', () => { sfx('click'); closeModal(); afterMatch(won, firstBeat); });
+    b.querySelector('#rDbl')?.addEventListener('click', () => { sfx('open'); closeModal(); showMenu(); openShop('double', 'resultat'); });
     b.querySelector('#rNext')?.addEventListener('click', () => { sfx('click'); closeModal(); if (!afterMatch(won, firstBeat, true)) playRival(nextRival()); });
     b.querySelector('#rAgain')?.addEventListener('click', () => { sfx('click'); closeModal(); if (!afterMatch(won, firstBeat, true)) c.quick ? quickMatch() : playRival(r); });
   });
@@ -774,7 +785,7 @@ function afterMatch(won, firstBeat, wantPlay = false) {
   }
   const of = offerState();
   if (won && of.show) {
-    markOffer(); try { window.stats8?.h('erbjudande_visat'); } catch { /* ok */ }
+    markOffer(); st8('erbjudande_visat'); st8('butik_oppnad:erbjudande');
     modal(`<div class="big-ic">🎁</div><h2>${t('offerT')}</h2><p>${t('offerD')}</p><p><b>${t('pd_starter')}</b></p><button class="btn coral" id="oBuy">${canBuy() ? esc(priceText('starter')) : t('inApp')}</button><button class="btn ghost tiny" id="oNo">${t('later')}</button>`, (b) => {
       b.querySelector('#oBuy').addEventListener('click', async () => { if (!canBuy()) { toast(t('shopWeb')); return; } const r = await buy('starter'); closeModal(); if (r === 'ok') afterBuy('starter'); go(); });
       b.querySelector('#oNo').addEventListener('click', () => { closeModal(); go(); });

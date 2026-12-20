@@ -3,7 +3,7 @@ import * as THREE from 'three';
 import { initWorld, buildIsland, tickWorld, render, camera, scene, resize, renderer, currentIsland } from './world.js';
 import { startMatch, tickMatch, endMatch, M, MAXP, inputStart, inputMove, inputEnd, pressPower, setPause } from './match.js';
 import { makeFigure, animCritter, addGoldEdge } from './models.js';
-import { ISLANDS, RIVALS, RIVAL_NAMES, RACKETS, CHARS, CHAR_NAMES, UPS, MAXUP, upCost, PRODUCTS, DAILY, SPECIES, HEROES, ULTRAS, SPECIALS, CUP_SKINS, CUP_SKIN0, GOLD_SKIN, heroSkin } from './data.js';
+import { ISLANDS, RIVALS, RIVAL_NAMES, RACKETS, CHARS, CHAR_NAMES, UPS, MAXUP, upCost, PRODUCTS, DAILY, SPECIES, HEROES, ULTRAS, SPECIALS, CUP_SKINS, CUP_SKIN0, GOLD_SKIN, heroSkin, bossOf } from './data.js';
 import { cupDef, cupRival, cupState, cupResult, cupStartTry, CUP_TRIES } from './cup.js';
 import { masterOpen, hasGold, islandMastered, goldEdges, goldCount, masterRival, masterWin } from './master.js';
 import {
@@ -26,8 +26,8 @@ const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&l
 const SP_ICON = { blaze: '🔥', gust: '🌪️', tide: '🌊', thunder: '⚡', frost: '❄️', quake: '🪨', phantom: '👻', split: '✨' };
 const UL_ICON = { inferno: '☄️', tsunami: '🌊', glacier: '🧊', overdrive: '⚡', overload: '🤖', rainbow: '🌈', trickster: '🗡️', shadow: '🌑', landslide: '🌋', pincer: '🦀', volcano: '🌋', inkstorm: '🐙', stampede: '🐃' };
 const hex = (c) => '#' + c.toString(16).padStart(6, '0');
-const SP_EMOJI = { otter: '🦦', parrot: '🦜', crab: '🦀', turtle: '🐢', sandpiper: '🐦', monkey: '🐒', salamander: '🦎', goat: '🐐', fox: '🦊', gorilla: '🦍', dolphin: '🐬', puffer: '🐡', seal: '🦭', octopus: '🐙', eagle: '🦅', sheep: '🐑', lizard: '🦎', yak: '🐃', penguin: '🐧', frog: '🐸' };
-const ISLE_ICON = ['🥥', '🌋', '🐚', '⛈️'];
+const SP_EMOJI = { otter: '🦦', parrot: '🦜', crab: '🦀', turtle: '🐢', sandpiper: '🐦', monkey: '🐒', salamander: '🦎', goat: '🐐', fox: '🦊', gorilla: '🦍', dolphin: '🐬', puffer: '🐡', seal: '🦭', octopus: '🐙', eagle: '🦅', sheep: '🐑', lizard: '🦎', yak: '🐃', penguin: '🐧', frog: '🐸', walrus: '🦭', arcticfox: '🦊', polarbear: '🐻‍❄️' };
+const ISLE_ICON = ['🥥', '🌋', '🐚', '⛈️', '🧊'];
 
 // ---------- start ----------
 save.sessions++; persist();
@@ -132,7 +132,7 @@ function updateMenu() {
   $('#xpFill').style.width = Math.min(100, (save.xp / xpNeed(save.plv)) * 100) + '%';
   const nr = nextRival();
   if (nr) {
-    $('#nextIsland').textContent = `${ISLE_ICON[nr.island]} ${t('isl_' + ISLANDS[nr.island].id)} · ${nr.slot + 1}/4`;
+    $('#nextIsland').textContent = `${ISLE_ICON[nr.island]} ${t('isl_' + ISLANDS[nr.island].id)} · ${nr.slot + 1}/${ISLANDS[nr.island].rivals.length}`;
     $('#nextName').textContent = `${SP_EMOJI[nr.sp]} ${t('vs')} ${RIVAL_NAMES[nr.id]}${nr.boss ? ' 👑' : ''}`;
     $('#nextInfo').textContent = t('riv_' + nr.id);
   } else {
@@ -233,7 +233,7 @@ function openMap() {
       <span class="tx" style="text-align:left;flex:1"><b>${esc(RIVAL_NAMES[r.id])}${r.boss ? ' 👑' : ''}</b><br><small>${esc(t('riv_' + r.id))}</small><br><small>${t('firstTo', { n: r.to })} · <i class="coin"></i> ${r.coins}${r.special ? ' · ' + SP_ICON[r.special] : ''}</small></span>
       <span class="stars">${stars}</span></button>`;
   }).join('');
-  const lockTxt = islandOpen(mapIsle) ? '' : `<p class="fine">${t('isleLock', { b: RIVAL_NAMES[ISLANDS[mapIsle - 1].rivals[3].id] })}</p>`;
+  const lockTxt = islandOpen(mapIsle) ? '' : `<p class="fine">${t('isleLock', { b: RIVAL_NAMES[bossOf(mapIsle - 1).id] })}</p>`;
   const mOpen = masterOpen(mapIsle), master = mapMode === 'master' && mOpen;
   const mseg = islandOpen(mapIsle) ? `<div class="seg mseg"><button data-m="career" class="${master ? '' : 'on'}">🗺️ ${t('mCareer')}</button><button data-m="master" class="${master ? 'on' : ''} ${mOpen ? '' : 'lk'}">${mOpen ? '👑' : '🔒'} ${t('mMode')}</button></div>` : '';
   const mNodes = master ? is.rivals.map((r0) => {
@@ -242,13 +242,13 @@ function openMap() {
       <span class="tx" style="text-align:left;flex:1"><b>${esc(RIVAL_NAMES[r.id])}${r.boss ? ' 👑' : ''}</b><br><small>${t('firstTo', { n: m.to })} · <i class="coin"></i> ${m.coins}</small><br><small>ULTRA ${UL_ICON[m.ultra] || '💥'} ${esc(t('ul_' + m.ultra))}</small></span>
       <span class="gstar ${g ? '' : 'off'}">★</span></button>`;
   }).join('') : '';
-  const mInfo = master ? `<p class="mdesc">${t('mD')}</p><p class="fine" style="margin-top:0">${t('mGoldN', { n: is.rivals.filter((r) => hasGold(r.id)).length, m: 4 })} · ${islandMastered(mapIsle) ? '👑 ' + t('mEdgeN', { n: goldEdges() }) : t('mEdgeD')}</p>` : '';
+  const mInfo = master ? `<p class="mdesc">${t('mD')}</p><p class="fine" style="margin-top:0">${t('mGoldN', { n: is.rivals.filter((r) => hasGold(r.id)).length, m: is.rivals.length })} · ${islandMastered(mapIsle) ? '👑 ' + t('mEdgeN', { n: goldEdges() }) : t('mEdgeD')}</p>` : '';
   const shot = islandShots()[mapIsle];
   const pic = shot ? `<div class="islepic ${islandOpen(mapIsle) ? '' : 'lock'}"><img src="${shot}" alt=""><b>${ISLE_ICON[mapIsle]} ${esc(t('isl_' + is.id))}</b></div>` : '';
-  sheet(t('tMap'), `<div class="isles">${tabs}</div>${pic}${master ? '' : `<p style="text-align:center">${esc(t('isd_' + is.id))} · ⭐ ${totalStars()}/48</p>`}${lockTxt}${mseg}${mInfo}<div class="path">${master ? mNodes : nodes}</div>`, (b) => {
+  sheet(t('tMap'), `<div class="isles">${tabs}</div>${pic}${master ? '' : `<p style="text-align:center">${esc(t('isd_' + is.id))} · ⭐ ${totalStars()}/${RIVALS.length * 3}</p>`}${lockTxt}${mseg}${mInfo}<div class="path">${master ? mNodes : nodes}</div>`, (b) => {
     b.querySelectorAll('.mseg button').forEach((x) => x.addEventListener('click', () => {
       sfx('click');
-      if (x.dataset.m === 'master' && !mOpen) { toast(t('mLock', { b: RIVAL_NAMES[ISLANDS[mapIsle].rivals[3].id] })); return; }
+      if (x.dataset.m === 'master' && !mOpen) { toast(t('mLock', { b: RIVAL_NAMES[bossOf(mapIsle).id] })); return; }
       mapMode = x.dataset.m; openMap();
     }));
     b.querySelectorAll('[data-mr]').forEach((x) => x.addEventListener('click', () => { sfx('click'); $('#sheet').hidden = true; playRival(masterRival(RIVALS.find((y) => y.id === x.dataset.mr)), false, { master: true }); }));
@@ -256,7 +256,7 @@ function openMap() {
     b.querySelectorAll('.isles .nm').forEach((n) => { let f = 12; while (n.scrollWidth > n.clientWidth + 1 && f > 8) n.style.fontSize = (--f) + 'px'; });
     b.querySelectorAll('.node[data-r]').forEach((x) => x.addEventListener('click', () => {
       const r = RIVALS.find((y) => y.id === x.dataset.r);
-      if (!(rivalOpen(r) && islandOpen(r.island))) { sfx('click'); toast(islandOpen(r.island) ? t('beatPrev') : t('isleLock', { b: RIVAL_NAMES[ISLANDS[r.island - 1].rivals[3].id] })); return; }
+      if (!(rivalOpen(r) && islandOpen(r.island))) { sfx('click'); toast(islandOpen(r.island) ? t('beatPrev') : t('isleLock', { b: RIVAL_NAMES[bossOf(r.island - 1).id] })); return; }
       sfx('click'); $('#sheet').hidden = true; playRival(r);
     }));
   });
@@ -981,7 +981,7 @@ function matchOver(won) {
     if (r.boss) {
       const ch = CHARS.find((x) => x.boss === r.id);
       if (ch) unlocks.push(['🔓', t('unlChar', { n: CHAR_NAMES[ch.id] })]);
-      if (r.island < 3) unlocks.push([ISLE_ICON[r.island + 1], t('unlIsle', { i: t('isl_' + ISLANDS[r.island + 1].id) })]);
+      if (r.island < ISLANDS.length - 1) unlocks.push([ISLE_ICON[r.island + 1], t('unlIsle', { i: t('isl_' + ISLANDS[r.island + 1].id) })]);
       if (r.id === 'rumble') unlocks.push(['🏆', t('unlGold')]);
       st8(`o${r.island + 1}_klar`);
     }

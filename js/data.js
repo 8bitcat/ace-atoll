@@ -24,6 +24,9 @@ export const SPECIES = {
   lizard:     { body: 0x2ad0c0, belly: 0xc8fff4, head: 0x2ad0c0, ears: 'none', snout: 'snout', nose: 0x0a5a50, extra: ['spikes', 'tail', 'spark'], size: 0.9 },
   yak:        { body: 0x5a3a2a, belly: 0x8a6a50, head: 0x4a2e20, ears: 'long', snout: 'muzzle', nose: 0x1a1410, extra: ['horns', 'mane'], horn: 0xf0e4c8, size: 1.35, wide: 1.2 },
   penguin:    { body: 0x23262e, belly: 0xf6f6f0, head: 0x23262e, ears: 'none', snout: 'beak', beak: 0xff9a20, extra: [], size: 0.9 },
+  walrus:     { body: 0x9a6a5a, belly: 0xc89a88, head: 0x9a6a5a, ears: 'none', snout: 'muzzle', nose: 0x3a2420, extra: ['whiskers', 'tusks'], size: 1.15, wide: 1.25 },
+  arcticfox:  { body: 0xf4f6fa, belly: 0xffffff, head: 0xf4f6fa, ears: 'pointy', snout: 'snout', nose: 0x1e1a20, extra: ['tail'], size: 0.95 },
+  polarbear:  { body: 0xf2f4f0, belly: 0xffffff, head: 0xf2f4f0, ears: 'round', snout: 'muzzle', nose: 0x1a1a1e, extra: ['frostaura'], size: 1.35, wide: 1.2 },
   frog:       { body: 0x6cc24a, belly: 0xe4f4b0, head: 0x6cc24a, ears: 'none', snout: 'none', extra: ['bigeyes'], size: 0.85, wide: 1.15 },
 };
 
@@ -90,10 +93,22 @@ export const ISLANDS = [
       { id: 'volt', sp: 'lizard', spd: 0.9, pow: 0.8, acc: 0.78, lob: 0.2, drop: 0.4, smart: 0.8, to: 5, coins: 450, special: 'thunder', gear: ['shades', 'mohawk'], gc: 0xffe040 },
       { id: 'rumble', sp: 'yak', boss: true, spd: 0.85, pow: 0.95, acc: 0.85, lob: 0.25, drop: 0.3, smart: 0.85, to: 7, coins: 1200, special: 'thunder', tint: 0xffe040, ultra: 'stampede', gear: ['cape', 'pads', 'glow'] },
     ] },
+  // Isfjorden (rapporten 19 dec, s5): isbana där bollen glider (låg studs, behåller farten), fem rivaler och bossen Isbjörnen
+  { id: 'ice', surface: 'ice', sky: [0x6ab0e8, 0xe8f6ff], sea: 0x2a6a9a, sand: 0xeef4fa, court: 0x9ad0f0, court2: 0xb4e0f8, light: 0xf0f8ff, fog: 0xd8ecff,
+    rivals: [
+      { id: 'marlo', sp: 'seal', spd: 0.82, pow: 0.78, acc: 0.82, lob: 0.3, drop: 0.5, smart: 0.8, to: 5, coins: 480, special: 'tide', gear: ['scarf'], gc: 0x2a6aff },
+      { id: 'flurry', sp: 'penguin', spd: 0.86, pow: 0.75, acc: 0.84, lob: 0.4, drop: 0.45, smart: 0.82, to: 5, coins: 500, special: 'frost', gear: ['headband'], gc: 0x60d0ff },
+      { id: 'tusk', sp: 'walrus', spd: 0.62, pow: 0.95, acc: 0.82, lob: 0.2, drop: 0.3, smart: 0.84, to: 5, coins: 520, special: 'quake', gear: ['pads'], gc: 0x8a6a4a },
+      { id: 'nix', sp: 'arcticfox', spd: 0.95, pow: 0.8, acc: 0.86, lob: 0.3, drop: 0.5, smart: 0.88, to: 5, coins: 550, special: 'phantom', gear: ['mask', 'scarf'], gc: 0x9ad8ff },
+      { id: 'polaris', sp: 'polarbear', boss: true, spd: 0.9, pow: 0.97, acc: 0.9, lob: 0.3, drop: 0.35, smart: 0.92, to: 7, coins: 1500, special: 'frost', tint: 0x7ad0ff, ultra: 'glacier', gear: ['cape', 'pads', 'glow'] },
+    ] },
 ];
-export const RIVALS = ISLANDS.flatMap((is, i) => is.rivals.map((r, j) => ({ ...r, island: i, slot: j, idx: i * 4 + j })));
+export const RIVALS = ISLANDS.flatMap((is, i) => is.rivals.map((r, j) => ({ ...r, island: i, slot: j }))).map((r, idx) => ({ ...r, idx }));
+// öns boss är den sista rivalen (Isfjorden har fem rivaler, de andra fyra)
+export const bossOf = (i) => ISLANDS[i].rivals[ISLANDS[i].rivals.length - 1];
 export const RIVAL_NAMES = { shelly: 'Shelly', pip: 'Pip', mango: 'Mango', bigclaw: 'Big Claw', ember: 'Ember', basalt: 'Basalt', cinder: 'Cinder', magmo: 'Magmo',
-  finn: 'Finn', puff: 'Puff', sola: 'Sola', queenink: 'Queen Ink', gale: 'Gale', nimbus: 'Nimbus', volt: 'Volt', rumble: 'Rumble' };
+  finn: 'Finn', puff: 'Puff', sola: 'Sola', queenink: 'Queen Ink', gale: 'Gale', nimbus: 'Nimbus', volt: 'Volt', rumble: 'Rumble',
+  marlo: 'Marlo', flurry: 'Flurry', tusk: 'Tusk', nix: 'Nix', polaris: 'Polaris' };
 
 // ---------- racketarna ----------
 // pow: bollfart · ctl: tajmingfönster och sikte · special: specialslaget · price: mynt (0 = start) · need: ö som måste vara klar
@@ -161,6 +176,7 @@ export const CUP_SKINS = [
   { top: 0x2a1a1a, pants: 0x3a1010, acc: 0xff6a10, glow: 0xff4a10, shoe: 0xff6a10 },
   { top: 0x1ab0c8, pants: 0xff8ab0, acc: 0xffe6b8, glow: 0x60f0ff, shoe: 0xffffff },
   { top: 0x3a3a7a, pants: 0x1a1a3a, acc: 0xffe040, glow: 0xc0a0ff, shoe: 0xffe040 },
+  { top: 0xeaf6ff, pants: 0x2a5a8a, acc: 0x9ad8ff, glow: 0x60e0ff, shoe: 0xffffff },
 ];
 export const CUP_SKIN0 = 4;
 // hjältenivå 10: guldversionen (index 3) – vit och guld med lysande gulddelar
@@ -189,8 +205,9 @@ export const CHARS = [
   { id: 'magmo', sp: 'gorilla', price: 0, boss: 'magmo', spd: 2, pow: 5, ctl: 3, ultra: 'volcano', gear: ['pads', 'chain'], gc: 0xff5a20 },
   { id: 'ink', sp: 'octopus', price: 0, boss: 'queenink', spd: 3, pow: 3, ctl: 5, ultra: 'inkstorm', gear: ['glow'], gc: 0x7a2aa8 },
   { id: 'rumble', sp: 'yak', price: 0, boss: 'rumble', spd: 3, pow: 5, ctl: 4, ultra: 'stampede', gear: ['cape', 'glow'], gc: 0xffe040 },
+  { id: 'polaris', sp: 'polarbear', price: 0, boss: 'polaris', spd: 3, pow: 5, ctl: 4, ultra: 'glacier', gear: ['cape', 'glow'], gc: 0x7ad0ff },
 ];
-export const CHAR_NAMES = { kai: 'Kai', lani: 'Lani', yuki: 'Yuki', jet: 'Jet', bolt9: 'Bolt-9', mika: 'Mika', ronin: 'Ronin', nyx: 'Nyx', rex: 'Rex', kip: 'Kip', magmo: 'Magmo', ink: 'Ink', rumble: 'Rumble' };
+export const CHAR_NAMES = { kai: 'Kai', lani: 'Lani', yuki: 'Yuki', jet: 'Jet', bolt9: 'Bolt-9', mika: 'Mika', ronin: 'Ronin', nyx: 'Nyx', rex: 'Rex', kip: 'Kip', magmo: 'Magmo', ink: 'Ink', rumble: 'Rumble', polaris: 'Polaris' };
 
 // ---------- uppgraderingar (mynt) ----------
 export const UPS = ['power', 'control', 'speed'];

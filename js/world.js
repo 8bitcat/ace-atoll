@@ -88,7 +88,7 @@ export function buildIsland(i) {
   net.position.set(0, (COURT.NET - 0.1) / 2 + 0.05, 0); env.add(net);
   const tape = new THREE.Mesh(new THREE.BoxGeometry(COURT.W * 2 + 1, 0.08, 0.05), mat(0xffffff)); tape.position.set(0, COURT.NET, 0); env.add(tape);
   // läktare med publik (djur från ön) på sidorna
-  const crowdSp = [['turtle', 'parrot', 'otter', 'frog', 'monkey'], ['salamander', 'goat', 'fox', 'otter', 'penguin'], ['dolphin', 'seal', 'puffer', 'crab', 'frog'], ['sheep', 'eagle', 'lizard', 'penguin', 'goat']][i];
+  const crowdSp = [['turtle', 'parrot', 'otter', 'frog', 'monkey'], ['salamander', 'goat', 'fox', 'otter', 'penguin'], ['dolphin', 'seal', 'puffer', 'crab', 'frog'], ['sheep', 'eagle', 'lizard', 'penguin', 'goat'], ['penguin', 'seal', 'arcticfox', 'walrus', 'penguin']][i];
   for (const side of [-1, 1]) {
     const stand = new THREE.Mesh(new THREE.BoxGeometry(2.4, 0.6, 14), mat(0xd8c8a8)); stand.position.set(side * (COURT.W + 4.2), 0.3, 0); env.add(stand);
     const stand2 = new THREE.Mesh(new THREE.BoxGeometry(1.6, 1.2, 14), mat(0xc8b898)); stand2.position.set(side * (COURT.W + 5.0), 0.6, 0); env.add(stand2);
@@ -107,6 +107,7 @@ export function buildIsland(i) {
   const palmSpots = [[-11, -14], [11, -15], [-12.5, 3], [12.5, 6], [-9, 16], [10, 17], [-15, -5], [15, -6]];
   palmSpots.forEach(([x, z], k) => {
     if (i === 3) deco(makeCloud(0xe8e8ff, 1.1), x, z, 1 + (k % 3)).userData.drift = k;
+    else if (i === 4) deco(makeRock(k % 2 ? 0xdff2ff : 0xb8e0f8, 1.2 + (k % 3) * 0.4, k + 21), x, z, 0.1);
     else if (i === 1) deco(makeRock(0x3a2e30, 1.4, k + 2), x, z, 0.2);
     else deco(makePalm(k + 1, 3 + (k % 3) * 0.6), x, z, 0);
   });
@@ -114,12 +115,19 @@ export function buildIsland(i) {
     const a = (k / 10) * Math.PI * 2, rr = 17 + (k % 3) * 2;
     const x = Math.cos(a) * rr, z = Math.sin(a) * rr * 1.45;
     if (i === 2) deco(makeCoral([0xff6a8a, 0xffa040, 0xa060ff][k % 3], 1.3, k + 1), x, z, -0.3);
-    else deco(makeBush(i === 1 ? 0x5a3a2a : i === 3 ? 0x9a9ad8 : 0x3a9a3a, 1 + (k % 2) * 0.5, k + 3), x, z, 0);
+    else deco(makeBush(i === 1 ? 0x5a3a2a : i === 3 ? 0x9a9ad8 : i === 4 ? 0xf4faff : 0x3a9a3a, 1 + (k % 2) * 0.5, k + 3), x, z, 0);
   }
   if (i === 1) {
     const vol = new THREE.Mesh(jitter(new THREE.ConeGeometry(22, 26, 9, 2), 1.5, 8), mat(0x4a3638)); vol.position.set(-20, 10, -70); env.add(vol);
     const glow = new THREE.Mesh(new THREE.ConeGeometry(4, 3, 9), mat(0xff6a20, { emissive: 0xff4400 })); glow.position.set(-20, 22.5, -70); glow.rotation.x = Math.PI; env.add(glow);
     for (const [x, z] of [[-7.5, -12], [7.5, -12], [-7.5, 12], [7.5, 12]]) torches.push(deco(makeTorch(), x, z));
+  }
+  if (i === 4) {   // Isfjorden: fjällväggar med snötoppar och isberg i fjorden
+    for (const [x, z, h, r] of [[-34, -78, 30, 20], [6, -92, 38, 24], [40, -74, 26, 18]]) {
+      const mt = new THREE.Mesh(jitter(new THREE.ConeGeometry(r, h, 8, 2), 1.2, 11 + x), mat(0x6a7a8e)); mt.position.set(x, h / 2 - 2, z); env.add(mt);
+      const cap = new THREE.Mesh(jitter(new THREE.ConeGeometry(r * 0.42, h * 0.42, 8, 1), 0.5, 13 + x), mat(0xf8fcff)); cap.position.set(x, h - 2 - h * 0.21 + 0.3, z); env.add(cap);
+    }
+    for (let k = 0; k < 6; k++) deco(makeRock(0xe8f6ff, 1 + (k % 3) * 0.6, k + 31), -32 + k * 13, -48 - (k % 2) * 10, -0.4);
   }
   if (i === 2) { for (let k = 0; k < 6; k++) deco(makeRock(0xe8a0b0, 0.6 + k % 3 * 0.3, k + 9), -30 + k * 12, -60 - (k % 2) * 8, -0.5); }
   if (i === 0) { const hut = new THREE.Group(); const base = new THREE.Mesh(new THREE.BoxGeometry(3, 2, 2.5), mat(0xc89a60)); base.position.y = 1; const roof = new THREE.Mesh(new THREE.ConeGeometry(2.6, 1.8, 4), mat(0xe8c870)); roof.position.y = 2.9; roof.rotation.y = Math.PI / 4; hut.add(base, roof); hut.position.set(-14, 0, -20); env.add(hut); }

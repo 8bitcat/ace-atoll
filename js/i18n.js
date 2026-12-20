@@ -13,7 +13,7 @@ export const EN = {
   riv_shelly: 'Slow and steady. A friendly first opponent.', riv_pip: 'Tiny and quick on her feet.', riv_mango: 'Loves sky-high lobs.', riv_bigclaw: 'Boss of the cove. Huge smash with a thunder shot.',
   riv_ember: 'Fast and fiery. Has a blaze shot.', riv_basalt: 'Hits like a falling rock.', riv_cinder: 'Sly – aims for the corners.', riv_magmo: 'Boss of the volcano. Every shot burns.',
   riv_finn: 'Quick, and curves the ball like a wave.', riv_puff: 'Puffs up and lobs over you.', riv_sola: 'Smooth player with an icy shot.', riv_queenink: 'Queen of the reef. Eight arms, no gaps.',
-  riv_gale: 'Fastest wings on the islands.', riv_nimbus: 'Soft as a cloud, sharp as hail.', riv_volt: 'Electric speed and a thunder shot.', riv_rumble: 'The final boss. Thunder in every swing.',
+  riv_gale: 'Fastest wings on the islands.', riv_nimbus: 'Soft as a cloud, sharp as hail.', riv_volt: 'Electric speed and a thunder shot.', riv_rumble: "Boss of Storm Peak. Thunder in every swing.",
   firstTo: 'First to {n}', firstToShort: 'to {n}', isleLock: 'Beat {b} to reach this island', beatPrev: 'Beat the rival before first', vsShort: 'vs',
   lk_up: 'Upgrades', lk_rackets: 'Rackets', lk_chars: 'Players',
   up_power: 'Power', up_control: 'Control', up_speed: 'Speed',
@@ -174,6 +174,16 @@ export const EN = {
   fvD: "⚔️ Play your friends' heroes – their racket and upgrades, played by the computer.",
   fvWon: "You beat {n}! +{c} coins",
   fvDaily: "Beating a friend gives {c} coins once a day per friend.",
+  isl_ice: "Ice Fjord",
+  isd_ice: "Ice courts in a frozen fjord. The ball skids low and fast.",
+  riv_marlo: "Slides into every corner.",
+  riv_flurry: "Small, quick and loves a frost shot.",
+  riv_tusk: "Heavy tusks, heavier shots.",
+  riv_nix: "A white ghost on white ice.",
+  riv_polaris: "The last boss. Ice in every swing.",
+  spc_walrus: "Walrus",
+  spc_arcticfox: "Arctic fox",
+  spc_polarbear: "Polar bear",
 };
 
 export const SV = {
@@ -185,7 +195,7 @@ export const SV = {
   riv_shelly: 'Lugn och stadig. En snäll första motståndare.', riv_pip: 'Liten och snabb i fötterna.', riv_mango: 'Älskar skyhöga lobbar.', riv_bigclaw: 'Vikens boss. Jättesmash och åskslag.',
   riv_ember: 'Snabb och het. Har ett eldslag.', riv_basalt: 'Slår som ett fallande stenblock.', riv_cinder: 'Listig – siktar på hörnen.', riv_magmo: 'Vulkanens boss. Varje slag bränns.',
   riv_finn: 'Snabb och skruvar bollen som en våg.', riv_puff: 'Blåser upp sig och lobbar över dig.', riv_sola: 'Mjuk spelare med ett isigt slag.', riv_queenink: 'Revets drottning. Åtta armar, inga luckor.',
-  riv_gale: 'Snabbaste vingarna på öarna.', riv_nimbus: 'Mjuk som ett moln, vass som hagel.', riv_volt: 'Elektrisk fart och ett åskslag.', riv_rumble: 'Slutbossen. Åska i varje slag.',
+  riv_gale: 'Snabbaste vingarna på öarna.', riv_nimbus: 'Mjuk som ett moln, vass som hagel.', riv_volt: 'Elektrisk fart och ett åskslag.', riv_rumble: "Stormtoppens boss. Åska i varje slag.",
   firstTo: 'Först till {n}', firstToShort: 'till {n}', isleLock: 'Slå {b} för att nå ön', beatPrev: 'Slå rivalen före först', vsShort: 'mot',
   lk_up: 'Uppgraderingar', lk_rackets: 'Racketar', lk_chars: 'Spelare',
   up_power: 'Kraft', up_control: 'Kontroll', up_speed: 'Fart',
@@ -346,6 +356,16 @@ export const SV = {
   fvD: "⚔️ Spela mot dina vänners hjältar – med deras racket och uppgraderingar, styrda av datorn.",
   fvWon: "Du slog {n}! +{c} mynt",
   fvDaily: "En vinst mot en vän ger {c} mynt en gång per dag och vän.",
+  isl_ice: "Isfjorden",
+  isd_ice: "Isbanor i en frusen fjord. Bollen glider lågt och snabbt.",
+  riv_marlo: "Glider in i varje hörn.",
+  riv_flurry: "Liten, snabb och älskar frostslag.",
+  riv_tusk: "Tunga betar, ännu tyngre slag.",
+  riv_nix: "Ett vitt spöke på vit is.",
+  riv_polaris: "Slutbossen. Is i varje slag.",
+  spc_walrus: "Valross",
+  spc_arcticfox: "Fjällräv",
+  spc_polarbear: "Isbjörn",
 };
 
 const D = { en: EN, sv: SV, da, de, es, fi, fr, it, nb, nl, pl, pt, cs, tr, id };

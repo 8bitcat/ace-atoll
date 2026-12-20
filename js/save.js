@@ -1,5 +1,5 @@
 // Sparningen (localStorage «aceatoll.save»). Allt i spelet som ska finnas kvar nästa gång.
-import { RIVALS, RACKETS, CHARS, PRODUCTS, DAILY, ISLANDS, CUP_SKIN0, GOLD_SKIN } from './data.js';
+import { RIVALS, RACKETS, CHARS, PRODUCTS, DAILY, ISLANDS, CUP_SKIN0, GOLD_SKIN, bossOf } from './data.js';
 
 const KEY = 'aceatoll.save';
 const DEF = () => ({
@@ -68,8 +68,8 @@ export function addXp(n) {
 export const isBeaten = (id) => (save.beaten[id] | 0) > 0;
 export const nextRival = () => RIVALS.find((r) => !isBeaten(r.id)) || null;
 export const rivalOpen = (r) => r.idx === 0 || isBeaten(RIVALS[r.idx - 1].id) || !!save.kop.allt && r.slot === 0;
-export const islandOpen = (i) => i === 0 || !!save.kop.allt || isBeaten(ISLANDS[i - 1].rivals[3].id);
-export const islandsDone = () => ISLANDS.filter((is) => isBeaten(is.rivals[3].id)).length;
+export const islandOpen = (i) => i === 0 || !!save.kop.allt || isBeaten(bossOf(i - 1).id);
+export const islandsDone = () => ISLANDS.filter((_, i) => isBeaten(bossOf(i).id)).length;
 export const totalStars = () => Object.values(save.beaten).reduce((a, b) => a + (b | 0), 0);
 export const racketOwned = (id) => save.rackets.includes(id) || !!save.kop.allt && id !== 'goldace' || id === 'goldace' && isBeaten('rumble');
 export const charOwned = (c) => save.chars.includes(c.id) || (c.boss ? isBeaten(c.boss) || !!save.kop.allt : !!save.kop.allt);

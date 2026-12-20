@@ -89,6 +89,8 @@ export function makeCritter(spName, racketDef, tint, gear = [], gc = 0xff4a3a) {
   if (ex.includes('tentacles')) for (let i = 0; i < 6; i++) { const a = (i / 6) * Math.PI * 2; const t = m(new THREE.ConeGeometry(0.07, 0.45, 4), sp.body); at(t, Math.cos(a) * 0.32, 0.25, Math.sin(a) * 0.3); t.rotation.z = Math.cos(a) * 0.4; t.rotation.x = Math.PI - Math.sin(a) * 0.4; rig.add(t); }
   if (ex.includes('wings')) for (const s of [-1, 1]) { const w = m(new THREE.ConeGeometry(0.18, 0.55, 3), darker(sp.body, 0.9)); at(w, s * 0.38, 0.8, -0.12); w.rotation.z = s * 2.6; rig.add(w); }
   if (ex.includes('lava')) for (let i = 0; i < 3; i++) body.add(at(m(new THREE.IcosahedronGeometry(0.06, 0), 0xff8a20, { emissive: 0xff4a00 }), (i - 1) * 0.18, 0.1 + i * 0.08, 0.36));
+  if (ex.includes('tusks')) for (const s of [-1, 1]) { const tk = m(new THREE.ConeGeometry(0.035, 0.32, 5), 0xfff8e8); tk.rotation.x = Math.PI; at(tk, s * 0.07, -0.3, 0.36); head.add(tk); }
+  if (ex.includes('frostaura')) for (let i = 0; i < 5; i++) { const c = m(new THREE.OctahedronGeometry(0.07, 0), 0xbfeaff, { emissive: 0x3a8ac8 }); const a = (i / 5) * Math.PI * 2; at(c, Math.cos(a) * 0.2, 0.36 + (i % 2) * 0.05, Math.sin(a) * 0.2 - 0.04); c.scale.y = 1.8; head.add(c); }
   if (ex.includes('spark')) head.add(at(m(new THREE.OctahedronGeometry(0.09, 0), 0xfff060, { emissive: 0xaaaa00 }), 0, 0.42, 0));
   let tail = null;
   if (ex.includes('tail')) { tail = m(new THREE.ConeGeometry(0.1, 0.5, 5), sp.body); tail.rotation.x = -2.2; at(tail, 0, 0.45, -0.38); rig.add(tail); }

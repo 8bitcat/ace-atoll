@@ -8,7 +8,7 @@ import { sfx } from './audio.js';
 
 const { L, W, SL, NET } = COURT;
 const G = 13, R = 0.11;
-const SURF = { grass: { e: 0.62, f: 0.8 }, clay: { e: 0.74, f: 0.68 }, hard: { e: 0.68, f: 0.76 }, cloud: { e: 0.8, f: 0.82 } };
+const SURF = { grass: { e: 0.62, f: 0.8 }, clay: { e: 0.74, f: 0.68 }, hard: { e: 0.68, f: 0.76 }, cloud: { e: 0.8, f: 0.82 }, ice: { e: 0.56, f: 0.95 } };   // is: låg studs, bollen glider och behåller farten
 export const MAXP = 3;   // mätaren: tre laddningar. Ett specialslag kostar 1, ett superslag (ULTRA) alla 3.
 const fxOf = (sp, ul) => (ul ? ULTRAS[ul] : sp ? SPECIALS[sp] : null);
 

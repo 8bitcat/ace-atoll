@@ -1,5 +1,5 @@
 // Sparningen (localStorage «aceatoll.save»). Allt i spelet som ska finnas kvar nästa gång.
-import { RIVALS, RACKETS, CHARS, PRODUCTS, DAILY, ISLANDS } from './data.js';
+import { RIVALS, RACKETS, CHARS, PRODUCTS, DAILY, ISLANDS, CUP_SKIN0 } from './data.js';
 
 const KEY = 'aceatoll.save';
 const DEF = () => ({
@@ -20,6 +20,8 @@ const DEF = () => ({
   offer: { shownAt: 0 }, sessions: 0,
   challenge: { day: '', best: 0, tries: 0 },
   name: '', seenIsland: 0, happy: 0,
+  cup: { week: '', round: 0, tries: 0, lost: false },   // Ö-cupen: veckan, nästa runda (0 kvart, 1 semi, 2 final, 3 vunnen), försök
+  cupWins: 0, cupSkins: [],                             // pokaler och vunna cupdesigner (ö-index)
 });
 export let save = DEF();
 try {
@@ -27,11 +29,12 @@ try {
   if (raw && typeof raw === 'object') {
     const d = DEF();
     save = { ...d, ...raw };
-    for (const k of ['ups', 'daily', 'streak', 'missions', 'notis', 'guide', 'offer', 'challenge', 'skins', 'skin']) save[k] = { ...d[k], ...(raw[k] || {}) };
+    for (const k of ['ups', 'daily', 'streak', 'missions', 'notis', 'guide', 'offer', 'challenge', 'skins', 'skin', 'cup']) save[k] = { ...d[k], ...(raw[k] || {}) };
     // 1.0 hade djurfigurer: köpta djur blir hjältarna med samma plats i listan
     const MAP = { otto: 'kai', kiki: 'lani', pingo: 'yuki', hops: 'jet' };
     save.chars = [...new Set(['kai', ...(save.chars || []).map((c) => MAP[c] || c)])];
     if (MAP[save.char]) save.char = MAP[save.char];
+    if (!Array.isArray(save.cupSkins)) save.cupSkins = [];
   }
 } catch { /* ny sparning */ }
 export const hadSave = (() => { try { return !!localStorage.getItem(KEY); } catch { return false; } })();
@@ -69,7 +72,7 @@ export const racketOwned = (id) => save.rackets.includes(id) || !!save.kop.allt 
 export const charOwned = (c) => save.chars.includes(c.id) || (c.boss ? isBeaten(c.boss) || !!save.kop.allt : !!save.kop.allt);
 export const curRacket = () => RACKETS.find((r) => r.id === save.racket && racketOwned(r.id)) || RACKETS[0];
 export const curChar = () => CHARS.find((c) => c.id === save.char && charOwned(c)) || CHARS[0];
-export const skinOwned = (id, i) => i === 0 || !!save.kop.allt || (save.skins[id] || []).includes(i);
+export const skinOwned = (id, i) => i >= CUP_SKIN0 ? save.cupSkins.includes(i - CUP_SKIN0) : i === 0 || !!save.kop.allt || (save.skins[id] || []).includes(i);
 export const curSkin = (id = curChar().id) => { const i = save.skin[id] | 0; return skinOwned(id, i) ? i : 0; };
 
 // ---------- köp ----------

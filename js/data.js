@@ -155,6 +155,19 @@ export const HEROES = {
     { key: 'ice', skin: 0x8aa0b8, hair: 0x4a5a70, top: 0x7a90a8, pants: 0x4a5a70, acc: 0xc8dcf0, glow: 0x60e8ff, shoe: 0x4a5a70, price: 1500 } ] },
 };
 export const SKIN_KEYS = ['classic', 'midnight', 'gold', 'neon', 'sunset', 'ice', 'jade', 'candy', 'lava', 'shadow', 'jungle'];
+// Ö-cupens designer (pris i veckans cup, en per ö). Byggs av hjältens första design med öns färger. Index 4 + ö.
+export const CUP_SKINS = [
+  { top: 0x2fae4a, pants: 0xf4ead0, acc: 0xffd23f, glow: 0xffe040, shoe: 0xffffff },
+  { top: 0x2a1a1a, pants: 0x3a1010, acc: 0xff6a10, glow: 0xff4a10, shoe: 0xff6a10 },
+  { top: 0x1ab0c8, pants: 0xff8ab0, acc: 0xffe6b8, glow: 0x60f0ff, shoe: 0xffffff },
+  { top: 0x3a3a7a, pants: 0x1a1a3a, acc: 0xffe040, glow: 0xc0a0ff, shoe: 0xffe040 },
+];
+export const CUP_SKIN0 = 4;
+// hjältens design nr i: 0–2 i HEROES, 4–7 Ö-cupens
+export function heroSkin(H, i) {
+  if (i >= CUP_SKIN0 && CUP_SKINS[i - CUP_SKIN0]) return { ...H.skins[0], ...CUP_SKINS[i - CUP_SKIN0], key: 'cup' };
+  return H.skins[i] || H.skins[0];
+}
 
 // ---------- figurer att spela som ----------
 // hero: hjälte (HEROES) eller sp: monster (bossarna, låses upp när bossen är slagen) · price: mynt · stats 1–5

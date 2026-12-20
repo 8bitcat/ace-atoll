@@ -1,7 +1,7 @@
 // Low poly-modellerna, byggda i kod: figurerna (djur från ön), racketar, palmer, stenar, moln m.m.
 // Platta ytor (flatShading), få hörn och en färg per del. Ingen bildfil, inga köpta modeller.
 import * as THREE from 'three';
-import { SPECIES, HEROES } from './data.js';
+import { SPECIES, HEROES, heroSkin } from './data.js';
 
 const mats = new Map();
 export function mat(color, opts = {}) {
@@ -153,7 +153,7 @@ function stunRing(u) {
 // Samma delar som figurerna (rig, body, head, armL, armR, legL, legR, racket, cape) så att animCritter fungerar.
 const BUILD = { normal: { sh: 0.36, ch: 0.3, wa: 0.21, lg: 0.095, hd: 0.25 }, slim: { sh: 0.32, ch: 0.26, wa: 0.18, lg: 0.082, hd: 0.245 }, bulky: { sh: 0.47, ch: 0.42, wa: 0.3, lg: 0.125, hd: 0.24 } };
 export function makeHero(id, skinIdx = 0, racketDef) {
-  const H = HEROES[id] || HEROES.kai, k = H.skins[skinIdx] || H.skins[0], B = BUILD[H.build] || BUILD.normal;
+  const H = HEROES[id] || HEROES.kai, k = heroSkin(H, skinIdx), B = BUILD[H.build] || BUILD.normal;
   const G = new Set(H.gear || []);
   const glow = (c, f = 0.85) => mat(c, { emissive: darker(c, f) });
   const root = new THREE.Group(), rig = new THREE.Group(); root.add(rig);

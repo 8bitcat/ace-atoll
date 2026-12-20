@@ -3,7 +3,8 @@ import * as THREE from 'three';
 import { initWorld, buildIsland, tickWorld, render, camera, scene, resize, renderer, currentIsland } from './world.js';
 import { startMatch, tickMatch, endMatch, M, MAXP, inputStart, inputMove, inputEnd, pressPower, setPause } from './match.js';
 import { makeFigure, animCritter } from './models.js';
-import { ISLANDS, RIVALS, RIVAL_NAMES, RACKETS, CHARS, CHAR_NAMES, UPS, MAXUP, upCost, PRODUCTS, DAILY, SPECIES, HEROES, ULTRAS, SPECIALS } from './data.js';
+import { ISLANDS, RIVALS, RIVAL_NAMES, RACKETS, CHARS, CHAR_NAMES, UPS, MAXUP, upCost, PRODUCTS, DAILY, SPECIES, HEROES, ULTRAS, SPECIALS, CUP_SKINS, CUP_SKIN0, heroSkin } from './data.js';
+import { cupDef, cupRival, cupState, cupResult, cupStartTry, CUP_TRIES } from './cup.js';
 import {
   save, persist, hadSave, addCoins, spend, addXp, xpNeed, isBeaten, nextRival, rivalOpen, islandOpen, totalStars, racketOwned, charOwned,
   curRacket, curChar, curSkin, skinOwned, dailyState, dailyValue, claimDaily, streakState, touchDay, missions, missionEvent, missionReady, claimMission,
@@ -104,7 +105,7 @@ $('#btnPower').addEventListener('click', () => { if (pressPower('sp')) guideEven
 $('#btnUltra').addEventListener('click', () => { pressPower('ultra'); });
 $('#btnPause').addEventListener('click', () => { sfx('click'); setPause(true); renderToggles($('#pToggles')); $('#pause').hidden = false; });
 $('#pResume').addEventListener('click', () => { sfx('click'); $('#pause').hidden = true; setPause(false); });
-$('#pQuit').addEventListener('click', () => { sfx('click'); $('#pause').hidden = true; endMatch(); showMenu(); });
+$('#pQuit').addEventListener('click', () => { sfx('click'); $('#pause').hidden = true; if (cur?.cup != null) cupResult(false); endMatch(); showMenu(); });
 
 // ---------- toast och «säg» ----------
 let toastT = 0;
@@ -141,6 +142,7 @@ function updateMenu() {
   $('#streak').hidden = ss.n < 1; $('#streakN').textContent = ss.n;
   $('#bMis').hidden = !missionReady();
   $('#bChal').hidden = save.challenge.day === today();
+  { const cs = cupState(); $('#bCup').hidden = save.wins < 1 || cs.over; }
   $('#bLocker').hidden = !UPS.some((k) => save.ups[k] < MAXUP && upCost(save.ups[k]) <= save.coins);
   $('#bShop').hidden = !offerState().active;
   $('#bFriends').hidden = !FR.mail.length;
@@ -160,6 +162,7 @@ $('#nextHero').addEventListener('click', () => { sfx('open'); openHeroes($('#nex
 $('#btnPlay').addEventListener('click', () => { sfx('click'); const nr = nextRival(); if (nr) playRival(nr); else openMap(); });
 $('#btnQuick').addEventListener('click', () => { sfx('click'); quickMatch(); });
 $('#btnChallenge').addEventListener('click', () => { sfx('open'); openChallenge(); });
+$('#btnCup').addEventListener('click', () => { sfx('open'); openCup(); });
 $('#btnDaily').addEventListener('click', () => { sfx('open'); openDaily(); });
 $('#btnMissions').addEventListener('click', () => { sfx('open'); openMissions(); });
 $('#btnSettings').addEventListener('click', () => { sfx('open'); openSettings(); });
@@ -331,13 +334,16 @@ function showHero() {
   const bar = (n) => `<span class="bar5">${[1, 2, 3, 4, 5].map((k) => `<i class="${k <= n ? 'on' : ''}"></i>`).join('')}</span>`;
   $('#hStats').innerHTML = `<span>👟 ${t('up_speed')}</span>${bar(c.spd)}<span>💪 ${t('up_power')}</span>${bar(c.pow)}<span>🎯 ${t('up_control')}</span>${bar(c.ctl)}`;
   // designerna
-  $('#hSkins').innerHTML = H ? H.skins.map((k, i) => {
-    const ok = own && skinOwned(c.id, i), on = heroView.skin === i;
-    return `<button data-s="${i}" class="${on ? 'on' : ''}"><span class="sw" style="background:linear-gradient(135deg, ${hex(k.top)} 50%, ${hex(k.glow)} 50%)"></span>${esc(t('sk_' + k.key))}<em>${i === 0 ? '' : ok ? (curSkin(c.id) === i && sel ? '✓' : '') : `<i class="coin"></i> ${k.price}`}</em></button>`;
-  }).join('') : '';
+  // designerna: tre i HEROES och de vunna Ö-cupdesignerna
+  const idx = H ? [0, 1, 2, ...[...save.cupSkins].sort().map((i) => CUP_SKIN0 + i)] : [];
+  $('#hSkins').innerHTML = idx.map((i) => {
+    const k = heroSkin(H, i), ok = own && skinOwned(c.id, i), on = heroView.skin === i, cup = i >= CUP_SKIN0;
+    const name = cup ? cupSkinName(i - CUP_SKIN0) : t('sk_' + k.key);
+    return `<button data-s="${i}" class="${on ? 'on' : ''}"><span class="sw" style="background:linear-gradient(135deg, ${hex(k.top)} 50%, ${hex(k.glow)} 50%)"></span>${esc(name)}<em>${i === 0 ? '' : ok ? (curSkin(c.id) === i && sel ? '✓' : cup ? '🏆' : '') : `<i class="coin"></i> ${k.price}`}</em></button>`;
+  }).join('');
   // knappen
   let act;
-  const sk = H?.skins[heroView.skin];
+  const sk = H ? heroSkin(H, heroView.skin) : null;
   if (!own) act = c.boss ? `<p class="fine">🔒 ${t('chBoss', { b: RIVAL_NAMES[c.boss] })}</p>` : `<button class="btn ${save.coins >= c.price ? 'go' : 'ghost'}" id="hBuy"><i class="coin"></i> ${c.price.toLocaleString()}</button>`
     + (save.coins < c.price ? `<p class="fine hmiss">${t('needCoins', { c: (c.price - save.coins).toLocaleString() })} · <a href="#" id="hGet">${t('getCoins')}</a></p>` : '');
   else if (H && !skinOwned(c.id, heroView.skin)) act = `<button class="btn ${save.coins >= sk.price ? 'go' : 'ghost'}" id="hSkinBuy">${esc(t('sk_' + sk.key))} · <i class="coin"></i> ${sk.price.toLocaleString()}</button>`;
@@ -493,6 +499,90 @@ async function openChallenge() {
   el.innerHTML = rows || `<p class="fine">${FR.code ? t('chalNoFriends') : t('noServer')}</p>`;
 }
 
+// ---------- Ö-cupen: veckans turnering (rapporten 19 dec, s1) ----------
+const CUP_COINS = 1000;                                   // pris när öns cupdesign redan är vunnen
+const cupSkinName = (i) => `${t('sk_cup')} ${ISLE_ICON[i]}`;
+function cupChip(r, cls = '') {
+  if (r === null) return `<span class="chip me ${cls}">🧑 ${esc(t('cupYou'))}</span>`;
+  if (!r) return '<span class="chip unk">?</span>';
+  return `<span class="chip ${cls}">${SP_EMOJI[r.sp]} ${esc(RIVAL_NAMES[r.id])}</span>`;
+}
+function openCup() {
+  if (save.wins < 1) { toast(t('cupLock')); return; }
+  const def = cupDef(), st = cupState(), { slots, q, s: sf, opp } = def;
+  const at = st.round, lost = st.lost ? save.cup.lostAt ?? -1 : -1;
+  const done = (k) => at > k || lost >= k;                 // rundan k är spelad i det här försöket
+  const meWon = (k) => at > k || lost > k;
+  const cls = (r, w, k) => (done(k) ? (r === w ? 'win' : 'out') : '');
+  // kvartsfinalen: alla åtta, sedan de som gått vidare
+  const qW = [meWon(0) ? null : opp[0], q[1], q[2], q[3]];
+  const col1 = [0, 1, 2, 3].map((p) => `<div class="pair">${cupChip(slots[p * 2], cls(slots[p * 2], qW[p], 0))}${cupChip(slots[p * 2 + 1], cls(slots[p * 2 + 1], qW[p], 0))}</div>`).join('');
+  const semi = done(0) ? qW : [undefined, undefined, undefined, undefined];
+  const sW = [meWon(1) ? null : opp[1], sf[1]];
+  const col2 = [0, 1].map((p) => `<div class="pair">${cupChip(semi[p * 2], done(0) ? cls(semi[p * 2], sW[p], 1) : '')}${cupChip(semi[p * 2 + 1], done(0) ? cls(semi[p * 2 + 1], sW[p], 1) : '')}</div>`).join('');
+  const fin = done(1) ? sW : [undefined, undefined];
+  const fW = meWon(2) ? null : opp[2];
+  const col3 = `<div class="pair">${cupChip(fin[0], done(1) ? cls(fin[0], fW, 2) : '')}${cupChip(fin[1], done(1) ? cls(fin[1], fW, 2) : '')}</div>`;
+  const tree = `<div class="bhead"><small>${t('cupR0')}</small><small>${t('cupR1')}</small><small>${t('cupR2')}</small></div><div class="bracket"><div class="col">${col1}</div><div class="col">${col2}</div><div class="col">${col3}</div></div>`;
+  const coinPrize = st.won ? save.cup.got === 'coins' : save.cupSkins.includes(def.island);
+  const prize = coinPrize ? t('cupPrizeC', { c: CUP_COINS.toLocaleString() }) : t('cupPrize', { d: cupSkinName(def.island) });
+  let go;
+  if (st.won) go = `<div class="card hl"><span class="ic">🏆</span><span class="tx"><b>${t('cupWon')}</b><small>${t('cupNew')}</small></span></div>`;
+  else if (st.over) go = `<div class="card"><span class="ic">🌊</span><span class="tx"><b>${t('cupLost')}</b><small>${t('cupNew')}</small></span></div>`;
+  else if (st.lost) go = `<div class="cupgo"><button class="btn go" id="cupGo">${t('cupRetry', { n: st.left })}</button></div>`;
+  else go = `<div class="cupgo"><button class="btn go" id="cupGo">▶ ${t('cupR' + at)}</button></div>`;
+  sheet('🏆 ' + t('cupT'), `<p class="cuphead">${t('cupWeek', { w: def.wk.w, i: ISLE_ICON[def.island] + ' ' + t('isl_' + ISLANDS[def.island].id) })}</p>
+    <div class="card hl cupprize"><span class="ic">🏆</span><span class="tx"><b>${esc(prize)}</b><small>${t('cupD')}</small></span></div>
+    ${tree}${go}<p class="fine">${t('cupTries', { n: CUP_TRIES })} · ${t('cupDays', { d: st.days })}${save.cupWins ? ' · ' + t('cupTrophies', { n: save.cupWins }) : ''}</p>`, (b) => {
+    b.querySelector('#cupGo')?.addEventListener('click', () => { sfx('click'); playCup(); });
+  });
+}
+function playCup() {
+  const def = cupDef(), st = cupState();
+  if (st.over) { openCup(); return; }
+  if (cupStartTry()) st8('cup_start');
+  $('#sheet').hidden = true;
+  const k = save.cup.round;
+  playRival(cupRival(def, k), false, { cup: k, island: def.island });
+}
+function cupOver(c, won, streak) {
+  const r = c.r, sc = M.score, res = cupResult(won);
+  let coins = won ? r.coins : Math.round(r.coins * 0.3), prize = '', design = false;
+  const xp = 20 + sc[0] * 4 + (won ? 25 : 0);
+  if (won) { save.wins++; missionEvent('win'); }
+  coins += M.stats.perfect * 4;
+  if (res.champion) {
+    save.cupWins++; st8('cup_vunnen');
+    const isl = save.cup.island;
+    if (!save.cupSkins.includes(isl)) { save.cupSkins.push(isl); prize = t('cupWonD', { d: cupSkinName(isl) }); design = true; save.cup.got = 'design'; }
+    else { coins += CUP_COINS; prize = t('cupWonC', { c: CUP_COINS.toLocaleString() }); save.cup.got = 'coins'; }
+  } else if (won) st8('cup_runda' + (res.round + 1));
+  const got = addCoins(coins), lv = addXp(xp);
+  persist();
+  sfx(won ? 'win' : 'lose');
+  const left = CUP_TRIES - save.cup.tries;
+  let act;
+  if (res.champion) act = design ? `<button class="btn go" id="cuDesign">${t('cupShow')}</button>` : `<button class="btn go" id="cuCup">🏆 ${t('cupT')}</button>`;
+  else if (won) act = `<button class="btn go" id="cuNext">▶ ${t('cupR' + (res.round + 1))}</button>`;
+  else if (res.retry) act = `<button class="btn go" id="cuNext">${t('cupRetry', { n: left })}</button>`;
+  else act = `<button class="btn sea" id="cuCup">🏆 ${t('cupT')}</button>`;
+  modal(`<div class="big-ic">${res.champion ? '🏆' : won ? '🎾' : '🌊'}</div><h2>${res.champion ? t('cupWon') : won ? t('cupOn') : t('cupLost')}</h2>
+    <p class="res-cup">🏆 ${esc(t('cupT'))} · ${esc(t('cupR' + res.round))}</p>
+    <p><b>${sc[0]} – ${sc[1]}</b> ${t('vs')} ${esc(RIVAL_NAMES[r.id])}</p>
+    <p class="res-gain"><i class="coin fly"></i> +<b id="rCoins">0</b> · ★ +<b id="rXp">0</b> xp${doubleCoins() ? ' · ×2' : ''}</p>
+    ${prize ? `<div class="card hl"><span class="ic">🏆</span><span class="tx"><b>${esc(prize)}</b></span></div>` : ''}
+    ${lv ? `<div class="card hl"><span class="ic">★</span><span class="tx"><b>${esc(t('lvUp', { n: save.plv }))}</b></span></div>` : ''}
+    ${!won ? `<p class="fine">${res.retry ? t('cupRetryD') : t('cupNew')}</p>` : ''}
+    <div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap"><button class="btn ghost" id="rMenu">${t('menu')}</button>${act}</div>`, (b) => {
+    countUp(b, got, xp, 0);
+    b.querySelector('#rMenu').addEventListener('click', () => { sfx('click'); closeModal(); afterMatch(won, false); });
+    b.querySelector('#cuNext')?.addEventListener('click', () => { sfx('click'); closeModal(); if (!afterMatch(won, false, true)) playCup(); });
+    b.querySelector('#cuCup')?.addEventListener('click', () => { sfx('open'); closeModal(); showMenu(); openCup(); });
+    b.querySelector('#cuDesign')?.addEventListener('click', () => { sfx('open'); closeModal(); if (curChar().hero) { save.skin[curChar().id] = CUP_SKIN0 + save.cup.island; persist(); } showMenu(); openHeroes(); });
+  });
+  if (res.champion) cheerMoment('cup');
+}
+
 // ---------- inställningar ----------
 function renderToggles(el) {
   const items = [['sound', t('sound'), save.sound], ['music', t('music'), save.music]];
@@ -559,15 +649,16 @@ function hudFor(name, opName, to) {
   $('#scMe').textContent = '0'; $('#scOp').textContent = '0';
   updPower(); hint('');
 }
-function playRival(r, quick = false) {
+// x: { cup: runda, island } för Ö-cupen
+function playRival(r, quick = false, x = {}) {
   inMenu = false;
   for (const o of menuObjs) scene.remove(o); menuObjs = [];
-  const tut = !save.guide.done && save.matches === 0 && r.idx === 0;
-  cur = { r, quick, chal: false, tut };
+  const tut = !save.guide.done && save.matches === 0 && r.idx === 0 && x.cup == null;
+  cur = { r, quick, chal: false, tut, cup: x.cup ?? null, island: x.island };
   hudFor(CHAR_NAMES[curChar().id], RIVAL_NAMES[r.id], t('firstToShort', { n: r.to }));
   $('#oppPower').hidden = !r.special;
-  playMusic(r.boss ? 'boss' : 'match');
-  startMatch({ rival: r, racket: curRacket(), ups: save.ups, char: curChar(), skin: curSkin(), mode: quick ? 'quick' : 'career', tutorial: tut, island: quick ? cur.island ?? r.island : r.island, on: onEvent });
+  playMusic(r.boss || x.cup === 2 ? 'boss' : 'match');
+  startMatch({ rival: r, racket: curRacket(), ups: save.ups, char: curChar(), skin: curSkin(), mode: quick ? 'quick' : x.cup != null ? 'cup' : 'career', tutorial: tut, island: cur.island ?? r.island, on: onEvent });
   setPowerIcons();
   if (save.matches === 0) st8('forsta_match');
 }
@@ -705,6 +796,7 @@ function matchOver(won) {
   save.matches++;
   const streak = touchDay();
   if (c.chal) return chalOver(streak);
+  if (c.cup != null) return cupOver(c, won, streak);
   const r = c.r, sc = M.score;
   let stars = 0, coins = 0, xp = 20 + sc[0] * 4, firstBeat = false;
   if (won) {
@@ -915,7 +1007,7 @@ startNotify((data) => {
 startFriends({ name: () => save.name }).then(() => { mailbox().then(updateMenu); updateMenu(); }).catch(() => {});
 
 // testkrok för proven (Playwright)
-window.__aa = { save, M, playRival, openHeroes, RIVALS, showMenu, openShop, openLocker, openMap, openDaily, openMissions, openFriends, openSettings, openChallenge, openMore, guideFinish, matchOver, camera };
+window.__aa = { save, M, playRival, openCup, playCup, cupDef, cupState, openHeroes, RIVALS, showMenu, openShop, openLocker, openMap, openDaily, openMissions, openFriends, openSettings, openChallenge, openMore, guideFinish, matchOver, camera };
 
 setTimeout(() => { $('#boot').classList.add('off'); setTimeout(() => $('#boot').remove(), 500); }, 350);
 showMenu();

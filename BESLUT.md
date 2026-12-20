@@ -33,3 +33,10 @@
 
 ## 19 dec – apprapporten
 - **Apprapport klar** (rules/rapport.md, fem flikar, 39 förslag): https://kingensdator.taildec823.ts.net/rapport/gor-ett-spel-likande-racket-rivals/. Största fynden: kameran följer bara 0,3 × figurens sidled så figuren går ur bild vid breda bollar; Special/ULTRA ligger över banans hörn; guidens sista ruta ligger över gåvans belöning; Skåpets flik klipps på 390; dagens utmanings räknare står still på 0 och 0/20 (chalhit uppdaterar inte HUD:en); provet gav 12 kop_fel på 12 köpförsök (köpen ej godkända än – kolla första dagen efter släppet). Förslagen byggs i nästa version (1.0 bygge 3 ligger hos Apple). Verktygen: kontrolltorn/app/rapporter/_verktyg/polyracket/.
+
+## 20 dec – rapportvalen (s1–s3)
+- **s1 Ö-cupen: förlust ger ett nytt försök från kvartsfinalen, två försök per vecka.** Rekommenderat val: en förlust direkt ut för hela veckan blir för hårt för nya spelare, men obegränsade försök gör pokalen värdelös. Att lämna matchen räknas som förlust.
+- **s1 Cupens rivaler skalas ner till det spelaren klarar:** varje rivals värden (fart, kraft, träff, lobb, stopp, smarthet) blir högst den svåraste slagna rivalens, −0,05 i kvarten och +0,05 i finalen. Ingen boss-storlek, först till 5/5/7, ULTRA bara i finalen och först när en ö är klar. Ön och svårigheten låses när veckan börjar.
+- **s1 En ny cup varje ISO-vecka (måndag):** öarna som är öppna turas om vecka för vecka, de sju rivalerna lottas från alla 16 med veckan som frö. Bara spelarens matcher spelas, de andra resultaten lottas (samma hela veckan).
+- **s1 Priset är en pokal och en cupdesign i öns färger till alla nio hjältar** (fyra designer, en per ö, byggda av hjältens första design). Är öns design redan vunnen blir priset 1 000 mynt. Ingen slumplåda, inga riktiga pengar. «Allt» ger inte cupdesignerna, de vinns.
+- **s1 Ingången är en tredje knapp «Ö-cupen» under SPELA** (ikonen över texten i alla tre), med prick tills veckans cup är klar. Syns efter första vinsten. Toppraden krympte 4 punkter så att kugghjulet inte längre hamnar utanför skärmen på 390.

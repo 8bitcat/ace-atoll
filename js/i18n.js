@@ -157,6 +157,17 @@ export const EN = {
   mEdge: "Gold edge for your hero! All of {i} beaten on Master.",
   mEdgeN: "Master ×{n}",
   mGoldN: "Gold stars: {n}/{m}",
+  hLvl: "Level {n}",
+  hLvlMax: "Top level! All rewards unlocked.",
+  hNext: "Next: {r}",
+  hP3: "Level 3 – a cheer after every point you win",
+  hP5: "Level 5 – your own colour on the ball trail",
+  hP10: "Level 10 – a gold version of the hero",
+  hPc: "Level {n} – +{c} coins",
+  hHow: "Play matches with the hero to level up.",
+  hUp: "{h} reached level {n}!",
+  sk_champ: "Hero gold",
+  hNeed10: "Reach level 10 with {h}",
 };
 
 export const SV = {
@@ -312,6 +323,17 @@ export const SV = {
   mEdge: "Guldkant på hjälten! Hela {i} slagen på Mästare.",
   mEdgeN: "Mästare ×{n}",
   mGoldN: "Guldstjärnor: {n}/{m}",
+  hLvl: "Nivå {n}",
+  hLvlMax: "Högsta nivån! Alla belöningar är dina.",
+  hNext: "Nästa: {r}",
+  hP3: "Nivå 3 – ett jubel efter varje vunnen poäng",
+  hP5: "Nivå 5 – egen färg på bollspåret",
+  hP10: "Nivå 10 – en guldversion av hjälten",
+  hPc: "Nivå {n} – +{c} mynt",
+  hHow: "Spela matcher med hjälten för att gå upp i nivå.",
+  hUp: "{h} nådde nivå {n}!",
+  sk_champ: "Hjälteguld",
+  hNeed10: "Nå nivå 10 med {h}",
 };
 
 const D = { en: EN, sv: SV, da, de, es, fi, fr, it, nb, nl, pl, pt, cs, tr, id };

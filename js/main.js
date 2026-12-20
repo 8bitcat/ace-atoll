@@ -3,13 +3,13 @@ import * as THREE from 'three';
 import { initWorld, buildIsland, tickWorld, render, camera, scene, resize, renderer, currentIsland } from './world.js';
 import { startMatch, tickMatch, endMatch, M, MAXP, inputStart, inputMove, inputEnd, pressPower, setPause } from './match.js';
 import { makeFigure, animCritter, addGoldEdge } from './models.js';
-import { ISLANDS, RIVALS, RIVAL_NAMES, RACKETS, CHARS, CHAR_NAMES, UPS, MAXUP, upCost, PRODUCTS, DAILY, SPECIES, HEROES, ULTRAS, SPECIALS, CUP_SKINS, CUP_SKIN0, heroSkin } from './data.js';
+import { ISLANDS, RIVALS, RIVAL_NAMES, RACKETS, CHARS, CHAR_NAMES, UPS, MAXUP, upCost, PRODUCTS, DAILY, SPECIES, HEROES, ULTRAS, SPECIALS, CUP_SKINS, CUP_SKIN0, GOLD_SKIN, heroSkin } from './data.js';
 import { cupDef, cupRival, cupState, cupResult, cupStartTry, CUP_TRIES } from './cup.js';
 import { masterOpen, hasGold, islandMastered, goldEdges, goldCount, masterRival, masterWin } from './master.js';
 import {
   save, persist, hadSave, addCoins, spend, addXp, xpNeed, isBeaten, nextRival, rivalOpen, islandOpen, totalStars, racketOwned, charOwned,
   curRacket, curChar, curSkin, skinOwned, dailyState, dailyValue, claimDaily, streakState, touchDay, missions, missionEvent, missionReady, claimMission,
-  offerState, markOffer, today, daySeed, doubleCoins, islandsDone,
+  offerState, markOffer, today, daySeed, doubleCoins, islandsDone, HMAX, heroLevel, heroPerk, heroPerks, levelCoins, addHeroXp,
 } from './save.js';
 import { initAudio, sfx, playMusic, setSound, setMusic, duckMusic } from './audio.js';
 import { t, LANG, LANGS, LANG_NAMES } from './i18n.js';
@@ -346,6 +346,13 @@ function showHero() {
   heroFig();
   $('#hName').textContent = CHAR_NAMES[c.id];
   $('#hNum').textContent = `${heroView.i + 1}/${CHARS.length}`;
+  // hjältenivån: mätare och vad nästa nivå ger (rapporten 19 dec, s3)
+  $('#hLvl').hidden = !H;
+  if (H) {
+    const L = heroLevel(c.id), pct = L.need ? Math.round((L.xp / L.need) * 100) : 100;
+    $('#hLvl').innerHTML = `<b>${t('hLvl', { n: L.lvl })}<small>/${HMAX}</small></b><span class="bar"><i style="width:${pct}%"></i></span><small>${L.need ? `${L.xp}/${L.need} xp` : '★'}</small>
+      <em>${esc(L.lvl < HMAX ? t('hNext', { r: perkText(L.lvl + 1) }) : t('hLvlMax'))}${L.lvl === 1 && !(save.hxp[c.id] | 0) ? ' · ' + esc(t('hHow')) : ''}</em>`;
+  }
   const ge = goldEdges();                                    // Mästarseriens guldkant
   $('#hEdge').hidden = !ge; $('#hEdge').textContent = '👑 ' + t('mEdgeN', { n: ge });
   document.querySelector('.hpanel').classList.toggle('goldedge', ge > 0);
@@ -356,17 +363,19 @@ function showHero() {
   $('#hStats').innerHTML = `<span>👟 ${t('up_speed')}</span>${bar(c.spd)}<span>💪 ${t('up_power')}</span>${bar(c.pow)}<span>🎯 ${t('up_control')}</span>${bar(c.ctl)}`;
   // designerna
   // designerna: tre i HEROES och de vunna Ö-cupdesignerna
-  const idx = H ? [0, 1, 2, ...[...save.cupSkins].sort().map((i) => CUP_SKIN0 + i)] : [];
+  const idx = H ? [0, 1, 2, GOLD_SKIN, ...[...save.cupSkins].sort().map((i) => CUP_SKIN0 + i)] : [];
   $('#hSkins').innerHTML = idx.map((i) => {
     const k = heroSkin(H, i), ok = own && skinOwned(c.id, i), on = heroView.skin === i, cup = i >= CUP_SKIN0;
-    const name = cup ? cupSkinName(i - CUP_SKIN0) : t('sk_' + k.key);
-    return `<button data-s="${i}" class="${on ? 'on' : ''}"><span class="sw" style="background:linear-gradient(135deg, ${hex(k.top)} 50%, ${hex(k.glow)} 50%)"></span>${esc(name)}<em>${i === 0 ? '' : ok ? (curSkin(c.id) === i && sel ? '✓' : cup ? '🏆' : '') : `<i class="coin"></i> ${k.price}`}</em></button>`;
+    const name = cup ? cupSkinName(i - CUP_SKIN0) : t('sk_' + k.key), gold = i === GOLD_SKIN;
+    const tag = i === 0 ? '' : ok ? (curSkin(c.id) === i && sel ? '✓' : cup ? '🏆' : gold ? '★10' : '') : gold ? '🔒 ★10' : `<i class="coin"></i> ${k.price}`;
+    return `<button data-s="${i}" class="${on ? 'on' : ''} ${gold ? 'gold' : ''}"><span class="sw" style="background:linear-gradient(135deg, ${hex(k.top)} 50%, ${hex(k.glow)} 50%)"></span>${esc(name)}<em>${tag}</em></button>`;
   }).join('');
   // knappen
   let act;
   const sk = H ? heroSkin(H, heroView.skin) : null;
   if (!own) act = c.boss ? `<p class="fine">🔒 ${t('chBoss', { b: RIVAL_NAMES[c.boss] })}</p>` : `<button class="btn ${save.coins >= c.price ? 'go' : 'ghost'}" id="hBuy"><i class="coin"></i> ${c.price.toLocaleString()}</button>`
     + (save.coins < c.price ? `<p class="fine hmiss">${t('needCoins', { c: (c.price - save.coins).toLocaleString() })} · <a href="#" id="hGet">${t('getCoins')}</a></p>` : '');
+  else if (H && heroView.skin === GOLD_SKIN && !skinOwned(c.id, GOLD_SKIN)) act = `<p class="fine">🔒 ${t('hNeed10', { h: CHAR_NAMES[c.id] })}</p>`;
   else if (H && !skinOwned(c.id, heroView.skin)) act = `<button class="btn ${save.coins >= sk.price ? 'go' : 'ghost'}" id="hSkinBuy">${esc(t('sk_' + sk.key))} · <i class="coin"></i> ${sk.price.toLocaleString()}</button>`;
   else if (sel && curSkin(c.id) === heroView.skin) act = `<b class="tag g">✓ ${t('chosen')}</b>`;
   else act = `<button class="btn go" id="hSel">${t('choose')}</button>`;
@@ -578,7 +587,7 @@ function cupOver(c, won, streak) {
     if (!save.cupSkins.includes(isl)) { save.cupSkins.push(isl); prize = t('cupWonD', { d: cupSkinName(isl) }); design = true; save.cup.got = 'design'; }
     else { coins += CUP_COINS; prize = t('cupWonC', { c: CUP_COINS.toLocaleString() }); save.cup.got = 'coins'; }
   } else if (won) st8('cup_runda' + (res.round + 1));
-  const got = addCoins(coins), lv = addXp(xp);
+  const got = addCoins(coins), lv = addXp(xp), hg = heroGain(xp);
   persist();
   sfx(won ? 'win' : 'lose');
   const left = CUP_TRIES - save.cup.tries;
@@ -591,7 +600,7 @@ function cupOver(c, won, streak) {
     <p class="res-cup">🏆 ${esc(t('cupT'))} · ${esc(t('cupR' + res.round))}</p>
     <p><b>${sc[0]} – ${sc[1]}</b> ${t('vs')} ${esc(RIVAL_NAMES[r.id])}</p>
     <p class="res-gain"><i class="coin fly"></i> +<b id="rCoins">0</b> · ★ +<b id="rXp">0</b> xp${doubleCoins() ? ' · ×2' : ''}</p>
-    ${prize ? `<div class="card hl"><span class="ic">🏆</span><span class="tx"><b>${esc(prize)}</b></span></div>` : ''}
+    ${hg}${prize ? `<div class="card hl"><span class="ic">🏆</span><span class="tx"><b>${esc(prize)}</b></span></div>` : ''}
     ${lv ? `<div class="card hl"><span class="ic">★</span><span class="tx"><b>${esc(t('lvUp', { n: save.plv }))}</b></span></div>` : ''}
     ${!won ? `<p class="fine">${res.retry ? t('cupRetryD') : t('cupNew')}</p>` : ''}
     <div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap"><button class="btn ghost" id="rMenu">${t('menu')}</button>${act}</div>`, (b) => {
@@ -617,7 +626,7 @@ function masterOver(c, won, streak) {
     if (gold.edge >= 0) st8('mastare_o' + (gold.edge + 1));
   } else coins = Math.round(r.coins * 0.2);
   coins += M.stats.perfect * 4;
-  const got = addCoins(coins), lv = addXp(xp);
+  const got = addCoins(coins), lv = addXp(xp), hg = heroGain(xp);
   persist();
   sfx(won ? 'win' : 'lose');
   const cards = [];
@@ -629,7 +638,7 @@ function masterOver(c, won, streak) {
     <p class="res-cup">👑 ${esc(t('mMode'))} · ${ISLE_ICON[r.island]} ${esc(t('isl_' + ISLANDS[r.island].id))}</p>
     <p><b>${sc[0]} – ${sc[1]}</b> ${t('vs')} ${esc(RIVAL_NAMES[r.id])}</p>
     <p class="res-gain"><i class="coin fly"></i> +<b id="rCoins">0</b> · ★ +<b id="rXp">0</b> xp${doubleCoins() ? ' · ×2' : ''}</p>
-    ${cards.map(([i, s]) => `<div class="card hl"><span class="ic">${i}</span><span class="tx"><b>${esc(s)}</b></span></div>`).join('')}
+    ${hg}${cards.map(([i, s]) => `<div class="card hl"><span class="ic">${i}</span><span class="tx"><b>${esc(s)}</b></span></div>`).join('')}
     ${!won ? `<p class="fine">${t('loseTip' + (1 + (save.matches % 3)))}</p>` : ''}
     <div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap"><button class="btn ghost" id="rMenu">${t('menu')}</button>
     ${won ? `<button class="btn go" id="mMap">🗺️ ${t('mMode')}</button>` : `<button class="btn go" id="rAgain">${t('again')}</button>`}</div>`, (b) => {
@@ -716,7 +725,7 @@ function playRival(r, quick = false, x = {}) {
   hudFor(CHAR_NAMES[curChar().id], RIVAL_NAMES[r.id], t('firstToShort', { n: r.to }));
   $('#oppPower').hidden = !r.special;
   playMusic(r.boss || x.cup === 2 || x.master ? 'boss' : 'match');
-  startMatch({ rival: r, racket: curRacket(), ups: save.ups, char: curChar(), skin: curSkin(), mode: quick ? 'quick' : x.cup != null ? 'cup' : x.master ? 'master' : 'career', tutorial: tut, island: cur.island ?? r.island, edge: goldEdges() > 0, on: onEvent });
+  startMatch({ rival: r, racket: curRacket(), ups: save.ups, char: curChar(), skin: curSkin(), mode: quick ? 'quick' : x.cup != null ? 'cup' : x.master ? 'master' : 'career', tutorial: tut, island: cur.island ?? r.island, edge: goldEdges() > 0, perks: matchPerks(), on: onEvent });
   setPowerIcons();
   if (save.matches === 0) st8('forsta_match');
 }
@@ -735,9 +744,25 @@ function playChallenge() {
   $('#oppPower').hidden = true;
   playMusic('match');
   st8('utmaning');
-  startMatch({ rival: null, racket: curRacket(), ups: save.ups, char: curChar(), skin: curSkin(), mode: 'challenge', island: isl, seed: daySeed(), on: onEvent });
+  startMatch({ rival: null, racket: curRacket(), ups: save.ups, char: curChar(), skin: curSkin(), mode: 'challenge', island: isl, seed: daySeed(), perks: matchPerks(), on: onEvent });
   setPowerIcons();
   hint(t('chalHint'));
+}
+// hjältenivåernas belöningar i matchen: jubel (3) och eget bollspår i designens glödfärg (5)
+function matchPerks() {
+  const c = curChar(); if (!c.hero) return null;
+  const p = heroPerks(c.id), col = heroSkin(HEROES[c.hero], curSkin()).glow;
+  return { cheer: p.cheer, trail: p.trail ? col : 0, col };
+}
+const perkText = (l) => (heroPerk(l) === 'coins' ? t('hPc', { n: l, c: levelCoins(l) }) : t('hP' + l));
+// xp till hjälten efter matchen → raden i resultatet (mätare + nya nivåer)
+function heroGain(xp) {
+  const c = curChar(); if (!c.hero) return '';
+  const ups = addHeroXp(c.id, xp), L = heroLevel(c.id);
+  if (ups.length) { st8('hjalte_niva'); st8('hjalte_niva:' + L.lvl); }
+  const pct = L.need ? Math.round((L.xp / L.need) * 100) : 100;
+  return `<div class="hres"><b>${esc(CHAR_NAMES[c.id])} · ${t('hLvl', { n: L.lvl })}</b><span class="bar"><i style="width:${pct}%"></i></span><small>+${xp} xp</small></div>`
+    + ups.map((l) => `<div class="card hl"><span class="ic">⬆️</span><span class="tx"><b>${esc(t('hUp', { h: CHAR_NAMES[c.id], n: l }))}</b><small>${esc(perkText(l))}</small></span></div>`).join('');
 }
 function setPowerIcons() {
   $('#powIcon').textContent = SP_ICON[curRacket().special];
@@ -870,7 +895,7 @@ function matchOver(won) {
     xp += 25;
   } else { coins = Math.round(r.coins * 0.25); st8('forlust'); }
   coins += M.stats.perfect * 4;
-  const got = addCoins(coins), lv = addXp(xp);
+  const got = addCoins(coins), lv = addXp(xp), hg = heroGain(xp);
   persist();
   sfx(won ? 'win' : 'lose');
   const starHtml = won ? `<div class="res-stars">${[1, 2, 3].map((k) => `<span class="${k <= stars ? 'pop' : 'off'}" style="animation-delay:${0.25 + k * 0.28}s">★</span>`).join('')}</div>` : '';
@@ -893,7 +918,7 @@ function matchOver(won) {
     <p><b>${sc[0]} – ${sc[1]}</b> ${t('vs')} ${esc(RIVAL_NAMES[r.id])}</p>
     <p class="res-gain"><i class="coin fly"></i> +<b id="rCoins">0</b> · ★ +<b id="rXp">0</b> xp${doubleCoins() ? ' · ×2' : ''}</p>
     <p class="fine">${t('resStats', { p: M.stats.perfect, l: M.stats.longest })} · ${t('resSpecials', { s: M.stats.specials + M.stats.ultras, u: M.stats.ultras })}</p>
-    ${unlocks.map(([i, s]) => `<div class="card hl"><span class="ic">${i}</span><span class="tx"><b>${esc(s)}</b></span></div>`).join('')}
+    ${hg}${unlocks.map(([i, s]) => `<div class="card hl"><span class="ic">${i}</span><span class="tx"><b>${esc(s)}</b></span></div>`).join('')}
     ${dbl ? `<div class="res-dbl"><span>✖️2 ${t('dblMore', { c: got.toLocaleString() })}</span><button class="btn buy tiny" id="rDbl">${t('dblBtn')}</button></div>` : ''}
     ${!won ? `<p class="fine">${t('loseTip' + (1 + (save.matches % 3)))}</p>` : ''}
     <div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap">
@@ -952,11 +977,11 @@ function chalOver(streak) {
   if (first) { c.day = today(); c.best = 0; c.tries = 0; missionEvent('challenge'); }
   c.tries++;
   const best = s > c.best; if (best) c.best = s;
-  const coins = addCoins(Math.min(300, 40 + s * 6));
+  const coins = addCoins(Math.min(300, 40 + s * 6)), hg = heroGain(15 + s * 2);
   persist();
   if (best) chalSave(today(), s);
   sfx('win');
-  modal(`<div class="big-ic">🎯</div><h2>${t('chalT')}</h2><p><b style="font-size:34px">${s}</b></p><p>${best ? t('chalNew') : t('chalBest', { s: c.best })}</p><p><i class="coin"></i> +${coins}</p>
+  modal(`<div class="big-ic">🎯</div><h2>${t('chalT')}</h2><p><b style="font-size:34px">${s}</b></p><p>${best ? t('chalNew') : t('chalBest', { s: c.best })}</p><p><i class="coin"></i> +${coins}</p>${hg}
     <div style="display:flex;gap:8px;justify-content:center"><button class="btn ghost" id="cMenu">${t('menu')}</button><button class="btn sea" id="cShare">${t('share')}</button><button class="btn go" id="cAgain">${t('again')}</button></div>`, (b) => {
     b.querySelector('#cMenu').addEventListener('click', () => { closeModal(); showMenu(); });
     b.querySelector('#cShare').addEventListener('click', () => { window.flerspel8?.dela({ id: APP_STORE_ID, text: t('chalShare', { s }) + (FR.code ? ' · ' + t('yourCode') + ': ' + FR.code : '') }); });
@@ -1066,7 +1091,7 @@ startNotify((data) => {
 startFriends({ name: () => save.name }).then(() => { mailbox().then(updateMenu); updateMenu(); }).catch(() => {});
 
 // testkrok för proven (Playwright)
-window.__aa = { save, M, playRival, openCup, playCup, cupDef, cupState, masterRival, openHeroes, RIVALS, showMenu, openShop, openLocker, openMap, openDaily, openMissions, openFriends, openSettings, openChallenge, openMore, guideFinish, matchOver, camera };
+window.__aa = { save, M, playRival, openCup, playCup, cupDef, cupState, masterRival, heroLevel, openHeroes, RIVALS, showMenu, openShop, openLocker, openMap, openDaily, openMissions, openFriends, openSettings, openChallenge, openMore, guideFinish, matchOver, camera };
 
 setTimeout(() => { $('#boot').classList.add('off'); setTimeout(() => $('#boot').remove(), 500); }, 350);
 showMenu();

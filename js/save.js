@@ -1,5 +1,5 @@
 // Sparningen (localStorage «aceatoll.save»). Allt i spelet som ska finnas kvar nästa gång.
-import { RIVALS, RACKETS, CHARS, PRODUCTS, DAILY, ISLANDS, CUP_SKIN0 } from './data.js';
+import { RIVALS, RACKETS, CHARS, PRODUCTS, DAILY, ISLANDS, CUP_SKIN0, GOLD_SKIN } from './data.js';
 
 const KEY = 'aceatoll.save';
 const DEF = () => ({
@@ -23,6 +23,7 @@ const DEF = () => ({
   cup: { week: '', round: 0, tries: 0, lost: false },   // Ö-cupen: veckan, nästa runda (0 kvart, 1 semi, 2 final, 3 vunnen), försök
   cupWins: 0, cupSkins: [],                             // pokaler och vunna cupdesigner (ö-index)
   gold: {},                                             // Mästarserien: rivalId → guldstjärna
+  hxp: {},                                              // hjältenivåer: hjälte → xp totalt
 });
 export let save = DEF();
 try {
@@ -30,7 +31,7 @@ try {
   if (raw && typeof raw === 'object') {
     const d = DEF();
     save = { ...d, ...raw };
-    for (const k of ['ups', 'daily', 'streak', 'missions', 'notis', 'guide', 'offer', 'challenge', 'skins', 'skin', 'cup', 'gold']) save[k] = { ...d[k], ...(raw[k] || {}) };
+    for (const k of ['ups', 'daily', 'streak', 'missions', 'notis', 'guide', 'offer', 'challenge', 'skins', 'skin', 'cup', 'gold', 'hxp']) save[k] = { ...d[k], ...(raw[k] || {}) };
     // 1.0 hade djurfigurer: köpta djur blir hjältarna med samma plats i listan
     const MAP = { otto: 'kai', kiki: 'lani', pingo: 'yuki', hops: 'jet' };
     save.chars = [...new Set(['kai', ...(save.chars || []).map((c) => MAP[c] || c)])];
@@ -73,8 +74,29 @@ export const racketOwned = (id) => save.rackets.includes(id) || !!save.kop.allt 
 export const charOwned = (c) => save.chars.includes(c.id) || (c.boss ? isBeaten(c.boss) || !!save.kop.allt : !!save.kop.allt);
 export const curRacket = () => RACKETS.find((r) => r.id === save.racket && racketOwned(r.id)) || RACKETS[0];
 export const curChar = () => CHARS.find((c) => c.id === save.char && charOwned(c)) || CHARS[0];
-export const skinOwned = (id, i) => i >= CUP_SKIN0 ? save.cupSkins.includes(i - CUP_SKIN0) : i === 0 || !!save.kop.allt || (save.skins[id] || []).includes(i);
+export const skinOwned = (id, i) => i === GOLD_SKIN ? heroLevel(id).lvl >= HMAX : i >= CUP_SKIN0 ? save.cupSkins.includes(i - CUP_SKIN0) : i === 0 || !!save.kop.allt || (save.skins[id] || []).includes(i);
 export const curSkin = (id = curChar().id) => { const i = save.skin[id] | 0; return skinOwned(id, i) ? i : 0; };
+
+// ---------- hjältenivåer 1–10 (rapporten 19 dec, s3): xp av att spela med hjälten ----------
+export const HMAX = 10;
+export const hNeed = (l) => 80 + (l - 1) * 40;          // xp från nivå l till l + 1 (2 160 totalt till nivå 10)
+export function heroLevel(id) {
+  let x = save.hxp[id] | 0, l = 1;
+  while (l < HMAX && x >= hNeed(l)) { x -= hNeed(l); l++; }
+  return { lvl: l, xp: x, need: l < HMAX ? hNeed(l) : 0 };
+}
+// belöningen på nivå l: jubel (3), bollspår (5), guldversion (10), annars mynt
+export const heroPerk = (l) => (l === 3 ? 'cheer' : l === 5 ? 'trail' : l === 10 ? 'gold' : 'coins');
+export const levelCoins = (l) => l * 100;
+// → nya nivåer (lista). Myntnivåerna betalas ut direkt.
+export function addHeroXp(id, n) {
+  const a = heroLevel(id).lvl;
+  save.hxp[id] = (save.hxp[id] | 0) + n;
+  const b = heroLevel(id).lvl, ups = [];
+  for (let l = a + 1; l <= b; l++) { ups.push(l); if (heroPerk(l) === 'coins') save.coins += levelCoins(l); }
+  persist(); return ups;
+}
+export function heroPerks(id) { const l = heroLevel(id).lvl; return { cheer: l >= 3, trail: l >= 5, gold: l >= HMAX }; }
 
 // ---------- köp ----------
 export { PRODUCTS };

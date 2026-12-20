@@ -137,11 +137,12 @@ export function setBall(p, show = true, alpha = 1) {
   ballShadow.position.set(p.x, 0.04, p.z);
   const s = Math.max(0.4, 1 - p.y * 0.12); ballShadow.scale.setScalar(s); ballShadow.material.opacity = 0.32 * s * alpha;
 }
-export function setTrail(on, col = 0xffffff) {
+// soft: hjältens eget färgade bollspår (nivå 5) – färg men inte specialslagets glöd och gnistor
+export function setTrail(on, col = 0xffffff, soft = false) {
   trailOn = on; trailCol = col;
-  const sp = on && col !== 0xffffff;   // specialslag: glöd, stora spår och gnistor
+  const sp = on && col !== 0xffffff && !soft;   // specialslag: glöd, stora spår och gnistor
   aura.visible = sp; if (sp) aura.material.color.set(col);
-  trail.forEach((t, i) => { t.material.color.set(col); t.material.opacity = sp ? 0.75 - i * 0.05 : 0.5; t.scale.setScalar(sp ? 2.2 : 1); if (!on) t.visible = false; });
+  trail.forEach((t, i) => { t.material.color.set(col); t.material.opacity = sp ? 0.75 - i * 0.05 : soft ? 0.7 - i * 0.05 : 0.5; t.scale.setScalar(sp ? 2.2 : soft ? 1.5 : 1); if (!on) t.visible = false; });
 }
 // bollens utseende under ett specialslag: fire|bolt|wind|wave|ice|rock|ghost|star|rainbow|ink|null
 export function ballStyle(fx, col = 0xffffff) {

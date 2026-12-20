@@ -387,6 +387,12 @@ export function animCritter(o, st) {
       if (c) { u.rig.position.y = Math.abs(Math.sin(t * 10)) * 0.4; u.armL.rotation.z = -2.4 + w * 0.5; u.armR.rotation.x = -2.6; }
     }
   } else if (u.sp) u.body.rotation.x = 0;
+  // hjältenivå 3: jubel efter vunnen poäng – ett snurrhopp med båda armarna upp
+  if (st.flair > 0 && st.swing < 0) {
+    const k = 1 - st.flair;
+    u.rig.rotation.y = k * Math.PI * 2; u.rig.position.y += Math.sin(Math.PI * k) * 0.55;
+    u.armL.rotation.x = -2.9; u.armL.rotation.z = -0.4; u.armR.rotation.x = -2.9; u.armR.rotation.z = 0.4; u.fl = true;
+  } else if (u.fl) { u.rig.rotation.y = 0; u.fl = false; }
 }
 
 // ---------- miljön ----------

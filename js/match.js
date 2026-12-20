@@ -21,7 +21,8 @@ const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const gauss = (r) => (r() + r() + r() - 1.5) / 1.5;
 
 // ---------- start ----------
-// o: { rival (data), racket (data), ups, char (CHARS-post), skin, mode: 'career'|'quick'|'challenge', tutorial, seed, island, on(ev, data) }
+// o: { rival (data), racket (data), ups, char (CHARS-post), skin, mode: 'career'|'quick'|'challenge'|'cup'|'master', tutorial, seed, island,
+//      edge (guldkant), perks: { cheer, trail (färg), col } (hjältenivåer), on(ev, data) }
 export function startMatch(o) {
   opts = o;
   const isl = o.island ?? o.rival?.island ?? 0;
@@ -217,7 +218,8 @@ function strike(who, shot) {
   const rec = M.players[1 - who];
   clearPatches(); M.decoys = []; setDecoys([]);
   M.fx = D; M.fxKey = sp || ul;
-  setTrail(!!D || type === 'smash', D ? D.col : 0xffffff);
+  const myTrail = isMe && !D && opts.perks?.trail;   // hjältenivå 5: eget färgat bollspår
+  setTrail(!!D || type === 'smash' || !!myTrail, D ? D.col : myTrail || 0xffffff, !D && !!myTrail);
   ballStyle(D ? D.fx : null, D ? D.col : 0xffffff);
   if (D) {
     burst(from, D.col, ul ? 34 : 18, ul ? 6 : 4, ul ? 0.12 : 0.09);
@@ -337,6 +339,10 @@ function point(winner, why) {
   M.stats.longest = Math.max(M.stats.longest, M.rallyHits);
   if (winner === 0) { M.stats.points++; if (why === 'ace') M.stats.aces++; if (why === 'out' || why === 'net') M.stats.oppErrors++; }
   M.players[winner].cheer = 1.2; M.players[1 - winner].sad = 1.2;
+  if (winner === 0 && opts.perks?.cheer) {                 // hjältenivå 3: jubel med snurrhopp och gnistor i hjältens färg
+    const P = M.players[0]; P.flair = 1;
+    burst(tmp2.set(P.x, 2.2, P.z), opts.perks.col || 0xffd040, 22, 4, 0.1); sfx('star');
+  }
   cheer(winner === 0 ? 1 : 0.4);
   sfx(winner === 0 ? 'point_win' : 'point_lose');
   setState('point');
@@ -495,11 +501,11 @@ export function tickMatch(rdt) {
   const age = M.t - b.born, ph = b.live && b.phantom && age > b.phantom[0] && age < b.phantom[1];
   setBall(b.p, true, ph ? (Math.sin(M.t * 40) > 0.85 ? 0.25 : 0) : 1);
   for (const P of M.players) {
-    if (dt > 0) { if (P.swing >= 0) { P.swing += dt / 0.3; if (P.swing >= 1) P.swing = -1; } P.cheer = Math.max(0, P.cheer - dt); P.sad = Math.max(0, P.sad - dt); }
+    if (dt > 0) { if (P.swing >= 0) { P.swing += dt / 0.3; if (P.swing >= 1) P.swing = -1; } P.cheer = Math.max(0, P.cheer - dt); P.sad = Math.max(0, P.sad - dt); if (P.flair > 0) P.flair = Math.max(0, P.flair - dt / 0.9); }
     P.obj.position.set(P.x, 0, P.z);
     const srv = M.state === 'serve' && M.players[M.server] === P && M.tossT >= 0 ? (M.t - M.tossT) / (6 / G) : -1;
     const turn = M.state === 'rally' && P.runV > 0 ? clamp((P.vx || 0) * -P.side / P.speed, -1, 1) * 0.9 : 0;
-    animCritter(P.obj, { t: M.t + P.side, run: P.runV / P.speed, swing: P.swing, side: P.swingSide * P.side, cheer: P.cheer > 0 && M.state !== 'rally', sad: P.sad > 0 && M.state !== 'rally', toss: srv, over: !!P.over, reach: P.reach || 0, turn, stun: P.stun });
+    animCritter(P.obj, { t: M.t + P.side, run: P.runV / P.speed, swing: P.swing, side: P.swingSide * P.side, cheer: P.cheer > 0 && M.state !== 'rally', sad: P.sad > 0 && M.state !== 'rally', toss: srv, over: !!P.over, reach: P.reach || 0, turn, stun: P.stun, flair: M.state !== 'rally' ? P.flair || 0 : 0 });
   }
 }
 function simStep(dt) {

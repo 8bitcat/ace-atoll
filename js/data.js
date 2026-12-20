@@ -163,8 +163,12 @@ export const CUP_SKINS = [
   { top: 0x3a3a7a, pants: 0x1a1a3a, acc: 0xffe040, glow: 0xc0a0ff, shoe: 0xffe040 },
 ];
 export const CUP_SKIN0 = 4;
-// hjältens design nr i: 0–2 i HEROES, 4–7 Ö-cupens
+// hjältenivå 10: guldversionen (index 3) – vit och guld med lysande gulddelar
+export const GOLD_SKIN = 3;
+const GOLD = { top: 0xfff4d8, pants: 0xc89020, acc: 0xffd040, glow: 0xffc020, shoe: 0xffd040 };
+// hjältens design nr i: 0–2 i HEROES, 3 guldversionen (nivå 10), 4–7 Ö-cupens
 export function heroSkin(H, i) {
+  if (i === GOLD_SKIN) return { ...H.skins[0], ...GOLD, key: 'champ' };
   if (i >= CUP_SKIN0 && CUP_SKINS[i - CUP_SKIN0]) return { ...H.skins[0], ...CUP_SKINS[i - CUP_SKIN0], key: 'cup' };
   return H.skins[i] || H.skins[0];
 }

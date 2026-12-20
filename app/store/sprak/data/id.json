@@ -24,5 +24,17 @@
    "Koin Ganda",
    "Semua koin dari pertandingan ×2, selamanya"
   ]
+ },
+ "gc": {
+  "aceatoll.lb.dailychallenge": [
+   "Tantangan Harian",
+   " poin",
+   " poin"
+  ],
+  "aceatoll.lb.islandcup": [
+   "Trofi Piala Pulau",
+   " trofi",
+   " trofi"
+  ]
  }
 }

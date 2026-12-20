@@ -406,4 +406,6 @@ export default {
   dblPick: "Spill",
   dblTry: "Ikke din ennå – prøv den som partner!",
   dblLock: "Vinn din første kamp for å låse opp double.",
+  gcBoard: "Toppliste",
+  gcLogin: "Logg inn i Game Center under Innstillinger på iPhonen.",
 };

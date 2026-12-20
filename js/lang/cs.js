@@ -406,4 +406,6 @@ export default {
   dblPick: "Hrát",
   dblTry: "Ještě není tvůj – vyzkoušej ho jako partnera!",
   dblLock: "Vyhraj první zápas a odemkni čtyřhru.",
+  gcBoard: "Žebříček",
+  gcLogin: "Přihlas se do Game Center v Nastavení iPhonu.",
 };

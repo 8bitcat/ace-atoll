@@ -406,4 +406,6 @@ export default {
   dblPick: "Oyna",
   dblTry: "Henüz senin değil – partner olarak dene!",
   dblLock: "Çiftleri açmak için ilk maçını kazan.",
+  gcBoard: "Liderlik tablosu",
+  gcLogin: "iPhone Ayarlar'dan Game Center'a giriş yap.",
 };

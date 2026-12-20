@@ -24,5 +24,17 @@
    "Dubbele munten",
    "Alle munten uit wedstrijden ×2, voorgoed"
   ]
+ },
+ "gc": {
+  "aceatoll.lb.dailychallenge": [
+   "Dagelijkse uitdaging",
+   " punten",
+   " punt"
+  ],
+  "aceatoll.lb.islandcup": [
+   "Eilandbeker-trofeeën",
+   " trofeeën",
+   " trofee"
+  ]
  }
 }

@@ -24,5 +24,17 @@
    "Doppelte Münzen",
    "Alle Münzen aus Matches ×2, für immer"
   ]
+ },
+ "gc": {
+  "aceatoll.lb.dailychallenge": [
+   "Tägliche Challenge",
+   " Punkte",
+   " Punkt"
+  ],
+  "aceatoll.lb.islandcup": [
+   "Insel-Cup-Pokale",
+   " Pokale",
+   " Pokal"
+  ]
  }
 }

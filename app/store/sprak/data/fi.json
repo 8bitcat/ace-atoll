@@ -24,5 +24,17 @@
    "Tuplakolikot",
    "Kaikki ottelujen kolikot ×2 ikuisesti"
   ]
+ },
+ "gc": {
+  "aceatoll.lb.dailychallenge": [
+   "Päivän haaste",
+   " pistettä",
+   " piste"
+  ],
+  "aceatoll.lb.islandcup": [
+   "Saaricupin pokaalit",
+   " pokaalia",
+   " pokaali"
+  ]
  }
 }

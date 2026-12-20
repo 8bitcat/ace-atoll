@@ -406,4 +406,6 @@ export default {
   dblPick: "Spelen",
   dblTry: "Nog niet van jou – probeer hem als partner!",
   dblLock: "Win je eerste wedstrijd om dubbel te ontgrendelen.",
+  gcBoard: "Ranglijst",
+  gcLogin: "Log in bij Game Center via Instellingen op je iPhone.",
 };

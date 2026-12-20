@@ -406,4 +406,6 @@ export default {
   dblPick: "Pelaa",
   dblTry: "Ei vielä sinun – kokeile parina!",
   dblLock: "Voita ensimmäinen ottelusi avataksesi nelinpelin.",
+  gcBoard: "Tulostaulu",
+  gcLogin: "Kirjaudu Game Centeriin iPhonen Asetuksissa.",
 };

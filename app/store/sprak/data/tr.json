@@ -24,5 +24,17 @@
    "Çift Altın",
    "Maçlardan gelen tüm altın ×2, sonsuza dek"
   ]
+ },
+ "gc": {
+  "aceatoll.lb.dailychallenge": [
+   "Günün Mücadelesi",
+   " puan",
+   " puan"
+  ],
+  "aceatoll.lb.islandcup": [
+   "Ada Kupası Kupaları",
+   " kupa",
+   " kupa"
+  ]
  }
 }

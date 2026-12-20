@@ -24,5 +24,17 @@
    "Podwójne monety",
    "Wszystkie monety z meczów ×2 na zawsze"
   ]
+ },
+ "gc": {
+  "aceatoll.lb.dailychallenge": [
+   "Wyzwanie dnia",
+   " pkt",
+   " pkt"
+  ],
+  "aceatoll.lb.islandcup": [
+   "Trofea Pucharu Wysp",
+   " trofeów",
+   " trofeum"
+  ]
  }
 }

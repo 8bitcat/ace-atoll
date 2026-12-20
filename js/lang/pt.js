@@ -406,4 +406,6 @@ export default {
   dblPick: "Jogar",
   dblTry: "Ainda não é seu – teste como parceiro!",
   dblLock: "Vença sua primeira partida para liberar as duplas.",
+  gcBoard: "Classificação",
+  gcLogin: "Entre no Game Center nos Ajustes do seu iPhone.",
 };

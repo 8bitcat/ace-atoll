@@ -24,5 +24,17 @@
    "Doble mynter",
    "Alle mynter fra kamper ×2, for alltid"
   ]
+ },
+ "gc": {
+  "aceatoll.lb.dailychallenge": [
+   "Dagens utfordring",
+   " poeng",
+   " poeng"
+  ],
+  "aceatoll.lb.islandcup": [
+   "Øy-cup-pokaler",
+   " pokaler",
+   " pokal"
+  ]
  }
 }

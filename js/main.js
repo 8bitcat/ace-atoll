@@ -533,8 +533,9 @@ async function openChallenge() {
   sheet(t('chalT'), `<p style="text-align:center">${t('chalD')}</p>
     <div class="card hl"><span class="ic">🎯</span><span class="tx"><b>${played ? t('chalBest', { s: c.best }) : t('chalNone')}</b><small>${t('chalRules')}</small></span></div>
     <h3>${t('chalFriends')}</h3><div id="chalList"><p class="fine">…</p></div>
-    <div style="text-align:center;margin-top:12px"><button class="btn go big" id="chalGo">${t('play')}</button></div>`, (b) => {
+    <div style="text-align:center;margin-top:12px;display:flex;gap:8px;justify-content:center;flex-wrap:wrap">${gcBtn('chalGc')}<button class="btn go big" id="chalGo">${t('play')}</button></div>`, (b) => {
     b.querySelector('#chalGo').addEventListener('click', () => { sfx('click'); $('#sheet').hidden = true; playChallenge(); });
+    b.querySelector('#chalGc')?.addEventListener('click', () => { sfx('click'); gcShow('utmaning'); });
   });
   const j = await chalFetch(today());
   const el = $('#chalList'); if (!el) return;
@@ -576,8 +577,9 @@ function openCup() {
   else go = `<div class="cupgo"><button class="btn go" id="cupGo">▶ ${t('cupR' + at)}</button></div>`;
   sheet('🏆 ' + t('cupT'), `<p class="cuphead">${t('cupWeek', { w: def.wk.w, i: ISLE_ICON[def.island] + ' ' + t('isl_' + ISLANDS[def.island].id) })}</p>
     <div class="card hl cupprize"><span class="ic">🏆</span><span class="tx"><b>${esc(prize)}</b><small>${t('cupD')}</small></span></div>
-    ${tree}${go}<p class="fine">${t('cupTries', { n: CUP_TRIES })} · ${t('cupDays', { d: st.days })}${save.cupWins ? ' · ' + t('cupTrophies', { n: save.cupWins }) : ''}</p>`, (b) => {
+    ${tree}${go}<p class="fine">${t('cupTries', { n: CUP_TRIES })} · ${t('cupDays', { d: st.days })}${save.cupWins ? ' · ' + t('cupTrophies', { n: save.cupWins }) : ''}</p>${gcOk() ? `<div style="text-align:center">${gcBtn('cupGc')}</div>` : ''}`, (b) => {
     b.querySelector('#cupGo')?.addEventListener('click', () => { sfx('click'); playCup(); });
+    b.querySelector('#cupGc')?.addEventListener('click', () => { sfx('click'); gcShow('cup'); });
   });
 }
 function playCup() {
@@ -810,6 +812,7 @@ function openSettings() {
       <button class="tog" id="sLang">🌐 ${t('language')}<i>${LANG_NAMES[LANG]}</i></button>
       <button class="tog" id="sGuide">❓ ${t('gOpen')}<i>▶</i></button>
       <button class="tog" id="sMore">🎮 ${t('moreGames')}<i>▶</i></button>
+      ${gcOk() ? `<button class="tog" id="sGc">🏆 Game Center<i>▶</i></button>` : ''}
       <button class="tog" id="sRate">⭐ ${t('rateUs')}<i>▶</i></button>
       <button class="tog" id="sRestore">↺ ${t('restore')}<i>▶</i></button>
       <button class="tog" id="sPriv">🔒 ${t('privacy')}<i>▶</i></button>
@@ -825,6 +828,7 @@ function openSettings() {
     b.querySelector('#sLang').addEventListener('click', () => { sfx('click'); openLang(); });
     b.querySelector('#sGuide').addEventListener('click', () => { sfx('click'); save.guide = { done: false, step: 0 }; persist(); $('#sheet').hidden = true; guideResume(); });
     b.querySelector('#sMore').addEventListener('click', () => { sfx('click'); openMore(); });
+    b.querySelector('#sGc')?.addEventListener('click', () => { sfx('click'); gcShow('installningar'); });
     b.querySelector('#sRate').addEventListener('click', () => { sfx('click'); openUrl(`https://apps.apple.com/app/id${APP_STORE_ID}?action=write-review`); });
     b.querySelector('#sRestore').addEventListener('click', async () => { sfx('click'); const n = await restore(); toast(typeof n === 'number' ? t('restored', { n }) : n === 'web' ? t('shopWeb') : t('buyErr')); });
     b.querySelector('#sPriv').addEventListener('click', () => { sfx('click'); openUrl('https://8bitcat.github.io/ace-atoll/privacy.html'); });
@@ -836,6 +840,13 @@ function openLang() {
   });
 }
 function openUrl(u) { try { window.open(u, '_blank'); } catch { location.href = u; } }
+// Game Center (s9, 1.1): topplistorna Dagens utmaning och Ö-cupen. Knapparna syns bara i appen med pluginet (js/gamecenter.js).
+const gcOk = () => { try { return !!window.AAGC?.available(); } catch { return false; } };
+const gcBtn = (id) => gcOk() ? `<button class="btn ghost" id="${id}">🏆 ${t('gcBoard')}</button>` : '';
+function gcShow(kalla) {
+  st8('gc_' + kalla);
+  window.AAGC?.show().then((r) => { if (r && r.ok === false && r.inloggad === false) toast(t('gcLogin')); });
+}
 
 // ---------- fler spel från 8bitcat ----------
 const RESERV = [

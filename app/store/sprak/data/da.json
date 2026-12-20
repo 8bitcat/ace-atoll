@@ -24,5 +24,17 @@
    "Dobbelte mønter",
    "Alle mønter fra kampe ×2, for altid"
   ]
+ },
+ "gc": {
+  "aceatoll.lb.dailychallenge": [
+   "Dagens udfordring",
+   " point",
+   " point"
+  ],
+  "aceatoll.lb.islandcup": [
+   "Ø-pokaler",
+   " pokaler",
+   " pokal"
+  ]
  }
 }

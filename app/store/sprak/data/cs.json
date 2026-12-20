@@ -24,5 +24,17 @@
    "Dvojité mince",
    "Všechny mince ze zápasů ×2 navždy"
   ]
+ },
+ "gc": {
+  "aceatoll.lb.dailychallenge": [
+   "Denní výzva",
+   " bodů",
+   " bod"
+  ],
+  "aceatoll.lb.islandcup": [
+   "Poháry z Ostrovního poháru",
+   " pohárů",
+   " pohár"
+  ]
  }
 }

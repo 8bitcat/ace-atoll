@@ -406,4 +406,6 @@ export default {
   dblPick: "Main",
   dblTry: "Belum milikmu – coba sebagai partner!",
   dblLock: "Menangkan pertandingan pertamamu untuk membuka ganda.",
+  gcBoard: "Papan peringkat",
+  gcLogin: "Masuk ke Game Center di Pengaturan iPhone kamu.",
 };

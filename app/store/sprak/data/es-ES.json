@@ -24,5 +24,17 @@
    "Monedas dobles",
    "Todas las monedas de partidos ×2, siempre"
   ]
+ },
+ "gc": {
+  "aceatoll.lb.dailychallenge": [
+   "Reto diario",
+   " puntos",
+   " punto"
+  ],
+  "aceatoll.lb.islandcup": [
+   "Trofeos de la Copa Isla",
+   " trofeos",
+   " trofeo"
+  ]
  }
 }

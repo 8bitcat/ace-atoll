@@ -213,6 +213,8 @@ export const EN = {
   dblPick: "Play",
   dblTry: "Not yours yet – try it as a partner!",
   dblLock: "Win your first match to unlock doubles.",
+  gcBoard: "Leaderboard",
+  gcLogin: "Sign in to Game Center in your iPhone Settings.",
 };
 
 export const SV = {
@@ -424,6 +426,8 @@ export const SV = {
   dblPick: "Spela",
   dblTry: "Inte din än – prova den som partner!",
   dblLock: "Vinn din första match för att låsa upp dubbel.",
+  gcBoard: "Topplista",
+  gcLogin: "Logga in i Game Center under Inställningar på din iPhone.",
 };
 
 const D = { en: EN, sv: SV, da, de, es, fi, fr, it, nb, nl, pl, pt, cs, tr, id };

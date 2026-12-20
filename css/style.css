@@ -331,3 +331,9 @@ input.code { font: inherit; font-size: 20px; font-weight: 700; letter-spacing: 3
 .wx .pw { letter-spacing: -2px; color: #ffe58a; }
 .wx.pop { animation: wxpop .5s ease-out; }
 @keyframes wxpop { 0% { transform: scale(1.35); } 100% { transform: scale(1); } }
+/* träningsplanen (rapporten 19 dec, s7) */
+button.card { width: 100%; border: 0; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+.card.trc { margin: 0 0 10px; background: linear-gradient(160deg, rgba(255,208,64,.22) 0 50%, rgba(255,208,64,.12) 50%); }
+.card.trc .ic { font-size: 26px; }
+.card .trs { color: var(--sun); font-size: 16px; white-space: nowrap; }
+.card.trd .stars span { color: var(--sun); font-size: 18px; } .card.trd .stars span.off { opacity: .25; }

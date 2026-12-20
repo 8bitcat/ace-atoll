@@ -32,7 +32,7 @@ export function startMatch(o) {
   const r = rnd(o.seed || (Date.now() & 0xffffff));
   // vädret (rapporten 19 dec, s6): vind på Stormtoppen (byter för varje poäng), regn på Korallrevet i varannan match
   // som gör studsen lägre. Inte i guiden eller dagens utmaning.
-  const calm = o.tutorial || o.mode === 'challenge';
+  const calm = o.tutorial || o.mode === 'challenge' || o.mode === 'drill';
   const wx = { wind: !calm && isl === 3, rain: !calm && isl === 2 && r() < 0.5 };
   const s0 = SURF[ISLANDS[isl].surface], surf = wx.rain ? { e: s0.e * 0.8, f: s0.f * 0.96 } : s0;
   const ch = o.char || {};
@@ -40,18 +40,19 @@ export function startMatch(o) {
   const pow = (o.racket.pow || 1) + (o.ups.power || 0) * 0.5 + ((ch.pow || 3) - 3) * 0.6;
   Object.assign(M, {
     on: true, wx, wind: 0, mode: o.mode, tut: !!o.tutorial, r, surf, t: 0, pause: false,
-    score: [0, 0], to: o.mode === 'challenge' ? 99 : (o.rival?.to || 5), server: 0, serveSide: 1, faults: 0,
+    score: [0, 0], to: o.mode === 'challenge' || o.mode === 'drill' ? 99 : (o.rival?.to || 5), server: 0, serveSide: 1, faults: 0,
     state: 'pre', stateT: 0, hits: 0, rallyHits: 0, lastHitter: -1, bounces: 0, netHit: false, serveBall: false,
     ball: { p: new THREE.Vector3(0, 1, L), v: new THREE.Vector3(), g: G, ax: 0, flip: 0, e: surf.e, f: surf.f, live: false, special: null, born: 0 },
     pred: null, power: [0, 0], armed: null, ctl, pow, fx: null, fxKey: null, cine: null, camArc: null, finale: null, mp: false, hs: 0, decoys: [], ultraKey: ch.ultra || 'inferno',
     stats: { perfect: 0, aces: 0, specials: 0, ultras: 0, counters: 0, drops: 0, lobs: 0, points: 0, longest: 0, oppErrors: 0 },
-    players: [], swipe: null, queued: null, hint: '', chal: o.mode === 'challenge' ? { balls: 0, max: 20, score: 0, targets: [], seed: o.seed } : null,
+    players: [], swipe: null, queued: null, hint: '', chal: o.mode === 'challenge' ? { balls: 0, max: 20, score: 0, targets: [], seed: o.seed }
+      : o.mode === 'drill' ? { balls: 0, max: o.drill === 'serve' ? 10 : 8, score: 0, targets: [], seed: o.seed || 1, drill: o.drill } : null,
   });
   // figurerna
   const me = makeFigure(ch.hero || ch.sp ? ch : { hero: 'kai' }, o.racket, o.skin || 0);
   me.rotation.y = Math.PI; me.scale.setScalar(ch.sp ? 1.45 : 1.3); scene.add(me);   // större figurer syns bättre på telefonen
   if (o.edge) addGoldEdge(me);                                                        // Mästarseriens guldkant
-  const rivDef = o.mode === 'challenge' ? { sp: 'turtle' } : o.rival;
+  const rivDef = o.mode === 'challenge' ? { sp: 'turtle' } : o.mode === 'drill' ? { sp: 'otter', gear: ['cap'], gc: 0xff5a4a } : o.rival;
   const rivRacket = o.rival?.racketDef || { col: o.rival?.tint || o.rival?.gc || 0x888888, str: 0xffffff };
   const op = makeFigure(rivDef, rivRacket, o.rival?.skin || 0);       // vänmatchen: vännens hjälte med design och racket
   op.scale.setScalar(o.rival?.boss ? 1.8 : o.rival?.hero ? 1.35 : 1.45); scene.add(op);
@@ -60,7 +61,9 @@ export function startMatch(o) {
   M.players[0].speed = 6.6 + (o.ups.speed || 0) * 0.3 + ((ch.spd || 3) - 3) * 0.45;
   if (o.rival) M.players[1].speed = 5.6 + o.rival.spd * 4.2;
   if (M.tut) M.players[1].speed = 4.2;
-  if (M.chal) { M.players[1].z = -L - 0.6; M.players[1].x = 0; makeTargets(); }
+  if (M.chal && !M.chal.drill) { M.players[1].z = -L - 0.6; M.players[1].x = 0; makeTargets(); }
+  // träningsplanen (s7): tränaren står vid nätet (lobb) eller långt bak (stoppboll); serven tar emot som vanligt
+  if (M.chal?.drill) { const op = M.players[1]; op.x = op.tx = 0; op.z = op.tz = M.chal.drill === 'lob' ? -2.4 : -L - 1.6; drillZone(); }
   // tajmingringen på marken
   ringMat = new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.85, depthWrite: false });
   ring = new THREE.Mesh(new THREE.RingGeometry(0.85, 1, 20), ringMat); ring.rotation.x = -Math.PI / 2; ring.visible = false; scene.add(ring);
@@ -100,6 +103,40 @@ function makeTargets() {
     g.add(o1, o2); g.position.set(x, 0, z); scene.add(g);
     M.chal.targets.push({ x, z, r: rr, mesh: g });
   }
+}
+
+// ---------- träningsplanen (rapporten 19 dec, s7): målzonen som lyser på banan ----------
+// serve: rätt serveruta · lob: bakre zonen bakom tränaren · drop: zonen närmast nätet
+const DROP_Z = 3.2, LOB_Z = L - 4.2;
+function drillZone() {
+  for (const t of M.chal.targets) scene.remove(t.mesh);
+  M.chal.targets = [];
+  const d = M.chal.drill;
+  let x0 = -W, x1 = W, z0, z1;
+  if (d === 'serve') { const bx = -M.serveSide; x0 = bx > 0 ? 0 : -W; x1 = bx > 0 ? W : 0; z0 = -SL; z1 = -0.05; }
+  else if (d === 'lob') { z0 = -L; z1 = -LOB_Z; }
+  else { z0 = -DROP_Z; z1 = -0.3; }
+  const w = x1 - x0, h = z1 - z0, g = new THREE.Group();
+  const fill = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ color: 0xffd040, transparent: true, opacity: 0.32, depthWrite: false }));
+  fill.rotation.x = -Math.PI / 2; fill.position.y = 0.05; g.add(fill);
+  const edge = new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.PlaneGeometry(w, h)), new THREE.LineBasicMaterial({ color: 0xffe58a }));
+  edge.rotation.x = -Math.PI / 2; edge.position.y = 0.07; g.add(edge);
+  g.position.set((x0 + x1) / 2, 0, (z0 + z1) / 2); scene.add(g);
+  M.chal.targets.push({ mesh: g, x0, x1, z0, z1 });
+}
+function drillNext() {
+  if (M.chal.drill === 'serve') { M.chal.balls++; beginServe(); drillZone(); emit('chal'); }
+  else feed();
+}
+// bollens första studs efter spelarens slag: träff = i zonen, utan nät, med rätt slag
+function drillScore() {
+  const b = M.ball, z = M.chal.targets[0], d = M.chal.drill;
+  const inZone = !!z && !M.netHit && b.p.x >= z.x0 - 0.06 && b.p.x <= z.x1 + 0.06 && b.p.z >= z.z0 - 0.06 && b.p.z <= z.z1 + 0.06;
+  const rightType = d === 'serve' || M.chal.lastType === d;
+  const ok = inZone && rightType;
+  if (ok) { M.chal.score++; burst(b.p, 0xffd040, 16, 3); sfx('target_bull'); cheer(0.6); }
+  emit('chalhit', { pts: ok ? 1 : 0, drill: d, why: inZone && !rightType ? 'type' : '' });
+  M.ball.live = false; setState('point'); M.stateT = 0.6;
 }
 
 // ---------- slaget: hastighet mot en punkt ----------
@@ -179,6 +216,7 @@ function strike(who, shot) {
   if (type === 'drive' && from.y > 1.55 && shot.power > 0.3) type = 'smash';
   const sp = shot.special || null, ul = shot.ultra || null, D = fxOf(sp, ul);
   if (D && type === 'drop') type = 'drive';     // ett specialslag blir aldrig en stoppboll
+  if (isMe && M.chal) M.chal.lastType = type;   // träningsplanen: vilket slag det var
   let tx = clamp(shot.tx, -1.15, 1.15) * (W - 0.45);
   let depth, T, g = G;
   if (type === 'lob') { depth = L - 1.0 - (1 - shot.power) * 1.5; T = 1.25 + 0.15 * (1 - shot.power); g = G * 0.9; }
@@ -296,7 +334,7 @@ function stepDecoys(dt) {
 // ---------- serven ----------
 function beginServe() {
   const srv = M.players[M.server], b = M.ball;
-  M.serveSide = (M.score[0] + M.score[1]) % 2 === 0 ? 1 : -1;
+  M.serveSide = ((M.chal ? M.chal.balls + 1 : M.score[0] + M.score[1]) % 2 === 0) ? 1 : -1;
   srv.x = srv.side * M.serveSide * 1.0; srv.z = srv.side * (L + 0.5); srv.tx = srv.x; srv.tz = srv.z;
   const rec = M.players[1 - M.server];
   rec.x = rec.tx = -srv.x * 1.6; rec.z = rec.tz = rec.side * (L + 0.8);
@@ -521,7 +559,7 @@ function simStep(dt) {
   M.t += dt; M.stateT += dt;
   const b = M.ball, [me, op] = M.players;
 
-  if (M.state === 'pre') { if (M.stateT > 0.45) { if (M.chal) feed(); else beginServe(); } }
+  if (M.state === 'pre') { if (M.stateT > 0.45) { if (M.chal?.drill) drillNext(); else if (M.chal) feed(); else beginServe(); } }
   else if (M.state === 'faultwait') { stepBall(dt, true); if (M.stateT > 0.7) beginServe(); }
   else if (M.state === 'serve') {
     const srv = M.players[M.server];
@@ -543,7 +581,7 @@ function simStep(dt) {
     stepBall(dt, true);
     if (M.stateT > 1.05) {
       if (M.overPending) { M.overPending = false; setState('over'); M.finale = { t: 0, who: M.winner, n: 0 }; M.players[M.winner].cheer = 3; M.players[1 - M.winner].sad = 3; sfx(M.winner === 0 ? 'win' : 'lose'); emit('over', { won: M.winner === 0 }); }
-      else if (M.chal) { if (M.chal.balls >= M.chal.max) { setState('over'); emit('over', { won: true }); } else feed(); }
+      else if (M.chal) { if (M.chal.balls >= M.chal.max) { setState('over'); emit('over', { won: true }); } else if (M.chal.drill) drillNext(); else feed(); }
       else { if ((M.score[0] + M.score[1]) % 2 === 1) M.server = 1 - M.server; beginServe(); }
     }
   } else if (M.state === 'chalfeed') {
@@ -648,6 +686,7 @@ function feedShot() {
   setState('rally');
 }
 function chalScore() {
+  if (M.chal.drill) return drillScore();
   const b = M.ball; let pts = 0;
   for (const t of M.chal.targets) {
     const d = Math.hypot(b.p.x - t.x, b.p.z - t.z);
@@ -677,7 +716,7 @@ function moveP(P, who, dt) {
     if (M.lastHitter === who && M.t - b.born < 0.25) { tx = P.x; tz = P.z; }
   } else if (M.state === 'point' || M.state === 'over') { tx = P.x; tz = P.z; }
   else if (M.state === 'serve' || M.state === 'pre' || M.state === 'faultwait' || M.state === 'chalfeed') { tx = P.tx; tz = P.tz; }
-  if (who === 0 && M.chal && M.state !== 'rally') { tx = 0; tz = L + 0.6; }
+  if (who === 0 && M.chal && M.chal.drill !== 'serve' && M.state !== 'rally') { tx = 0; tz = L + 0.6; }
   const dx = tx - P.x, dz = tz - P.z, d = Math.hypot(dx, dz);
   const sp = P.stun > 0 ? 0 : P.speed * P.slow * P.slowR;
   const step = Math.min(d, sp * dt);

@@ -114,7 +114,7 @@ let toastT = 0;
 function toast(msg) { const el = $('#toast'); el.textContent = msg; el.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => el.classList.remove('on'), 2200); }
 let sayT = 0;
 function say(big, small = '', cls = '') { const el = $('#say'); el.className = cls; el.innerHTML = esc(big) + (small ? `<small>${esc(small)}</small>` : ''); void el.offsetWidth; el.classList.add('on'); clearTimeout(sayT); sayT = setTimeout(() => el.classList.remove('on'), cls ? 1300 : 900); }
-const hint = (s) => { $('#hint').textContent = s || ''; };
+const hint = (s) => { $('#hint').textContent = cur?.drill ? t('tr_' + cur.drill + '_h') : s || ''; };   // träningsplanen: övningens tips står kvar
 
 // ---------- startskärmen ----------
 function showMenu() {
@@ -245,7 +245,9 @@ function openMap() {
   const mInfo = master ? `<p class="mdesc">${t('mD')}</p><p class="fine" style="margin-top:0">${t('mGoldN', { n: is.rivals.filter((r) => hasGold(r.id)).length, m: is.rivals.length })} · ${islandMastered(mapIsle) ? '👑 ' + t('mEdgeN', { n: goldEdges() }) : t('mEdgeD')}</p>` : '';
   const shot = islandShots()[mapIsle];
   const pic = shot ? `<div class="islepic ${islandOpen(mapIsle) ? '' : 'lock'}"><img src="${shot}" alt=""><b>${ISLE_ICON[mapIsle]} ${esc(t('isl_' + is.id))}</b></div>` : '';
-  sheet(t('tMap'), `<div class="isles">${tabs}</div>${pic}${master ? '' : `<p style="text-align:center">${esc(t('isd_' + is.id))} · ⭐ ${totalStars()}/${RIVALS.length * 3}</p>`}${lockTxt}${mseg}${mInfo}<div class="path">${master ? mNodes : nodes}</div>`, (b) => {
+  const trN = DRILLS.reduce((a, k) => a + (save.drills[k] | 0), 0);
+  const trCard = `<button class="card trc" id="mTrain"><span class="ic">📋</span><span class="tx"><b>${t('trT')}</b><small>${t('trD')}</small></span><b class="trs">★ ${trN}/9</b></button>`;
+  sheet(t('tMap'), `${trCard}<div class="isles">${tabs}</div>${pic}${master ? '' : `<p style="text-align:center">${esc(t('isd_' + is.id))} · ⭐ ${totalStars()}/${RIVALS.length * 3}</p>`}${lockTxt}${mseg}${mInfo}<div class="path">${master ? mNodes : nodes}</div>`, (b) => {
     b.querySelectorAll('.mseg button').forEach((x) => x.addEventListener('click', () => {
       sfx('click');
       if (x.dataset.m === 'master' && !mOpen) { toast(t('mLock', { b: RIVAL_NAMES[bossOf(mapIsle).id] })); return; }
@@ -253,6 +255,7 @@ function openMap() {
     }));
     b.querySelectorAll('[data-mr]').forEach((x) => x.addEventListener('click', () => { sfx('click'); $('#sheet').hidden = true; playRival(masterRival(RIVALS.find((y) => y.id === x.dataset.mr)), false, { master: true }); }));
     b.querySelectorAll('.isles button').forEach((x) => x.addEventListener('click', () => { sfx('click'); mapIsle = +x.dataset.i; openMap(); }));
+    b.querySelector('#mTrain').addEventListener('click', () => { sfx('open'); openTraining(); });
     b.querySelectorAll('.isles .nm').forEach((n) => { let f = 12; while (n.scrollWidth > n.clientWidth + 1 && f > 8) n.style.fontSize = (--f) + 'px'; });
     b.querySelectorAll('.node[data-r]').forEach((x) => x.addEventListener('click', () => {
       const r = RIVALS.find((y) => y.id === x.dataset.r);
@@ -950,7 +953,10 @@ function onEvent(ev, d) {
       updPower();
       break;
     }
-    case 'chalhit': say(d.pts === 3 ? t('bull') : d.pts ? t('hitT') : t('miss'), d.pts ? '+' + d.pts : ''); chalHud(); break;
+    case 'chalhit':
+      if (d.drill) say(d.pts ? t('hitT') : t('miss'), d.why === 'type' ? t('tr_type_' + d.drill) : '');
+      else say(d.pts === 3 ? t('bull') : d.pts ? t('hitT') : t('miss'), d.pts ? '+' + d.pts : '');
+      chalHud(); break;
     case 'chal': chalHud(); break;
     case 'matchpoint': say(t('matchPoint'), d.me ? '' : RIVAL_NAMES[cur?.r?.id] || '', d.me ? '' : 'opp'); duckMusic(1.3); break;
     case 'over':
@@ -970,6 +976,7 @@ function matchOver(won) {
   const c = cur; endMatch();
   save.matches++;
   const streak = touchDay();
+  if (c.drill) return drillOver(c);
   if (c.chal) return chalOver(streak);
   if (c.cup != null) return cupOver(c, won, streak);
   if (c.master) return masterOver(c, won, streak);
@@ -1081,6 +1088,52 @@ function chalOver(streak) {
     b.querySelector('#cAgain').addEventListener('click', () => { closeModal(); playChallenge(); });
   });
   if (best && s >= 15) cheerMoment('rekord');
+}
+
+// ---------- träningsplanen: tre korta övningar med stjärnor (rapporten 19 dec, s7) ----------
+const DRILLS = ['serve', 'lob', 'drop'];
+const DRILL_STARS = { serve: [4, 7, 9], lob: [3, 5, 7], drop: [3, 5, 7] };   // träffar för 1, 2 och 3 stjärnor
+const DRILL_ICON = { serve: '🎾', lob: '🌈', drop: '🪶' };
+const DRILL_COINS = 60;                                                      // per ny stjärna
+const drillStars = (k, s) => DRILL_STARS[k].filter((n) => s >= n).length;
+function openTraining() {
+  const cards = DRILLS.map((k) => {
+    const st = save.drills[k] | 0, stars = [1, 2, 3].map((n) => `<span class="${n <= st ? '' : 'off'}">★</span>`).join('');
+    return `<button class="card trd" data-d="${k}"><span class="ic">${DRILL_ICON[k]}</span><span class="tx"><b>${t('tr_' + k)}</b><small>${t('tr_' + k + '_d')}</small></span><span class="stars">${stars}</span></button>`;
+  }).join('');
+  sheet('📋 ' + t('trT'), `<p style="text-align:center">${t('trD')}</p>${cards}<p class="fine">${t('trCoins', { c: DRILL_COINS })}</p>`, (b) => {
+    b.querySelectorAll('[data-d]').forEach((x) => x.addEventListener('click', () => { sfx('click'); $('#sheet').hidden = true; playDrill(x.dataset.d); }));
+  });
+}
+function playDrill(k) {
+  inMenu = false;
+  for (const o of menuObjs) scene.remove(o); menuObjs = [];
+  cur = { chal: true, drill: k };
+  hudFor(CHAR_NAMES[curChar().id], DRILL_ICON[k], '');
+  $('#scTo').textContent = '📋'; $('#oppPower').hidden = true;
+  playMusic('match');
+  st8('traning_' + k);
+  startMatch({ rival: null, racket: curRacket(), ups: save.ups, char: curChar(), skin: curSkin(), mode: 'drill', drill: k, island: 0, seed: (Date.now() & 0xffff) + 1, perks: matchPerks(), on: onEvent });
+  chalHud(); setPowerIcons(); hint('');
+}
+function drillOver(c) {
+  const k = c.drill, s = M.chal.score, m = M.chal.max, stars = drillStars(k, s), best = save.drills[k] | 0;
+  const fresh = Math.max(0, stars - best), coins = addCoins(fresh * DRILL_COINS + 10), xp = 10 + s * 2;
+  addXp(xp); const hg = heroGain(xp);
+  save.drills[k] = Math.max(best, stars); persist();
+  if (stars) st8('traning_' + k + '_' + stars);
+  sfx(stars ? 'win' : 'lose');
+  const next = DRILL_STARS[k].find((n) => n > s);
+  const starHtml = `<div class="res-stars">${[1, 2, 3].map((n) => `<span class="${n <= stars ? 'pop' : 'off'}" style="animation-delay:${0.25 + n * 0.28}s">★</span>`).join('')}</div>`;
+  modal(`<div class="big-ic">${DRILL_ICON[k]}</div><h2>${t('tr_' + k)}</h2>${starHtml}
+    <p><b style="font-size:30px">${t('trRes', { s, m })}</b></p>
+    <p><i class="coin"></i> +${coins}${fresh ? ' · ' + esc(t('trNew', { n: fresh })) : ''}</p>${hg}
+    <p class="fine">${next ? t('trNext', { n: next }) : t('trAll')}</p>
+    <div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap"><button class="btn ghost" id="dMenu">${t('menu')}</button><button class="btn sea" id="dPlan">📋 ${t('trT')}</button><button class="btn go" id="dAgain">${t('again')}</button></div>`, (b) => {
+    b.querySelector('#dMenu').addEventListener('click', () => { sfx('click'); closeModal(); cur = null; showMenu(); });
+    b.querySelector('#dPlan').addEventListener('click', () => { sfx('open'); closeModal(); cur = null; showMenu(); openTraining(); });
+    b.querySelector('#dAgain').addEventListener('click', () => { sfx('click'); closeModal(); playDrill(k); });
+  });
 }
 
 // ---------- guiden (grundregel 1c: spelaren gör för att gå vidare) ----------

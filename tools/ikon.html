@@ -7,6 +7,7 @@
 <script type="module">
 import * as THREE from 'three';
 import { makeHero, animCritter, makePalm, makeCloud, mat } from '/js/models.js';
+import { Bit, VM, ico, octa, tube } from '/js/poly.js';
 import { RACKETS } from '/js/data.js';
 
 const r = new THREE.WebGLRenderer({ canvas: document.getElementById('c'), antialias: true, preserveDrawingBuffer: true });
@@ -33,19 +34,19 @@ const cl2 = makeCloud(0xffffff, 1.1); cl2.position.set(-5, 8.2, -24); scene.add(
 
 // Kai (eldhjälten) mitt i slaget
 const otto = makeHero('kai', 0, RACKETS.find((x) => x.id === 'sunflare'));
-otto.position.set(-0.35, -0.05, 0.2); const Q = new URLSearchParams(location.search); otto.rotation.y = +(Q.get('ry') ?? 0.15);
-otto.scale.setScalar(1.28);
+otto.position.set(0.02, -0.98, 0.0); const Q = new URLSearchParams(location.search); otto.rotation.y = +(Q.get('ry') ?? 0.15);
+otto.scale.setScalar(1.6);
 animCritter(otto, { t: 0.3, run: 0.25, swing: +(Q.get('sw') ?? 0.2), side: +(Q.get('sd') ?? -1), cheer: false });
 // smashpose: racketen över huvudet, andra handen pekar mot bollen
-{ const u = otto.userData; u.armR.rotation.set(+(Q.get('ax') ?? -2.85), +(Q.get('ay') ?? 0.2), +(Q.get('az') ?? 0.05)); u.armL.rotation.set(-1.6, 0, 0.5); u.rig.rotation.y = 0; u.racket.rotation.set(2.75, 0, 0.2); }
+{ const u = otto.userData; u.armR.rotation.set(+(Q.get('ax') ?? -2.75), +(Q.get('ay') ?? 0.2), +(Q.get('az') ?? -0.42)); u.armL.rotation.set(-1.6, 0, 0.5); u.rig.rotation.y = 0; u.racket.rotation.set(2.75, 0, -0.25); }
 scene.add(otto);
-// eldbollen: tennisboll med söm, glöd och ett flammande spår
-const ball = new THREE.Group();
-ball.add(new THREE.Mesh(new THREE.IcosahedronGeometry(0.2, 1), mat(0xe8ff3a, { emissive: 0x5a6a00 })));
-const seam = new THREE.Mesh(new THREE.TorusGeometry(0.197, 0.02, 4, 14), mat(0xffffff)); seam.rotation.set(0.6, 0.3, 0); ball.add(seam);
-ball.add(new THREE.Mesh(new THREE.IcosahedronGeometry(0.29, 1), new THREE.MeshBasicMaterial({ color: 0xff7a10, transparent: true, opacity: 0.45, depthWrite: false })));
-ball.position.set(0.75, 2.2, 1.1); scene.add(ball);
-for (let i = 0; i < 7; i++) { const f = new THREE.Mesh(new THREE.IcosahedronGeometry(0.2 - i * 0.022, 0), new THREE.MeshBasicMaterial({ color: i < 2 ? 0xffc030 : i < 4 ? 0xff7a10 : 0xe83a10, transparent: true, opacity: 0.95 - i * 0.1 })); f.position.set(0.75 + (i + 1) * 0.19, 2.2 + (i + 1) * 0.06, 1.1 - i * 0.05); f.rotation.set(i, i * 2, 0); scene.add(f); }
+// eldbollen: tennisboll med söm och ett flammande spår
+const B = new Bit(), bx = 1.12, by = 2.62, bz = 0.9;
+B.add(ico(0.36, 2), 0xe2f83c, { p: [bx, by, bz], shade: 0.25, vary: 0.05 });
+for (const q of [-1, 1]) B.add(tube([-1, -0.5, 0, 0.5, 1].map((v) => { const X = q * (0.42 + 0.34 * v * v) * 0.86, Y = v * 0.56, Z = Math.sqrt(Math.max(0.02, 0.78 - X * X - Y * Y)); return [bx + X * 0.42, by + Y * 0.42, bz + Z * 0.42]; }), 0.026, 5), 0xffffff, { shade: 0 });
+for (const [r, d, c, z] of [[0.44, 1.5, 0xf0401a, -0.3], [0.36, 1.15, 0xff8a1c, -0.18], [0.27, 0.8, 0xffd84a, -0.06]]) B.add(tube([[bx - 0.05, by - 0.03, bz + z], [bx + d * 0.4, by + d * 0.2, bz + z], [bx + d, by + d * 0.52, bz + z]], [r, r * 0.8, 0.02], 7), c, { glow: true });
+for (const [x, y, r, c] of [[1.75, 2.35, 0.1, 0xff8a1c], [1.5, 3.05, 0.08, 0xffd84a], [2.0, 2.85, 0.06, 0xf0401a]]) B.add(octa(r), c, { p: [x, y, bz], glow: true });
+scene.add(B.build(VM));
 
 const cam = new THREE.PerspectiveCamera(38, 1, 0.1, 200);
 cam.position.set(0.1, 2.35, 4.9); cam.lookAt(0.15, 1.85, 0);

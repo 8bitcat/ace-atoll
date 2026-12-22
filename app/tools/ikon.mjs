@@ -20,7 +20,7 @@ const { chromium } = require('playwright');
 const b = await chromium.launch({ args: ['--use-angle=d3d11', '--ignore-gpu-blocklist', '--enable-gpu'] });
 const p = await b.newPage({ viewport: { width: 1024, height: 1024 }, deviceScaleFactor: 1 });
 p.on('pageerror', (e) => console.log('PAGEERR', e.message));
-await p.goto('http://localhost:8971/tools/ikon.html');
+await p.goto('http://localhost:' + (process.env.PORT || 8971) + '/tools/ikon.html');
 await p.waitForFunction(() => window.__klar === true, null, { timeout: 30000 });
 const rå = path.join(OUT, 'ikon-rgba.png');
 await p.locator('#c').screenshot({ path: rå });

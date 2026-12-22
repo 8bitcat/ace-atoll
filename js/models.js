@@ -2,7 +2,7 @@
 // Varje rörlig del (kropp, huvud, armar, ben, svans) byggs med Bit (poly.js) till en mesh med färg per fasett.
 import * as THREE from 'three';
 import { SPECIES, HEROES, heroSkin } from './data.js';
-import { Bit, FM, VM, GM, loft, tube, plate, blade, box, wedge, ico, octa, dode, cone, cyl, ring, jitter, star, ngon, mix, darker, lighter, flatten } from './poly.js';
+import { Bit, FM, VM, GM, loft, tube, plate, blade, box, wedge, cloth, ico, octa, dode, cone, cyl, ring, jitter, star, ngon, mix, darker, lighter, flatten } from './poly.js';
 
 const mats = new Map();
 export function mat(color, opts = {}) {
@@ -231,7 +231,7 @@ export function makeCritter(spName, racketDef, tint, gear = [], gc = 0xff4a3a) {
   let cape = null;
   if (G.has('cape')) {
     cape = grp(rig, 0, 1.08, -0.3); const C = new Bit(), cw = 0.33 * W;
-    for (let i = 0; i < 4; i++) { const x = (i - 1.5) * cw * 0.5; C.add(wedge(cw * 0.56, 0.9, 0.05, 0.66, 0.8), i % 2 ? darker(gc, 0.8) : gc, { p: [x * 1.12, -0.44, (i % 2) * 0.03 - 0.02], r: [0, 0, x * 0.28] }); C.add(cone(cw * 0.27, 0.16, 4), i % 2 ? darker(gc, 0.7) : darker(gc, 0.9), { p: [x * 1.42, -0.95, (i % 2) * 0.03 - 0.02], r: [PI, PI / 4, 0], s: [1, 1, 0.2] }); }
+    C.add(cloth(cw * 1.7, cw * 3.1, 0.92, 8, 0.05), gc, { top: lighter(gc, 0.2), shade: 0.3 }); C.add(tube([[-cw * 0.95, 0.02, 0.06], [0, 0.05, -0.03], [cw * 0.95, 0.02, 0.06]], 0.05, 5), darker(gc, 0.8));
     C.build(FM, cape); for (const s of [-1, 1]) B.add(ico(0.06), 0xffd040, { p: [s * w * 0.68, 0.32, 0.08] });
   }
   B.build(FM, body); H.build(FM, head);
@@ -435,7 +435,7 @@ export function makeHero(id, skinIdx = 0, racketDef) {
   if (G.has('scarf') || G.has('cape')) {
     cape = grp(rig, 0, 1.25, -B.ch * 0.66); const C = new Bit(), N = new Bit();
     N.add(loft([[-0.04, 0.17, 0.16], [0.03, 0.2, 0.19], [0.09, 0.15, 0.14]], 9), (x, y, z) => (z > 0.05 ? lighter(k.acc, 0.15) : k.acc), { p: [0, 1.29, 0.01] });
-    if (G.has('cape')) for (let i = 0; i < 5; i++) { const x = (i - 2) * 0.12, c1 = i % 2 ? darker(k.acc, 0.8) : k.acc, L = i % 2 ? 0.86 : 0.94; C.add(wedge(0.15, L, 0.035, 0.62, 0.8), c1, { p: [x * 1.15, -L / 2 + 0.03, (i % 2) * 0.03 - 0.02], r: [0, 0, x * 0.45] }); C.add(cone(0.075, 0.14, 4), darker(c1, 0.88), { p: [x * 1.55, -L - 0.01, (i % 2) * 0.03 - 0.02], r: [PI, PI / 4, 0], s: [1, 1, 0.25] }); }
+    if (G.has('cape')) { C.add(cloth(0.5, 0.92, 0.95, 8, 0.045), k.acc, { top: lighter(k.acc, 0.2), shade: 0.3 }); C.add(tube([[-0.3, 0.02, 0.07], [0, 0.05, -0.02], [0.3, 0.02, 0.07]], 0.05, 5), darker(k.acc, 0.8)); }
     else for (let i = 0; i < 2; i++) C.add(tube([[(i ? 0.05 : -0.05), 0.04, 0.02], [(i ? 0.11 : -0.03), -0.12, -0.12], [(i ? 0.13 : 0.0), -0.32, -0.16], [(i ? 0.18 : 0.03), -0.56 + i * 0.1, -0.2]], [0.05, 0.065, 0.07, 0.04], 4), i ? lighter(k.acc, 0.2) : k.acc, { s: [1, 1, 0.7] });
     N.build(FM, rig); C.build(FM, cape);
   }

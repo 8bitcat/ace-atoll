@@ -488,3 +488,4 @@ h3 .ik, p .ik, small .ik { width: 1.45em; height: 1.45em; }
 .card.trd .stars span.off { opacity: 1; }
 .hpanel { background: linear-gradient(180deg, transparent, rgba(13,42,74,.97) 16%); }
 .ic, .big-ic { position: relative; } .x2 { position: absolute; right: -4px; bottom: -4px; font-style: normal; font-size: .85em; font-weight: 700; line-height: 1; color: #fff; -webkit-text-stroke: 5px #12355b; paint-order: stroke fill; } .big-ic { width: max-content; margin: 0 auto; }
+.tog { justify-content: flex-start; text-align: left; } .tog i:last-child { margin-left: auto; } .tog .ik:first-child { margin-right: 10px; } .tog i .ik { width: 20px; height: 20px; margin: 0; }

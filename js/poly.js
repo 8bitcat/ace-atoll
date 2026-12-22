@@ -118,6 +118,12 @@ export function blade(len, w, droop = 0.6, segs = 5, fold = 0.35, tooth = 0) {
   }
   return geoOf(V);
 }
+// tyg med veck: hänger neråt från y = 0, w0 bred uppe och w1 nere, sicksack i nederkanten. Syns från båda sidor.
+export function cloth(w0, w1, len, n = 8, fold = 0.05) {
+  const V = [], R = 3, P = (r, i) => { const t = r / R, x = (i / n - 0.5) * (w0 + (w1 - w0) * t); return [x, -len * t - (r === R && i % 2 ? 0.09 : 0), (i % 2 ? -1 : 1) * fold * (0.12 + t) - 0.05 - Math.abs(i / n - 0.5) * -0.12 * (1 - t * 0.4)]; };
+  for (let r = 0; r < R; r++) for (let i = 0; i < n; i++) { const a = P(r, i), b = P(r, i + 1), c = P(r + 1, i + 1), d = P(r + 1, i); for (const [q, w, e] of [[a, b, c], [a, c, d]]) { tri(V, q, w, e); const k = (v) => [v[0], v[1], v[2] + 0.015]; tri(V, k(q), k(e), k(w)); } }
+  return geoOf(V);
+}
 export const box = (x, y, z) => new THREE.BoxGeometry(x, y, z);
 // låda med smalare topp
 export const wedge = (x, y, z, tx = 0.7, tz = tx) => { const r = (Y, a, b) => [[-a, Y, -b], [-a, Y, b], [a, Y, b], [a, Y, -b]]; return skin([r(-y / 2, x / 2, z / 2), r(y / 2, x / 2 * tx, z / 2 * tz)]); };

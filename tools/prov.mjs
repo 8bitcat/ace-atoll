@@ -15,7 +15,7 @@ await p.goto('http://localhost:' + (process.env.PORT || 8971) + '/?lang=' + lang
 await p.waitForSelector('#menu:not([hidden])', { timeout: 60000 });
 await p.waitForTimeout(1500);
 await p.screenshot({ path: out + pre + '0-meny.png' });
-await p.evaluate(() => window.__aa.guideFinish());
+await p.evaluate(() => { const a = window.__aa; a.guideFinish(); Object.assign(a.save, { coachUltra: true, coachCounter: true, coachPower: true, wxSeen: { wind: 1, rain: 1 } }); });
 await p.evaluate(() => { window.__evlog = []; });
 await p.click('#btnPlay');
 // boten: svep vid rätt tid
@@ -37,7 +37,7 @@ await p.evaluate(() => {
 for (let i = 1; i <= 6; i++) { await p.waitForTimeout(i === 1 ? 2500 : 1700); await p.screenshot({ path: out + pre + i + '-match.png' }); }
 const st = await p.evaluate(() => ({ score: window.__aa.M.score, state: window.__aa.M.state, hits: window.__aa.M.hits }));
 console.log('läge', JSON.stringify(st));
-await p.waitForFunction(() => !window.__aa.M.on || window.__aa.M.state === 'over', null, { timeout: 240000 }).catch(() => console.log('matchen tog slut på tid'));
+await p.waitForFunction(() => !window.__aa.M.on || window.__aa.M.state === 'over', null, { timeout: 75000 }).catch(() => console.log('matchen tog slut på tid'));
 await p.waitForTimeout(1500);
 await p.screenshot({ path: out + pre + '7-resultat.png' });
 console.log('slut', JSON.stringify(await p.evaluate(() => ({ score: window.__aa.M.score, hits: window.__aa.M.hits, stats: window.__aa.M.stats }))));

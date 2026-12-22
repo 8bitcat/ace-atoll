@@ -56,3 +56,10 @@
 - 2026-12-20 **Fel app-id rättat:** asc-ny-version.mjs och den första asc-gamecenter.mjs hade Hollowmeres app-id 6846996020 (kopierat från Hollowmeres verktyg). Poly Racket är 6848499832. Två topplistor hamnade i några minuter i Hollowmeres Game Center och togs bort igen (DELETE 204, de var aldrig släppta). Därför de nya id:na `dailychallenge`/`islandcup` i stället för `challenge`/`cupwins`.
 - 2026-12-20 **p7 Mästarpaketet:** `io.eightbitcat.aceatoll.masterpack` (6849877130), engångsköp $4.99 (rapportens pris; inget befintligt pris ändrat), 15 språk, 174 länder utan Kina, egen granskningsbild. Ger Rex, hans designer Djungel och Is (Lava har han från start) och 3 000 mynt, och väljer Rex i Is-designen. Visas i butiken under Startpaketet och som länk på Rex sida, men först när App Store ger ett pris (`fresh`), alltså efter att köpet godkänts med 1.1. Dold för den som köpt Allt. Läget READY_TO_SUBMIT: skickas som inAppPurchaseVersion i samma inskick som 1.1.
 - 2026-12-20 **Hjältesidan ligger nu under butiken och belöningsrutan (z-index 40 → 18).** Förut öppnades butiken bakom hjältesidan från «Skaffa mynt», och belöningen efter ett hjälteköp syntes bakom den.
+
+## 22 dec – omritningen (Opus 5.6)
+- **All grafik är omritad i spelets egen low poly-stil.** `js/poly.js` är verktyget, och figurer, racketar, öar, ikoner, logga och appikon byggs med det. Allt ritas i kod, utan bildmodeller och köpta paket.
+- **Emojierna i spelet är utbytta mot 105 egna ikoner och porträtt** (`img/ikoner.webp`, `js/ikoner.js`). Texterna i koden skriver samma tecken som förut, och de byts när de visas. Delningar och notiser behåller emojierna. En ny ikon läggs i `tools/ikoner3d.js`, sedan `node tools/ikoner.mjs`.
+- **Ökartans bilder är färdiga filer** (`img/o0–o4.jpg`), så kartan bygger inte längre fem öar när den öppnas.
+- **Långsamma telefoner:** är bilderna långsamma i två sekunder sänks upplösningen, sedan stängs skuggorna av (`spara()` i main.js). Inte provat på en riktig äldre telefon.
+- **Byggt som 1.0 bygge 4 till TestFlight.** Inskicket med bygge 3 är orört.

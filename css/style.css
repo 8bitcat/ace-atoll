@@ -385,7 +385,7 @@ button.card { width: 100%; border: 0; color: inherit; font: inherit; text-align:
 .xp, .bar, .nexthero .nhbar, .hlvl .bar, .hres .bar { background: rgba(4,16,32,.5); clip-path: polygon(4px 0, 100% 0, calc(100% - 4px) 100%, 0 100%); }
 .bar { height: 10px; } .xp { height: 7px; }
 .bar i, .xp i, .nexthero .nhbar i { background: linear-gradient(180deg, #ffe680 0 45%, #ffb91f 45%); }
-.logo img { display: block; width: min(300px, 66vw); margin: 0 auto; } .logo { margin-top: 1vh; filter: none; line-height: 0; }
+.logo img { display: block; width: min(280px, 56vw); margin: 0 auto; } .logo { margin-top: 1vh; filter: none; line-height: 0; }
 .flame { bottom: 2px; right: 2px; left: auto; transform: none; display: flex; align-items: center; height: 17px; padding: 0 5px 0 1px; font-size: 12px; background: linear-gradient(180deg, #ff7d50, #d8391f); clip-path: polygon(4px 0, 100% 0, 100% calc(100% - 4px), calc(100% - 4px) 100%, 0 100%, 0 4px); }
 .flame .ik { width: 15px; height: 15px; } #btnDaily > span { transform: translate(-2px, -4px); } #btnDaily > span .ik { width: 28px; height: 28px; }
 .lvl .ik { width: 17px; height: 17px; } .lvl .lvmap { display: inline-flex; align-items: center; gap: 3px; } .lvl b { display: flex; align-items: center; gap: 2px; }
@@ -489,3 +489,22 @@ h3 .ik, p .ik, small .ik { width: 1.45em; height: 1.45em; }
 .hpanel { background: linear-gradient(180deg, transparent, rgba(13,42,74,.97) 16%); }
 .ic, .big-ic { position: relative; } .x2 { position: absolute; right: -4px; bottom: -4px; font-style: normal; font-size: .85em; font-weight: 700; line-height: 1; color: #fff; -webkit-text-stroke: 5px #12355b; paint-order: stroke fill; } .big-ic { width: max-content; margin: 0 auto; }
 .tog { justify-content: flex-start; text-align: left; } .tog i:last-child { margin-left: auto; } .tog .ik:first-child { margin-right: 10px; } .tog i .ik { width: 20px; height: 20px; margin: 0; }
+/* överraden får alltid plats, även med långa ord och stora tal */
+.top { padding-left: 8px; padding-right: 8px; gap: 5px; } .topr { flex: none; } .pill { padding: 0 9px 0 8px; } .lvl { flex: 0 1 auto; min-width: 0; padding: 0 8px; overflow: hidden; }
+@media (max-width: 420px) { .lvl .lvmap .ik { display: none; } .pill { font-size: 16px; } }
+/* låga telefoner (iPhone SE): mindre logga och knappar, så att figurerna syns */
+@media (max-height: 720px) {
+  .logo { margin-top: 0; } .logo img { width: min(170px, 42vw); }
+  .center { gap: 7px; padding-bottom: 8px; } .vs { padding: 5px 28px 7px; } .vs span { display: none; } .vs b { font-size: 20px; } .vs b .ik { width: 32px; height: 32px; }
+  .btn.big { min-height: 60px; font-size: 25px; --k: 14px; padding: 6px 54px 12px; } .row2 .btn { min-height: 66px; } .row2 .btn > span:first-child, .row2 .btn > span:first-child .ik { height: 27px; } .row2 .btn > span:first-child .ik { width: 27px; }
+  .harrow { top: 24%; } .hlvl em, .ulthow { display: none; } .hpanel { padding-top: 10px; } .hstats { margin-bottom: 6px; }
+}
+/* iPad: större logga, kort och knappar */
+@media (min-width: 700px) {
+  .logo img { width: 440px; } .vs { min-width: 380px; padding: 14px 44px 18px; } .vs small { font-size: 19px; } .vs b { font-size: 34px; } .vs b .ik { width: 58px; height: 58px; } .vs span { font-size: 19px; }
+  .nexthero { width: 460px; font-size: 19px; min-height: 58px; } .nexthero #nhIc .ik { width: 46px; height: 46px; } .btn.big { font-size: 42px; min-height: 108px; padding: 12px 110px 22px; --k: 24px; }
+  .row2 { max-width: 640px; gap: 12px; } .row2 .btn { font-size: 18px; min-height: 104px; } .row2 .btn > span:first-child { height: 50px; } .row2 .btn > span:first-child .ik { width: 52px; height: 52px; }
+  .tab { min-height: 88px; padding: 8px 0 12px; } .tab > span { height: 50px; } .tab > span .ik { width: 50px; height: 50px; } .tab small { font-size: 17px; }
+  .ib, .topr .ib { width: 60px; height: 60px; } .ib .ik { width: 42px; height: 42px; } .pill, .lvl { height: 60px; font-size: 24px; padding: 0 16px; } .lvl b { font-size: 21px; } .lvl .lvmap { font-size: 17px; } .topr { gap: 10px; }
+  .panel { max-width: 680px; } .sc span { font-size: 20px; max-width: 170px; } .sc b { font-size: 40px; } .sc .fc, .sc .fc .ik { width: 48px; height: 48px; } #say { font-size: 62px; } .power, .ultra { width: 118px; height: 118px; } .power #powIcon .ik, .ultra span .ik { width: 68px; height: 68px; } .power small { font-size: 15px; bottom: 16px; }
+}

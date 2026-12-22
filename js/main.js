@@ -61,8 +61,8 @@ function menuCam(dt) {
   const a = Math.sin(menuT * 0.12) * 0.5;
   // figurerna står i den öppna ytan mellan logotypen och korten
   const tall = window.innerWidth / window.innerHeight < 0.7;
-  camera.position.set(Math.sin(a) * 9, 3.0, 9 + Math.cos(a) * 2);
-  camera.lookAt(0, tall ? -0.75 : 0.4, 1.5);
+  camera.position.set(Math.sin(a) * 9, 3.0, (tall ? 10.1 : 9) + Math.cos(a) * 2);
+  camera.lookAt(0, tall ? (window.innerHeight < 720 ? -1.15 : -0.75) : 0.1, 1.5);
   menuObjs.forEach((o, i) => animCritter(o, { t: menuT + i * 2, run: 0, swing: -1, cheer: false }));
 }
 

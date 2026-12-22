@@ -13,7 +13,7 @@ await p.route('https://stats.8bitcat.io/**', (r) => r.fulfill({ status: 204, bod
 await p.route('https://aceatoll.8bitcat.io/**', (r) => r.abort());
 await p.goto('http://localhost:' + (process.env.PORT || 8971) + '/?lang=sv');
 await p.waitForSelector('#menu:not([hidden])', { timeout: 60000 });
-await p.evaluate(([hero, racket]) => { const a = window.__aa; a.guideFinish(); a.save.kop.allt = true; a.save.char = hero; a.save.racket = racket; a.save.rackets.push(racket); }, [hero, racket]);
+await p.evaluate(([hero, racket]) => { const a = window.__aa; a.guideFinish(); a.save.wxSeen = { wind: 1, rain: 1 }; a.save.coachUltra = a.save.coachCounter = true; a.save.kop.allt = true; a.save.char = hero; a.save.racket = racket; a.save.rackets.push(racket); }, [hero, racket]);
 await p.evaluate((riv) => { window.__evlog = []; window.__aa.playRival(window.__aa.RIVALS[riv], true); }, riv);
 await p.evaluate(() => {
   const { M } = window.__aa, cv = document.querySelector('#c');
@@ -33,7 +33,7 @@ await p.evaluate(() => {
 });
 // bilder: under superslaget (slowmotion) och mitt i specialslagets flygning
 let shots = 0, tries = 0;
-while (shots < 8 && tries < 4000) {
+while (shots < 8 && tries < 1500) {
   tries++;
   const st = await p.evaluate(() => { const M = window.__aa.M; return { on: M.on, cine: M.cine ? M.cine.t : -1, who: M.cine?.who, fx: M.fxKey, age: M.t - M.ball.born, last: M.lastHitter, live: M.ball.live }; });
   if (!st.on) break;

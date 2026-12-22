@@ -1,0 +1,8 @@
+<!doctype html><meta charset="utf-8"><!-- Bilderna av öarna till ökartan (tools/ikoner.mjs) -->
+<script type="importmap">{"imports":{"three":"/vendor/three.module.js"}}</script><canvas id="c" style="width:1080px;height:450px"></canvas>
+<script type="module">
+import { initWorld, buildIsland, tickWorld, renderer, scene, camera } from '/js/world.js';
+initWorld(document.getElementById('c')); renderer.setPixelRatio(1); renderer.setSize(1080, 450, false); camera.aspect = 2.4; camera.fov = 38; camera.updateProjectionMatrix();
+const ut = []; for (let i = 0; i < 5; i++) { buildIsland(i); tickWorld(0.016); camera.position.set(17, 15, 33); camera.lookAt(-1, 0.5, -5); renderer.render(scene, camera); const d = document.createElement('canvas'); d.width = 1080; d.height = 450; d.getContext('2d').drawImage(renderer.domElement, 0, 0); ut.push(d.toDataURL('image/jpeg', 0.85)); }
+window.__bilder = ut; window.__klar = true;
+</script>

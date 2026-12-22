@@ -1,0 +1,26 @@
+<!doctype html><meta charset="utf-8">
+<!-- Ritar ikonerna, porträtten och racketarna till ett ark (tools/ikoner.mjs sparar det som img/ikoner.webp och skriver js/ikonkarta.js). -->
+<script type="importmap">{"imports":{"three":"/vendor/three.module.js"}}</script><style>body{margin:0;background:#2a5684}</style>
+<script type="module">
+import * as THREE from 'three';
+import { IKON } from './ikoner3d.js';
+import { Bit, VM, FM, makeCritter, makeFigure, makeHero, makeRacket, animCritter } from '/js/models.js';
+import { RIVALS, HEROES, RACKETS, SPECIES } from '/js/data.js';
+const C = 128, N = 12, keys = Object.keys(IKON), sp = Object.keys(SPECIES), he = Object.keys(HEROES);
+const jobs = [...keys.map((k) => ['i', k]), ...sp.map((k) => ['d', k]), ...he.map((k) => ['h', k]), ...RACKETS.map((r) => ['r', r.id])];
+const rows = Math.ceil(jobs.length / N), cv = document.createElement('canvas'); cv.width = N * C; cv.height = rows * C; document.body.append(cv); const g = cv.getContext('2d'); g.imageSmoothingQuality = 'high';
+const r = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true }); r.setSize(C * 3, C * 3); r.setClearColor(0, 0);
+const karta = {};
+jobs.forEach(([t, k], n) => {
+  const s = new THREE.Scene(), sun = new THREE.DirectionalLight(0xfff0d8, 2.3); sun.position.set(-3, 5, 5); s.add(sun, new THREE.HemisphereLight(0xf0f6ff, 0xa88a98, 1.55));
+  const o = new THREE.OrthographicCamera(-1.2, 1.2, 1.2, -1.2, 0.1, 50); let f;
+  if (t === 'i') { const b = new Bit(); IKON[k](b); f = b.build(VM); f.rotation.set(0.16, -0.24, 0); s.add(f); o.position.set(0, 0, 10); }
+  else if (t === 'r') { f = makeRacket(RACKETS.find((x) => x.id === k)); f.rotation.set(0, -0.2, -0.7); f.position.set(-0.36, -0.36, 0); s.add(f); o.left = o.bottom = -0.52; o.right = o.top = 0.52; o.position.set(0, 0.02, 10); }
+  else { const rv = RIVALS.find((x) => x.sp === k); f = t === 'h' ? makeHero(k, 0, RACKETS[0]) : makeFigure(rv || { sp: k }, RACKETS[0]); f.userData.racket.visible = false; animCritter(f, { t: 0.3, run: 0, swing: -1 }); f.userData.armL.visible = f.userData.armR.visible = false; f.rotation.y = 0.32; s.add(f); f.updateMatrixWorld(true); const bb = new THREE.Box3().setFromObject(f.userData.head), c = bb.getCenter(new THREE.Vector3()), q = bb.getSize(new THREE.Vector3()), h = Math.max(q.x, q.y) * 0.54; o.left = -h; o.right = h; o.top = h; o.bottom = -h; o.position.set(c.x, c.y - h * 0.03, 10); }
+  // rama in: mät vad som syns och centrera
+  o.updateProjectionMatrix(); o.lookAt(o.position.x, o.position.y, 0); r.render(s, o);
+  if (t === 'i') { const bb = new THREE.Box3().setFromObject(f), c = bb.getCenter(new THREE.Vector3()), q = bb.getSize(new THREE.Vector3()), h = Math.max(q.x, q.y) * 0.51; o.left = -h; o.right = h; o.top = h; o.bottom = -h; o.position.set(c.x, c.y, 10); o.updateProjectionMatrix(); r.render(s, o); }
+  g.drawImage(r.domElement, n % N * C + 3, Math.floor(n / N) * C + 3, C - 6, C - 6); karta[(t === 'i' ? '' : t + ':') + k] = n;
+});
+window.__karta = { karta, N, rows }; window.__klar = true;
+</script>

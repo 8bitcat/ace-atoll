@@ -12,14 +12,20 @@ const q = new URLSearchParams(location.search);
 const r = new THREE.WebGLRenderer({ canvas: document.getElementById('c'), antialias: true, preserveDrawingBuffer: true });
 r.setPixelRatio(1); r.setSize(1800, 900, false); r.outputColorSpace = THREE.SRGBColorSpace;
 const scene = new THREE.Scene(); scene.background = new THREE.Color(0x7fc8f0);
-scene.add(new THREE.HemisphereLight(0xffffff, 0x8a7a60, 1.3));
-const sun = new THREE.DirectionalLight(0xffffff, 2.0); sun.position.set(-6, 10, 8); scene.add(sun);
-const ground = new THREE.Mesh(new THREE.PlaneGeometry(60, 30), mat(0x4fae4a)); ground.rotation.x = -Math.PI / 2; scene.add(ground);
+r.shadowMap.enabled = true; r.shadowMap.type = THREE.PCFSoftShadowMap;
+scene.add(new THREE.HemisphereLight(0xe8f4ff, 0xb09070, 1.5));
+const sun = new THREE.DirectionalLight(0xfff0d8, 2.4); sun.position.set(-6, 10, 8); scene.add(sun); sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048); Object.assign(sun.shadow.camera, { left: -9, right: 9, top: 9, bottom: -9 }); sun.shadow.normalBias = 0.03;
+const ground = new THREE.Mesh(new THREE.PlaneGeometry(60, 30), mat(0x4fae4a)); ground.rotation.x = -Math.PI / 2; ground.receiveShadow = true; scene.add(ground);
 const cam = new THREE.PerspectiveCamera(30, 2, 0.1, 100);
 const figs = [];
 if (q.get('rad') === 'rivaler') {
-  RIVALS.forEach((rv, i) => { const f = makeFigure(rv, { col: rv.tint || 0x888888, str: 0xffffff }); f.position.set((i % 8 - 3.5) * 1.6, 0, Math.floor(i / 8) * -2.6); f.rotation.y = 0.25; scene.add(f); figs.push(f); });
-  cam.position.set(0, 4.2, 13); cam.lookAt(0, 0.9, -1.3);
+  const A = +(q.get('a') || 0), N = +(q.get('n') || 99);
+  if (N < 99) { RIVALS.slice(A, A + N).forEach((rv, i) => { const f = makeFigure(rv, { col: rv.tint || rv.gc || 0x888888, str: 0xffffff }); f.position.set((i - (N - 1) / 2) * 1.75, 0, 0); f.rotation.y = 0.35; scene.add(f); figs.push(f); }); cam.position.set(0, 1.9, N * 1.75 / 1.02); cam.lookAt(0, 0.85, 0); }
+  else RIVALS.forEach((rv, i) => { const f = makeFigure(rv, { col: rv.tint || 0x888888, str: 0xffffff }); f.position.set((i % 8 - 3.5) * 1.6, 0, Math.floor(i / 8) * -2.6); f.rotation.y = 0.25; scene.add(f); figs.push(f); });
+  if (N === 99) { cam.position.set(0, 4.2, 13); cam.lookAt(0, 0.9, -1.3); }
+} else if (q.get('rad') === 'hjalte') {
+  const ids = q.get('id').split(','); ids.forEach((id, i) => { const f = makeHero(id, +(q.get('sk') || 0), RACKETS[(i * 2 + 1) % RACKETS.length]); f.position.set((i - (ids.length - 1) / 2) * 1.35, 0, 0); f.rotation.y = +(q.get('ry') || 0.3); scene.add(f); figs.push(f); });
+  cam.position.set(0, 1.5, ids.length * 1.35 / 1.02 + 0.6); cam.lookAt(0, 0.98, 0);
 } else if (q.get('rad') === 'nara') {
   Object.keys(HEROES).forEach((id, i) => { const f = makeHero(id, 0, RACKETS[i % RACKETS.length]); f.position.set((i - 4) * 1.15, 0, 0); f.rotation.y = 0.2; scene.add(f); figs.push(f); });
   cam.position.set(0, 1.6, 9.5); cam.lookAt(0, 1.05, 0);

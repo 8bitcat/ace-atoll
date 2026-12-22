@@ -11,7 +11,7 @@ const c = await b.newContext({ viewport: { width: 390, height: 844 }, hasTouch: 
 const p = await c.newPage(); p.on('pageerror', (e) => errs.push('PAGEERR ' + e.message)); p.on('console', (m) => { if (m.type() === 'error') { if (!/Failed to load resource/.test(m.text())) errs.push(m.text()); } });
 await p.route('https://stats.8bitcat.io/**', (r) => r.fulfill({ status: 204, body: '' }));
 await p.route('https://aceatoll.8bitcat.io/**', (r) => r.abort());
-await p.goto('http://localhost:8971/?lang=sv');
+await p.goto('http://localhost:' + (process.env.PORT || 8971) + '/?lang=sv');
 await p.waitForSelector('#menu:not([hidden])', { timeout: 60000 });
 await p.evaluate(([hero, racket]) => { const a = window.__aa; a.guideFinish(); a.save.kop.allt = true; a.save.char = hero; a.save.racket = racket; a.save.rackets.push(racket); }, [hero, racket]);
 await p.evaluate((riv) => { window.__evlog = []; window.__aa.playRival(window.__aa.RIVALS[riv], true); }, riv);

@@ -1,0 +1,28 @@
+<!doctype html><meta charset="utf-8"><!-- Loggan i low poly (tools/logga.mjs → img/logga.webp) -->
+<script type="importmap">{"imports":{"three":"/vendor/three.module.js"}}</script><style>body{margin:0;background:#4ab0e0}</style><canvas id="c"></canvas>
+<script type="module">
+import * as THREE from 'three';
+import { Bit, VM, tube, ico, mix } from '/js/poly.js';
+const O = (cx, cy, rx, ry, n = 9) => Array.from({ length: n + 2 }, (_, i) => { const a = Math.PI / 2 + i / n * Math.PI * 2; return [cx + Math.cos(a) * rx, cy + Math.sin(a) * ry]; });
+const L = { P: [0.92, [[0, 0], [0, 0.75], [0, 1.4]], [[0, 1.4], [0.5, 1.4], [0.78, 1.2], [0.78, 0.86], [0.5, 0.62], [0, 0.62]]], L: [0.72, [[0, 1.4], [0, 0.7], [0, 0], [0.4, 0], [0.7, 0]]], Y: [1.0, [[0, 1.4], [0.5, 0.72]], [[1, 1.4], [0.5, 0.72], [0.5, 0]]],
+  R: [0.86, [[0, 0], [0, 0.75], [0, 1.4]], [[0, 1.4], [0.48, 1.4], [0.76, 1.2], [0.76, 0.9], [0.48, 0.68], [0, 0.68]], [[0.38, 0.68], [0.82, 0]]], A: [1.0, [[0, 0], [0.28, 0.8], [0.5, 1.4], [0.72, 0.8], [1, 0]], [[0.2, 0.45], [0.8, 0.45]]], C: [0.86, [[0.84, 1.18], [0.58, 1.4], [0.28, 1.36], [0.03, 1.05], [0, 0.7], [0.03, 0.35], [0.28, 0.04], [0.58, 0], [0.84, 0.22]]],
+  K: [0.86, [[0, 0], [0, 0.7], [0, 1.4]], [[0.8, 1.4], [0.1, 0.68], [0.84, 0]]], E: [0.72, [[0.7, 1.4], [0, 1.4], [0, 0.7], [0, 0], [0.7, 0]], [[0, 0.72], [0.58, 0.72]]], T: [0.9, [[0, 1.4], [0.45, 1.4], [0.9, 1.4]], [[0.45, 1.4], [0.45, 0.7], [0.45, 0]]] };
+const s = new THREE.Scene(), b = new Bit(), ut = new Bit(), sk = new Bit();
+function ord(txt, y, k, gap, c1, c2, r) {
+  let w = -gap; for (const t of txt) w += (t === 'O' ? 1.44 : L[t][0]) + gap; let x = -w * k / 2;
+  [...txt].forEach((t, n) => {
+    const dy = Math.sin(n * 1.7) * 0.03, bredd = t === 'O' ? 1.44 : L[t][0];
+    if (t === 'O') { const c = [x + 0.72 * k, y + (0.7 + dy) * k, 0]; b.add(ico(0.86 * k, 2), 0xdcf53a, { p: c, shade: 0.3, vary: 0.05 }); for (const q of [-1, 1]) b.add(tube([-1, -0.5, 0, 0.5, 1].map((v) => { const X = q * (0.42 + 0.34 * v * v) * 0.86, Y = v * 0.62 * 0.9, Z = Math.sqrt(Math.max(0.02, 0.74 - X * X - Y * Y)); return [c[0] + X * k, c[1] + Y * k, Z * k]; }), 0.055 * k, 5), 0xffffff, { shade: 0 }); ut.add(ico(1.0 * k, 2), 0x12355b, { p: [c[0], c[1], -0.4], s: [1, 1, 0.4] }); sk.add(ico(1.0 * k, 2), 0x0b2440, { p: [c[0], c[1] - 0.13, -0.8], s: [1, 1, 0.3] }); }
+    else for (const S of L[t].slice(1)) { const P = S.map(([a, c]) => [x + a * k, y + (c + dy) * k, 0]); b.add(tube(P, r * k, 6), c1, { top: c2, shade: 0.1, vary: 0.05 }); for (const q of [P[0], P[P.length - 1]]) b.add(ico(r * k * 0.96, 1), mix(c1, c2, (q[1] - y) / (1.4 * k)), { p: q, shade: 0.1 });
+      const f = (B, d, z, c) => { B.add(tube(P.map(([X, Y]) => [X, Y - d, z]), (r + 0.13) * k, 8), c, { s: [1, 1, 1], shade: 0, vary: 0 }); P.forEach(([X, Y]) => B.add(ico((r + 0.13) * k, 1), c, { p: [X, Y - d, z], shade: 0, vary: 0 })); }; f(ut, 0, -0.75, 0x12355b); f(sk, 0.13, -1.4, 0x0b2440); }
+    x += (bredd + gap) * k;
+  });
+}
+ord('POLY', 1.38, 1.18, 0.42, 0xff9a10, 0xffe45a, 0.2); ord('RACKET', 0, 0.76, 0.5, 0xd8e6f4, 0xffffff, 0.185);
+const f = b.build(VM); s.add(f, ut.build(new THREE.MeshBasicMaterial({ vertexColors: true })), sk.build(new THREE.MeshBasicMaterial({ vertexColors: true })));
+const sun = new THREE.DirectionalLight(0xfff4e0, 2.4); sun.position.set(-3, 6, 6); s.add(sun, new THREE.HemisphereLight(0xffffff, 0xb0a0a0, 1.5));
+const bb = new THREE.Box3().setFromObject(s), c = bb.getCenter(new THREE.Vector3()), q = bb.getSize(new THREE.Vector3()).multiplyScalar(0.51), W = 900, H = Math.round(W * q.y / q.x);
+const o = new THREE.OrthographicCamera(-q.x, q.x, q.y, -q.y, 0.1, 50); o.position.set(c.x, c.y, 10);
+const r = new THREE.WebGLRenderer({ canvas: document.getElementById('c'), antialias: true, alpha: true, preserveDrawingBuffer: true }); r.setSize(W * 2, H * 2); r.render(s, o);
+const d = document.createElement('canvas'); d.width = W; d.height = H; const g = d.getContext('2d'); g.imageSmoothingQuality = 'high'; g.drawImage(r.domElement, 0, 0, W, H); window.__bild = d.toDataURL('image/png'); window.__mat = [W, H];
+</script>

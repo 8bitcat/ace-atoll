@@ -20,7 +20,7 @@ S.push({ namn: 'ultra', save: { char: 'mika' }, match: 'pip', ultra: true });
 S.push({ namn: 'ultra-rex', save: { char: 'rex', chars: ['kai', 'rex'] }, match: 'magmo', ultra: true });
 for (const h of ['kai', 'lani', 'yuki', 'jet', 'bolt9', 'mika', 'ronin', 'nyx', 'rex', 'kip', 'magmo', 'ink', 'rumble', 'polaris']) meny('hjalte-' + h, {}, `window.__aa.openHeroes('${h}')`, 500);
 for (const [fn, n] of [['openMap', 'oarna'], ['openShop', 'butik'], ['openDaily', 'gava'], ['openMissions', 'uppdrag'], ['openFriends', 'vanner'], ['openSettings', 'installningar'], ['openChallenge', 'utmaning'], ['openMore', 'flerspel'], ['openCup', 'cupen'], ['openDouble', 'dubbel']]) meny('meny-' + n, {}, `window.__aa.${fn}()`, 900);
-meny('meny-racketar', {}, "window.__aa.openLocker('rackets')"); meny('meny-uppgradera', {}, "window.__aa.openLocker('ups')"); meny('meny-traning', {}, "window.__aa.openMap(); document.querySelector('#mTrain').click()", 900);
+meny('meny-racketar', {}, "window.__aa.openLocker('rackets')"); meny('meny-uppgradera', {}, "window.__aa.openLocker('up')"); meny('meny-traning', {}, "window.__aa.openMap(); document.querySelector('#mTrain').click()", 900);
 S.push({ namn: 'paus', save: {}, match: 'mango', efter: "document.querySelector('#btnPause').click()" });
 S.push({ namn: 'guide', save: { guide: { done: false, step: 0 }, matches: 0, wins: 0, beaten: {}, coins: 0 }, gor: (p) => p.waitForTimeout(1200) });
 S.push({ namn: 'resultat', save: {}, match: 'basalt', efter: 'const a=window.__aa; window.__stopp=false; a.M.score=[5,1]; a.matchOver(true)', vanta: 2600 });

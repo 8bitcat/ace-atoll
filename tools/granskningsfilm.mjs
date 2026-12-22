@@ -41,7 +41,7 @@ const tryck = async (sel) => {
   await p.touchscreen.tap(box.x + box.width / 2, box.y + box.height / 2);
   await sleep(900);
 };
-await p.goto('http://localhost:8971/?lang=en');
+await p.goto('http://localhost:' + (process.env.PORT || 8971) + '/?lang=en');
 await p.waitForSelector('#menu:not([hidden])', { timeout: 60000 });
 await sleep(2500);
 // guiden steg 1: PLAY

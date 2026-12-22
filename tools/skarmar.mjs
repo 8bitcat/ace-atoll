@@ -11,7 +11,7 @@ const p = await c.newPage(); p.on('pageerror', (e) => errs.push('PAGEERR ' + e.m
 await p.route('https://stats.8bitcat.io/**', (r) => r.fulfill({ status: 204, body: '' }));
 await p.route('https://aceatoll.8bitcat.io/**', (r) => r.abort());
 await p.addInitScript(() => { if (!localStorage.getItem('aceatoll.save')) localStorage.setItem('aceatoll.save', JSON.stringify({ coins: 2400, beaten: { shelly: 3, pip: 2, mango: 2, bigclaw: 1, ember: 1 }, wins: 6, matches: 8, days: 3, sessions: 4, guide: { done: true, step: 99 }, ups: { power: 2, control: 1, speed: 1 }, streak: { n: 3, last: new Date().toISOString().slice(0, 10), best: 3, freeze: 1 }, rackets: ['driftwood', 'palm'], racket: 'palm' })); });
-await p.goto('http://localhost:8971/?lang=' + lang);
+await p.goto('http://localhost:' + (process.env.PORT || 8971) + '/?lang=' + lang);
 await p.waitForSelector('#menu:not([hidden])', { timeout: 60000 });
 await p.waitForTimeout(1800);
 await p.screenshot({ path: out + pre + '01-start.png' });

@@ -10,7 +10,7 @@ const c = await b.newContext({ viewport: { width: 390, height: 844 }, hasTouch: 
 const p = await c.newPage(); p.on('pageerror', (e) => errs.push('PAGEERR ' + e.message)); p.on('console', (m) => { if (m.type() === 'error' && !/Failed to load resource/.test(m.text())) errs.push(m.text()); });
 await p.route('https://stats.8bitcat.io/**', (r) => r.fulfill({ status: 204, body: '' }));
 await p.route('https://aceatoll.8bitcat.io/**', (r) => r.abort());
-await p.goto('http://localhost:8971/?lang=' + lang);
+await p.goto('http://localhost:' + (process.env.PORT || 8971) + '/?lang=' + lang);
 await p.waitForSelector('#menu:not([hidden])', { timeout: 60000 });
 await p.evaluate(() => { window.__aa.guideFinish(); window.__aa.save.coins = 4000; });
 await p.waitForTimeout(800);

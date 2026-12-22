@@ -17,6 +17,7 @@ import { buy, restore, canBuy, priceText, startShop, shopOpened, showProduct } f
 import { startNotify, askOnce, shouldAsk, friendPush, schedule } from './notify.js';
 import { V as FR, startFriends, addFriend, removeFriend, gift, takeMail, mailbox, firstWin, rename, chalSave, chalFetch, profileSave, list as friendList } from './friends.js';
 import { happyMoment } from './rate.js';
+import { startIkoner, djur, hjalte, ansikte, racketIkon } from './ikoner.js';
 import { startaAppuppdatering } from './appupdate.js';
 import { VERSION, APP_STORE_ID, BUNDLE, STATS_APP } from './config.js';
 
@@ -24,15 +25,16 @@ const $ = (s) => document.querySelector(s);
 const st8 = (h) => { try { window.stats8?.h(h); } catch { /* ingen statistik */ } };
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const SP_ICON = { blaze: '🔥', gust: '🌪️', tide: '🌊', thunder: '⚡', frost: '❄️', quake: '🪨', phantom: '👻', split: '✨' };
-const UL_ICON = { inferno: '☄️', tsunami: '🌊', glacier: '🧊', overdrive: '⚡', overload: '🤖', rainbow: '🌈', trickster: '🗡️', shadow: '🌑', landslide: '🌋', pincer: '🦀', volcano: '🌋', inkstorm: '🐙', stampede: '🐃' };
+const UL_ICON = { inferno: '☄️', tsunami: '🌊', glacier: '🧊', overdrive: '⚡', overload: '🤖', rainbow: '🌈', trickster: '🗡️', shadow: '🌑', landslide: '🌋', pincer: djur('crab'), volcano: '🌋', inkstorm: djur('octopus'), stampede: djur('yak') };
 const hex = (c) => '#' + c.toString(16).padStart(6, '0');
-const SP_EMOJI = { otter: '🦦', parrot: '🦜', crab: '🦀', turtle: '🐢', sandpiper: '🐦', monkey: '🐒', salamander: '🦎', goat: '🐐', fox: '🦊', gorilla: '🦍', dolphin: '🐬', puffer: '🐡', seal: '🦭', octopus: '🐙', eagle: '🦅', sheep: '🐑', lizard: '🦎', yak: '🐃', penguin: '🐧', frog: '🐸', walrus: '🦭', arcticfox: '🦊', polarbear: '🐻‍❄️' };
+const SP_EMOJI = new Proxy({}, { get: (_, sp) => djur(String(sp)) });   // porträtt av figurerna (img/ikoner.webp)
 const ISLE_ICON = ['🥥', '🌋', '🐚', '⛈️', '🧊'];
 
 // ---------- start ----------
 save.sessions++; persist();
 if (!save.name) { save.name = 'Otto' + (10 + Math.floor(Math.random() * 89)); persist(); }
 try { window.stats8?.start(STATS_APP, { version: VERSION, befintlig: hadSave && save.matches > 0, forsta: save.firstDay || undefined }); } catch { /* ok */ }
+startIkoner();
 startaAppuppdatering();
 initWorld($('#c'));
 initAudio(save);
@@ -48,7 +50,7 @@ function buildMenuScene() {
   buildIsland(nr.island);
   const me = makeFigure(curChar(), curRacket(), curSkin());
   if (goldEdges()) addGoldEdge(me, goldEdges());
-  me.position.set(-1.3, 0, 3.2); me.rotation.y = 0.4;
+  me.position.set(-0.98, 0, 3.0); me.rotation.y = 0.4;
   const op = makeFigure(nr, { col: nr.tint || nr.gc || 0x888888, str: 0xffffff });
   op.position.set(1.4, 0, 1.6); op.rotation.y = -0.5; if (nr.boss) op.scale.setScalar(1.25);
   scene.add(me, op); menuObjs = [me, op];
@@ -70,11 +72,21 @@ function loop(now) {
   const dt = Math.min(0.05, (now - last) / 1000); last = now;
   if (M.on) { if (!window.__stopp) tickMatch(dt); } else menuCam(dt);   // __stopp: fryser matchen för butiksbilderna
   tickWorld(dt);
-  render();
+  render(); spara(dt);
   if (M.on) { dimButtons(); lobDropTip(); }
   requestAnimationFrame(loop);
 }
 requestAnimationFrame(loop);
+// äldre telefoner: blir bilderna långsamma i två sekunder sänks upplösningen, sedan stängs skuggorna av
+let segt = 0, sparat = 0;
+function spara(dt) {
+  if (sparat > 2 || document.hidden) return;
+  segt = dt > 0.0225 ? segt + dt : Math.max(0, segt - dt * 2);
+  if (segt < 2) return;
+  segt = 0; sparat++;
+  if (sparat === 1) renderer.setPixelRatio(Math.min(1.5, devicePixelRatio)); else if (sparat === 2) { renderer.shadowMap.enabled = false; scene.traverse((o) => { if (o.material) o.material.needsUpdate = true; }); } else renderer.setPixelRatio(1);
+  resize();
+}
 
 // knapparna blir genomskinliga när bollens ring eller figuren hamnar bakom dem (rapporten 19 dec)
 const _v = new THREE.Vector3();
@@ -157,6 +169,7 @@ function updateMenu() {
   $('#nextHero').hidden = !nh;
   if (nh) {
     $('#nextHero').dataset.id = nh.id;
+    $('#nhIc').textContent = ansikte(nh);
     $('#nhTx').textContent = t('nextHero', { n: CHAR_NAMES[nh.id] });
     $('#nhFill').style.width = Math.min(100, (save.coins / nh.price) * 100) + '%';
     $('#nhNum').textContent = save.coins >= nh.price ? '✓' : `${save.coins.toLocaleString()} / ${nh.price.toLocaleString()}`;
@@ -200,29 +213,7 @@ function reward(icon, title, text, cb) {
 
 // ---------- ökartan ----------
 let mapIsle = null, mapMode = 'career';
-// små bilder av öarna, ritade en gång med spelets egen 3D-scen (rapporten 19 dec, m19)
-let isleShots = null;
-function islandShots() {
-  if (isleShots) return isleShots;
-  isleShots = [];
-  try {
-    const keep = currentIsland(), pos = camera.position.clone(), q = camera.quaternion.clone();
-    for (const o of menuObjs) o.visible = false;
-    const cv = document.createElement('canvas'); cv.width = 360; cv.height = 150;
-    const g = cv.getContext('2d'), src = renderer.domElement;
-    ISLANDS.forEach((_, i) => {
-      buildIsland(i);
-      camera.position.set(9, 15, 24); camera.lookAt(0, 0, -1);
-      renderer.render(scene, camera);
-      const sw = src.width, sh = Math.round(sw * 150 / 360), sy = Math.max(0, Math.round(src.height * 0.42 - sh / 2));
-      g.drawImage(src, 0, sy, sw, Math.min(sh, src.height - sy), 0, 0, 360, 150);
-      isleShots[i] = cv.toDataURL('image/jpeg', 0.75);
-    });
-    for (const o of menuObjs) o.visible = true;
-    buildIsland(keep); camera.position.copy(pos); camera.quaternion.copy(q);
-  } catch { isleShots = []; }
-  return isleShots;
-}
+const islePic = (i) => `img/o${i}.jpg`;   // bilder av öarna, ritade av tools/ikoner.mjs med spelets egen 3D-scen
 function openMap() {
   const nr = nextRival();
   if (mapIsle == null) mapIsle = nr ? nr.island : 0;
@@ -246,8 +237,7 @@ function openMap() {
       <span class="gstar ${g ? '' : 'off'}">★</span></button>`;
   }).join('') : '';
   const mInfo = master ? `<p class="mdesc">${t('mD')}</p><p class="fine" style="margin-top:0">${t('mGoldN', { n: is.rivals.filter((r) => hasGold(r.id)).length, m: is.rivals.length })} · ${islandMastered(mapIsle) ? '👑 ' + t('mEdgeN', { n: goldEdges() }) : t('mEdgeD')}</p>` : '';
-  const shot = islandShots()[mapIsle];
-  const pic = shot ? `<div class="islepic ${islandOpen(mapIsle) ? '' : 'lock'}"><img src="${shot}" alt=""><b>${ISLE_ICON[mapIsle]} ${esc(t('isl_' + is.id))}</b></div>` : '';
+  const pic = `<div class="islepic ${islandOpen(mapIsle) ? '' : 'lock'}"><img src="${islePic(mapIsle)}" alt=""><b>${ISLE_ICON[mapIsle]} ${esc(t('isl_' + is.id))}</b></div>`;
   const trN = DRILLS.reduce((a, k) => a + (save.drills[k] | 0), 0);
   const trCard = `<button class="card trc" id="mTrain"><span class="ic">📋</span><span class="tx"><b>${t('trT')}</b><small>${t('trD')}</small></span><b class="trs">★ ${trN}/9</b></button>`;
   sheet(t('tMap'), `${trCard}<div class="isles">${tabs}</div>${pic}${master ? '' : `<p style="text-align:center">${esc(t('isd_' + is.id))} · ⭐ ${totalStars()}/${RIVALS.length * 3}</p>`}${lockTxt}${mseg}${mInfo}<div class="path">${master ? mNodes : nodes}</div>`, (b) => {
@@ -270,6 +260,7 @@ function openMap() {
 
 // ---------- skåpet: racketar, figurer, uppgraderingar ----------
 let lockerTab = 'up';
+const bar5 = (n) => `<span class="bar5">${[1, 2, 3, 4, 5].map((k) => `<i class="${k <= n ? 'on' : ''}"></i>`).join('')}</span>`;
 function openLocker(tab) {
   if (tab) lockerTab = tab;
   if (lockerTab === 'chars') { lockerTab = 'up'; $('#sheet').hidden = true; openHeroes(); return; }
@@ -293,7 +284,7 @@ function openLocker(tab) {
       else if (r.pack === 'starter' && !own && save.coins < r.price) act = `<button class="btn ghost tiny" data-buy="${r.id}"><i class="coin"></i> ${r.price}</button>`;
       else if (need) act = `<small>🔒 ${t('rkNeed', { i: t('isl_' + ISLANDS[r.need - 1].id) })}</small>`;
       else act = `<button class="btn ${save.coins >= r.price ? 'go' : 'ghost'} tiny" data-buy="${r.id}"><i class="coin"></i> ${r.price}</button>`;
-      return `<div class="card ${sel ? 'sel' : ''}"><span class="ic">${SP_ICON[r.special]}</span><span class="tx"><b>${t('rk_' + r.id)}</b><small>${t('sp_' + r.special)}</small><small>💪 ${'▮'.repeat(r.pow)}${'▯'.repeat(5 - r.pow)} 🎯 ${'▮'.repeat(r.ctl)}${'▯'.repeat(5 - r.ctl)}</small></span>${act}</div>`;
+      return `<div class="card ${sel ? 'sel' : ''}"><span class="ic rk">${racketIkon(r.id)}</span><span class="tx"><b>${t('rk_' + r.id)} ${SP_ICON[r.special]}</b><small>${t('sp_' + r.special)}</small><small class="rkst">💪 ${bar5(r.pow)} 🎯 ${bar5(r.ctl)}</small></span>${act}</div>`;
     }).join('');
   } else {
     body = CHARS.map((c) => {
@@ -319,7 +310,7 @@ function openLocker(tab) {
       if (!spend(r.price)) { sfx('click'); needCoins(r.price); return; }
       st8('racket_kopt'); st8('racket_kopt:' + r.id);
       save.rackets.push(r.id); save.racket = r.id; persist(); sfx('unlock'); buildMenuScene(); openLocker();
-      reward(SP_ICON[r.special], t('rk_' + r.id), t('sp_' + r.special));
+      reward(racketIkon(r.id), t('rk_' + r.id), t('sp_' + r.special));
     }));
     b.querySelectorAll('[data-csel]').forEach((x) => x.addEventListener('click', () => { sfx('click'); save.char = x.dataset.csel; persist(); buildMenuScene(); openLocker(); }));
     b.querySelectorAll('[data-cbuy]').forEach((x) => x.addEventListener('click', () => {
@@ -366,7 +357,7 @@ function showHero() {
   $('#hUltIc').textContent = UL_ICON[c.ultra] || '💥';
   $('#hUlt').textContent = 'ULTRA · ' + t('ul_' + c.ultra);
   $('#hUltD').textContent = t('uld_' + c.ultra);
-  const bar = (n) => `<span class="bar5">${[1, 2, 3, 4, 5].map((k) => `<i class="${k <= n ? 'on' : ''}"></i>`).join('')}</span>`;
+  const bar = bar5;
   $('#hStats').innerHTML = `<span>👟 ${t('up_speed')}</span>${bar(c.spd)}<span>💪 ${t('up_power')}</span>${bar(c.pow)}<span>🎯 ${t('up_control')}</span>${bar(c.ctl)}`;
   // designerna
   // designerna: tre i HEROES och de vunna Ö-cupdesignerna
@@ -397,7 +388,7 @@ function showHero() {
     if (!spend(c.price)) { sfx('click'); needCoins(c.price, 'hjalte'); return; }
     st8('hjalte_kopt'); st8('hjalte_kopt:' + c.id);
     save.chars.push(c.id); save.char = c.id; save.skin[c.id] = 0; heroView.skin = 0; persist(); sfx('unlock'); showHero();
-    reward(UL_ICON[c.ultra] || '🦸', CHAR_NAMES[c.id], 'ULTRA · ' + t('ul_' + c.ultra));
+    reward(ansikte(c), CHAR_NAMES[c.id], 'ULTRA · ' + t('ul_' + c.ultra));
   });
   $('#hSkinBuy')?.addEventListener('click', () => {
     if (!spend(sk.price)) { sfx('click'); needCoins(sk.price, 'hjalte'); return; }
@@ -437,9 +428,9 @@ function openShop(focus, plats) {
   const big = `<div class="shopbig"><b>🏝️ ${t('p_allt')}</b>${parts}<p>${t('pd_allt')}</p>${allOwn ? `<b>✓ ${t('owned')}</b>` : `<button class="btn coral" data-p="allt">${web ? t('inApp') : esc(priceText('allt'))}</button>`}</div>`;
   const starter = row('starter', '🎁', t('p_starter') + (of.active ? ` <span class="tag">⏱ ${Math.ceil(of.left / 3600e3)} h</span>` : ''), t('pd_starter'));
   const first = of.active && !save.kop.starter;            // erbjudandet först när det gäller, annars Allt överst (rapporten 19 dec)
-  const pack = showProduct('masterpack') && !allOwn ? row('masterpack', '👑', t('p_masterpack'), t('pd_masterpack')) : '';   // p7
+  const pack = showProduct('masterpack') && !allOwn ? row('masterpack', hjalte('rex'), t('p_masterpack'), t('pd_masterpack')) : '';   // p7
   const html = (first ? starter + big : big + starter) + pack
-    + `<h3>${t('foreverH')}</h3>` + row('double', '✖️2', t('p_double'), t('pd_double'))
+    + `<h3>${t('foreverH')}</h3>` + row('double', '🪙<em class="x2">×2</em>', t('p_double'), t('pd_double'))
     + `<h3>${t('coinsH')}</h3>` + row('coins_s', '🪙', t('p_coins', { c: PRODUCTS.coins_s.coins.toLocaleString() }), t('pd_coins_s'))
     + row('coins_m', '💰', t('p_coins', { c: PRODUCTS.coins_m.coins.toLocaleString() }), t('pd_coins_m'))
     + row('coins_l', '🏆', t('p_coins', { c: PRODUCTS.coins_l.coins.toLocaleString() }), t('pd_coins_l'))
@@ -462,8 +453,8 @@ function openShop(focus, plats) {
 function afterBuy(k) {
   updateMenu();
   const p = PRODUCTS[k];
-  if (k === 'masterpack') { reward('👑', CHAR_NAMES.rex, t('pd_masterpack'), () => { if (!$('#sheet').hidden) openShop(); }); buildMenuScene(); return; }
-  reward(k === 'allt' ? '🏝️' : k === 'double' ? '✖️2' : '🪙', t('bought'), p.coins ? t('gotCoins', { c: p.coins.toLocaleString() }) : t('pd_' + k), () => { if (!$('#sheet').hidden) openShop(); });
+  if (k === 'masterpack') { reward(hjalte('rex'), CHAR_NAMES.rex, t('pd_masterpack'), () => { if (!$('#sheet').hidden) openShop(); }); buildMenuScene(); return; }
+  reward(k === 'allt' ? '🏝️' : k === 'double' ? '🪙<em class="x2">×2</em>' : '🪙', t('bought'), p.coins ? t('gotCoins', { c: p.coins.toLocaleString() }) : t('pd_' + k), () => { if (!$('#sheet').hidden) openShop(); });
   buildMenuScene();
 }
 startShop((k) => { if (k) afterBuy(k); else updateMenu(); });
@@ -474,7 +465,7 @@ function openDaily() {
   const cards = DAILY.map((d, i) => {
     const step = i + 1, done = ds.ready ? step < ds.step : step <= save.daily.step % 7 || (save.daily.step % 7 === 0 && save.daily.step > 0 && !ds.ready);
     const now = ds.ready && step === ds.step;
-    const ic = typeof d === 'object' ? (d.box ? '🎁' : '🎾') : '🪙';
+    const ic = typeof d === 'object' ? (d.box ? '🎁' : '💪') : i > 3 ? '💰' : '🪙';
     return `<div class="day ${done ? 'done' : ''} ${now ? 'now' : ''} ${step === 7 ? 'big' : ''}">${t('dayN', { d: step })}<b>${ic}</b>${dailyValue(step)}</div>`;
   }).join('');
   const bonus = Math.min(100, ss.n * 10);
@@ -555,7 +546,7 @@ async function openChallenge() {
 const CUP_COINS = 1000;                                   // pris när öns cupdesign redan är vunnen
 const cupSkinName = (i) => `${t('sk_cup')} ${ISLE_ICON[i]}`;
 function cupChip(r, cls = '') {
-  if (r === null) return `<span class="chip me ${cls}">🧑 ${esc(t('cupYou'))}</span>`;
+  if (r === null) return `<span class="chip me ${cls}">${ansikte(curChar())} ${esc(t('cupYou'))}</span>`;
   if (!r) return '<span class="chip unk">?</span>';
   return `<span class="chip ${cls}">${SP_EMOJI[r.sp]} ${esc(RIVAL_NAMES[r.id])}</span>`;
 }
@@ -753,7 +744,7 @@ function openDouble() {
   if (save.wins < 1) { toast(t('dblLock')); return; }
   const cards = mateList().map((c) => {
     const own = charOwned(c);
-    return `<button class="card dm" data-m="${c.id}"><span class="ic">${c.hero ? '🦸' : SP_EMOJI[c.sp]}</span><span class="tx"><b>${esc(CHAR_NAMES[c.id])}${c.hero ? ' · ' + t('hLvl', { n: heroLevel(c.id).lvl }) : ''}</b><small class="ul">ULTRA ${UL_ICON[c.ultra] || '💥'} ${esc(t('ul_' + c.ultra))}</small>${own ? '' : `<small>${t('dblTry')}</small>`}</span><b class="tag g">${t('dblPick')}</b></button>`;
+    return `<button class="card dm" data-m="${c.id}"><span class="ic">${ansikte(c)}</span><span class="tx"><b>${esc(CHAR_NAMES[c.id])}${c.hero ? ' · ' + t('hLvl', { n: heroLevel(c.id).lvl }) : ''}</b><small class="ul">ULTRA ${UL_ICON[c.ultra] || '💥'} ${esc(t('ul_' + c.ultra))}</small>${own ? '' : `<small>${t('dblTry')}</small>`}</span><b class="tag g">${t('dblPick')}</b></button>`;
   }).join('');
   sheet('👥 ' + t('dblT'), `<p style="text-align:center">${t('dblD')}</p><h3>${t('dblMate')}</h3>${cards}`, (b) => {
     b.querySelectorAll('[data-m]').forEach((x) => x.addEventListener('click', () => { sfx('click'); $('#sheet').hidden = true; save.mate = x.dataset.m; persist(); playDouble(x.dataset.m); }));
@@ -875,6 +866,7 @@ let cur = null;
 function hudFor(name, opName, to) {
   $('#menu').hidden = true; $('#hud').hidden = false; $('#sheet').hidden = true;
   $('#scMeName').textContent = name; $('#scOpName').textContent = opName; $('#scTo').textContent = to;
+  $('#scMeIc').textContent = ansikte(curChar()); $('#scOpIc').textContent = cur?.r ? ansikte(cur.r) : '';
   document.querySelector('.score').classList.toggle('dbl', name.includes('&'));   // dubbel: två namn per lag
   $('#scMe').textContent = '0'; $('#scOp').textContent = '0';
   $('#wx').hidden = true; $('#mateP').hidden = true;
@@ -1091,7 +1083,7 @@ function matchOver(won) {
   if (won && firstBeat) {
     if (r.boss) {
       const ch = CHARS.find((x) => x.boss === r.id);
-      if (ch) unlocks.push(['🔓', t('unlChar', { n: CHAR_NAMES[ch.id] })]);
+      if (ch) unlocks.push([ansikte(ch), t('unlChar', { n: CHAR_NAMES[ch.id] })]);
       if (r.island < ISLANDS.length - 1) unlocks.push([ISLE_ICON[r.island + 1], t('unlIsle', { i: t('isl_' + ISLANDS[r.island + 1].id) })]);
       if (r.id === 'rumble') unlocks.push(['🏆', t('unlGold')]);
       st8(`o${r.island + 1}_klar`);
@@ -1107,7 +1099,7 @@ function matchOver(won) {
     <p class="res-gain"><i class="coin fly"></i> +<b id="rCoins">0</b> · ★ +<b id="rXp">0</b> xp${doubleCoins() ? ' · ×2' : ''}</p>
     <p class="fine">${t('resStats', { p: M.stats.perfect, l: M.stats.longest })} · ${t('resSpecials', { s: M.stats.specials + M.stats.ultras, u: M.stats.ultras })}</p>
     ${hg}${unlocks.map(([i, s]) => `<div class="card hl"><span class="ic">${i}</span><span class="tx"><b>${esc(s)}</b></span></div>`).join('')}
-    ${dbl ? `<div class="res-dbl"><span>✖️2 ${t('dblMore', { c: got.toLocaleString() })}</span><button class="btn buy tiny" id="rDbl">${t('dblBtn')}</button></div>` : ''}
+    ${dbl ? `<div class="res-dbl"><span>🪙 ×2 ${t('dblMore', { c: got.toLocaleString() })}</span><button class="btn buy tiny" id="rDbl">${t('dblBtn')}</button></div>` : ''}
     ${!won ? `<p class="fine">${t('loseTip' + (1 + (save.matches % 3)))}</p>` : ''}
     <div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap">
       <button class="btn ghost" id="rMenu">${t('menu')}</button>

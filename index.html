@@ -6,6 +6,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="theme-color" content="#12355b">
 <title>Poly Racket</title>
+<link rel="preload" as="image" href="img/ikoner.webp">
 <link rel="stylesheet" href="css/style.css">
 <script type="importmap">{ "imports": { "three": "./vendor/three.module.js" } }</script>
 <script src="js/stats8.js"></script>
@@ -20,9 +21,9 @@
   <div class="hudtop">
     <button id="btnPause" class="ib" aria-label="Pause">❚❚</button>
     <div class="score">
-      <div class="sc me"><span id="scMeName">You</span><b id="scMe">0</b></div>
+      <div class="sc me"><i class="fc" id="scMeIc"></i><span id="scMeName">You</span><b id="scMe">0</b></div>
       <div class="sc to"><small id="scTo">5</small></div>
-      <div class="sc op"><b id="scOp">0</b><span id="scOpName">Rival</span></div>
+      <div class="sc op"><b id="scOp">0</b><span id="scOpName">Rival</span><i class="fc" id="scOpIc"></i></div>
     </div>
   </div>
   <div id="oppPower" class="opow" hidden><b>⚡</b><i></i><i></i><i></i></div>
@@ -33,7 +34,7 @@
   <div id="ultraBan" hidden><b id="ubName"></b><span id="ubUlt"></span></div>
   <div id="say"></div>
   <div id="hint"></div>
-  <button id="btnPower" class="power" disabled><svg viewBox="0 0 100 100"><polygon class="bg" points="50,4 92,28 92,72 50,96 8,72 8,28"/><polygon id="powFill" class="fg" points="50,4 92,28 92,72 50,96 8,72 8,28"/></svg><span id="powIcon">🔥</span><small id="powLabel">Special</small><em class="pips"><i></i><i></i><i></i></em></button>
+  <button id="btnPower" class="power" disabled><svg viewBox="0 0 100 100"><polygon class="bg" points="50,4 92,28 92,72 50,96 8,72 8,28"/><polygon id="powFill" class="fg" points="50,4 92,28 92,72 50,96 8,72 8,28"/><polygon class="fs" points="50,4 92,28 50,50 8,28"/><polygon class="fd" points="50,50 92,72 50,96 8,72"/></svg><span id="powIcon">🔥</span><small id="powLabel">Special</small><em class="pips"><i></i><i></i><i></i></em></button>
   <button id="btnUltra" class="ultra" hidden><span id="ultIcon">💥</span><small data-t="ultra">ULTRA</small></button>
 </div>
 <div id="pause" class="veil" hidden>
@@ -56,7 +57,7 @@
       <button id="btnSettings" class="ib"><span>⚙️</span></button>
     </div>
   </header>
-  <div class="logo"><span class="l1">POLY</span><span class="l2">RACKET</span></div>
+  <div class="logo"><img src="img/logga.webp" alt="Poly Racket"></div>
   <div class="center" id="playArea">
     <button id="nextHero" class="nexthero" hidden><span id="nhIc">🦸</span><span id="nhTx"></span><span class="nhbar"><i id="nhFill"></i></span><b id="nhNum"></b></button>
     <div class="vs" id="nextCard">
@@ -107,7 +108,7 @@
   <div id="gBox"><b id="gNum"></b><p id="gText"></p><div class="grow"><button id="gSkip" class="btn ghost tiny" data-t="gSkip">Skip</button><button id="gNext" class="btn go tiny" data-t="gNext">Next</button></div></div>
 </div>
 
-<div id="boot"><div class="logo"><span class="l1">POLY</span><span class="l2">RACKET</span></div></div>
+<div id="boot"><div class="logo"><img src="img/logga.webp" alt="Poly Racket"></div></div>
 <script type="module" src="js/main.js"></script>
 </body>
 </html>

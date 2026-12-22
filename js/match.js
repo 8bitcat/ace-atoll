@@ -3,6 +3,7 @@
 import * as THREE from 'three';
 import { COURT, scene, camera, setBall, setTrail, burst, flash, cheer, buildIsland, ballStyle, shake, applyShake, bolt, shock, patch, clearPatches, setDecoys } from './world.js';
 import { makeFigure, animCritter, mat, addGoldEdge } from './models.js';
+import { Bit, VM, cyl } from './poly.js';
 import { setWeather } from './world.js';
 import { ISLANDS, RACKETS, SPECIALS, ULTRAS } from './data.js';
 import { sfx } from './audio.js';
@@ -80,8 +81,8 @@ export function startMatch(o) {
   // träningsplanen (s7): tränaren står vid nätet (lobb) eller långt bak (stoppboll); serven tar emot som vanligt
   if (M.chal?.drill) { const op = M.players[1]; op.x = op.tx = 0; op.z = op.tz = M.chal.drill === 'lob' ? -2.4 : -L - 1.6; drillZone(); }
   // tajmingringen på marken
-  ringMat = new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.85, depthWrite: false });
-  ring = new THREE.Mesh(new THREE.RingGeometry(0.85, 1, 20), ringMat); ring.rotation.x = -Math.PI / 2; ring.visible = false; scene.add(ring);
+  ringMat = new THREE.MeshBasicMaterial({ color: 0xffffff, vertexColors: true, side: THREE.DoubleSide, transparent: true, opacity: 0.85, depthWrite: false });
+  ring = new THREE.Mesh(taktGeo(), ringMat); ring.rotation.x = -Math.PI / 2; ring.visible = false; scene.add(ring);
   target = new THREE.Mesh(new THREE.CircleGeometry(0.18, 12), new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.6, depthWrite: false })); target.rotation.x = -Math.PI / 2; target.visible = false; scene.add(target);
   setState('pre');
   emit('score');
@@ -98,6 +99,15 @@ function cleanup() {
 }
 // specialslagets effekter tas bort när poängen är slut
 function clearFx() { setTrail(false); ballStyle(null); clearPatches(); M.decoys = []; setDecoys([]); M.fx = null; M.fxKey = null; for (const P of [...(M.players || []), ...(M.bench || [])]) { P.slowR = 1; } }
+// tajmingringen: slipad ring med fyra pilar in mot bollen och mörk kant, så att den syns på alla öarnas banor
+function taktGeo() {
+  const V = [], C = [], n = 24, P = (a, r) => [Math.cos(a) * r, Math.sin(a) * r];
+  const f = (a, b, c, k, z = 0) => { V.push(...a, z, ...b, z, ...c, z); for (let i = 0; i < 3; i++) C.push(k, k, k); };
+  const band = (r0, r1, k0, k1, z) => { for (let i = 0; i < n; i++) { const a = i / n * Math.PI * 2, b = (i + 1) / n * Math.PI * 2, k = i % 2 ? k0 : k1; f(P(a, r0), P(a, r1), P(b, r1), k, z); f(P(a, r0), P(b, r1), P(b, r0), k, z); } };
+  band(0.78, 1.07, 0.12, 0.12, 0); band(0.84, 1.01, 1, 0.82, 0.01);
+  for (let i = 0; i < 4; i++) { const a = i / 4 * Math.PI * 2 + Math.PI / 4; f(P(a, 0.5), P(a + 0.24, 0.88), P(a - 0.24, 0.88), 0.12, 0); f(P(a, 0.58), P(a + 0.16, 0.86), P(a, 0.86), 1, 0.01); f(P(a, 0.58), P(a, 0.86), P(a - 0.16, 0.86), 0.78, 0.01); }
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(V, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(C, 3)); return g;
+}
 export function endMatch() { cleanup(); M.on = false; setBall(new THREE.Vector3(), false); }
 const emit = (ev, d) => { try { opts?.on?.(ev, d || {}); } catch (e) { console.warn(e); } };
 
@@ -110,12 +120,10 @@ function makeTargets() {
   M.chal.targets = [];
   for (let k = 0; k < 3; k++) {
     const x = (r() * 2 - 1) * (W - 1), z = -(2.5 + r() * (L - 3.5)), big = k === 0;
-    const g = new THREE.Group();
     const rr = big ? 1.3 : 0.9;
-    const o1 = new THREE.Mesh(new THREE.RingGeometry(rr * 0.66, rr, 16), new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.85, depthWrite: false }));
-    const o2 = new THREE.Mesh(new THREE.CircleGeometry(rr * 0.4, 14), new THREE.MeshBasicMaterial({ color: 0xff5a4a, transparent: true, opacity: 0.9, depthWrite: false }));
-    o1.rotation.x = o2.rotation.x = -Math.PI / 2; o1.position.y = 0.05; o2.position.y = 0.06;
-    g.add(o1, o2); g.position.set(x, 0, z); scene.add(g);
+// tavlan: röda och vita slipade ringar med guldmitt, lite upphöjd
+    const b = new Bit(); [[1, 0xf0503f], [0.76, 0xfff8ec], [0.52, 0xf0503f], [0.27, 0xffc83d]].forEach(([q, c], i) => b.add(cyl(rr * q, rr * q * 1.03, 0.05 + i * 0.03, 14), c, { p: [0, 0.03 + i * 0.015, 0], vary: 0.09 }));
+    const g = b.build(VM); g.children.forEach((m) => { m.castShadow = false; }); g.position.set(x, 0, z); scene.add(g);
     M.chal.targets.push({ x, z, r: rr, mesh: g });
   }
 }
